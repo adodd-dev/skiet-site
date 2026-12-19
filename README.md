@@ -1,6 +1,6 @@
 # Skiet website
 
-[Visit the site](https://skiet.runs-on.dev/) or follow
+[Visit the site](https://adodd-dev.github.io/skiet-site/) or follow
 [Skiet](https://github.com/adodd-dev/skiet), an open-source app for sending
 files between computers on your local network.
 
