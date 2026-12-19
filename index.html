@@ -5,17 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Skiet is an open-source file transfer app in development for Windows, macOS and Linux. Send files on your local network and pick up after a dropped connection.">
-  <title>Skiet – Local file transfers for Windows, macOS and Linux</title>
+  <title>Skiet — Resumable file transfers for Windows, macOS and Linux</title>
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/">
+  <meta property="og:title" content="Skiet — File transfers that resume">
+  <meta property="og:description" content="Send files directly between computers. When Wi-Fi drops, keep the pieces you’ve already received. Explore the interactive demo.">
+  <meta property="og:url" content="https://adodd-dev.github.io/skiet-site/">
+  <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script src="demo.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 13h6m-6 4h4"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="5"/>
       <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
@@ -24,72 +33,135 @@
   </svg>
   <header>
     <nav aria-label="Main" class="wrap">
-      <a href="#top" class="wordmark" aria-label="Skiet home"><span class="mark" aria-hidden="true"></span>Skiet</a>
-      <a class="how-link" href="#how">How it works</a>
-      <a class="how-link" href="#platforms">Platforms</a>
-      <a class="how-link" href="#roadmap">Roadmap</a>
-      <a href="#faq">FAQ</a>
+      <a href="#top" class="wordmark" aria-label="Skiet home"><span class="mark"></span>Skiet</a>
+      <div id="links">
+        <a href="#how">How it works</a>
+        <a href="#platforms">Platforms</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#faq">FAQ</a>
+      </div>
       <button type="button" id="theme" hidden aria-label="Switch theme">
-        <svg aria-hidden="true" class="light"><use href="#sun"/></svg>
-        <svg aria-hidden="true" class="dark"><use href="#moon"/></svg>
+        <svg aria-hidden="true" class="light"><use href="#moon"/></svg>
+        <svg aria-hidden="true" class="dark"><use href="#sun"/></svg>
       </button>
       <a class="github" href="https://github.com/adodd-dev/skiet">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+      <button type="button" id="menu" aria-controls="links" aria-expanded="false" hidden>
+        <span class="sr-only">Navigation</span><span></span><span></span>
+      </button>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="headline">
-      <div class="intro">
-        <h1 id="headline">File transfers that<br><em>pick up</em> where you left off.</h1>
-        <p class="lead">Send files directly between computers.<br>Skiet is designed to keep your progress, even after a restart.</p>
-        <div class="actions">
-          <a class="primary" href="https://github.com/adodd-dev/skiet">Follow on GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
-          <a href="#how" id="try">How it works<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-        </div>
-      </div>
-      <div class="demo" id="demo" role="group" aria-label="File transfer example">
-        <canvas id="wave" aria-hidden="true"></canvas>
-        <div class="device desktop" aria-hidden="true"><div><span class="mark" aria-hidden="true"></span></div>Desktop</div>
-        <div class="device laptop" aria-hidden="true"><div><span class="mark" aria-hidden="true"></span></div>Laptop</div>
-        <div class="transfer">
-          <svg class="document" aria-hidden="true" viewBox="0 0 32 38"><path d="M19 2H6a3 3 0 0 0-3 3v28a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V12L19 2Z"/><path d="M19 2v8a2 2 0 0 0 2 2h8"/></svg>
-          <div class="file"><b>Coastline.mov</b>
-            <progress aria-label="Example transfer" value="15" max="30"></progress>
-            <span id="amount">15 of 30 GB saved</span>
+      <div class="wrap">
+        <div class="intro">
+          <h1 id="headline">File transfers<br>that resume<span>.</span></h1>
+          <p class="lead">Send files directly between computers on your local network. If Wi-Fi drops or your laptop sleeps, Skiet picks up where you left off.</p>
+          <div class="actions">
+            <a class="primary" id="try" href="#demo">See the demo<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="#how">How it works<svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
-          <button id="resume" type="button" aria-label="Reconnect example transfer" title="Reconnect" hidden>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></svg>
-          </button>
+          <p class="availability">In development for Windows, macOS and Linux.</p>
         </div>
-        <div class="caption">
-          <p id="outcome" role="status">Example transfer interrupted at 15 GB.</p>
-          <button id="simulate" type="button" hidden>Reconnect</button>
-        </div>
+        <div class="art" aria-hidden="true"><canvas id="orb"></canvas></div>
       </div>
     </section>
 
-    <section class="walk panel" id="how" aria-labelledby="how-heading">
+    <section class="demo" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="demo-copy">
+          <h2 id="demo-title">Halfway there.<br>Then the Wi-Fi drops.</h2>
+          <p>Disconnect and reconnect the demo as often as you like. The laptop keeps the pieces it’s already checked.</p>
+        </div>
+        <div class="experiment" role="group" aria-label="File transfer simulation">
+          <div class="device desktop"><div><span class="mark"></span></div>Desktop</div>
+          <div class="stream" aria-hidden="true">
+            <div class="packets"></div>
+            <span id="percent">50%</span>
+          </div>
+          <div class="device laptop"><div><span class="mark"></span></div>Laptop</div>
+        </div>
+        <div class="transfer">
+          <svg aria-hidden="true"><use href="#file"/></svg>
+          <div class="file"><b>Coastline.mov</b><span id="amount">15 of 30 GB saved</span>
+            <progress aria-label="Example transfer" value="15" max="30"></progress>
+          </div>
+          <button id="resume" type="button" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></svg>
+            <span id="simulate">Reconnect</span>
+          </button>
+        </div>
+        <p id="outcome" role="status">Example transfer interrupted at 15 GB.</p>
+      </div>
+    </section>
+
+    <section class="walk wrap" id="how" aria-labelledby="how-heading">
       <div>
         <h2 id="how-heading">How it works</h2>
         <details name="steps" open>
-          <summary><span>01</span>Choose a computer</summary>
-          <p>Open Skiet on two computers on the same network. Pick a nearby device or enter its local address. Pair your own computers by comparing the words on both screens.</p>
+          <summary>Choose a computer</summary>
+          <p>Open Skiet on both computers and choose a nearby device. For a computer you use often, enter its pairing code and confirm the words match on both screens.</p>
         </details>
         <details name="steps">
-          <summary><span>02</span>Pick your files</summary>
-          <p>Drop files onto the computer you chose, or use the file picker. The person receiving them can accept all, pick a few or decline. Files travel directly between the two computers.</p>
+          <summary>Send your files</summary>
+          <p>Drop files onto a paired computer to send them straight away. For a one-off transfer, the person on the other end can accept all the files, pick a few or decline.</p>
         </details>
         <details name="steps">
-          <summary><span>03</span>Keep going</summary>
-          <p>Skiet checks the file in small pieces. If the connection drops, the receiver keeps what it’s checked and asks for the missing parts when you’re back online. If the original changed, Skiet stops and tells you.</p>
+          <summary>Pick up after a break</summary>
+          <p>When the connection returns, Skiet asks for the missing pieces. If the original file has changed, Skiet stops and lets you know.</p>
         </details>
       </div>
-      <img class="art" src="assets/transfer.webp" width="1402" height="1122" loading="lazy" alt="">
+      <figure class="preview" aria-label="Illustration of the planned desktop app">
+        <div class="window" aria-hidden="true">
+          <div class="bar"><span class="mark"></span>Skiet<span>Laptop</span></div>
+          <div class="scene">
+            <strong>Pair with Desktop</strong>
+            <p>Do these words match on both screens?</p>
+            <div class="words"><span>coast</span><span>meadow</span><span>rain</span></div>
+          </div>
+          <div class="scene" hidden>
+            <strong>From Desktop</strong>
+            <p>Choose which files to receive.</p>
+            <div class="selection"><svg><use href="#tick"/></svg>Coastline.mov<span>30 GB</span></div>
+            <div class="selection"><svg><use href="#tick"/></svg>Credits.txt<span>8 KB</span></div>
+          </div>
+          <div class="scene" hidden>
+            <strong>Transfer resumed</strong>
+            <p>Connected to Desktop again.</p>
+            <div class="selection"><svg><use href="#file"/></svg>Coastline.mov<span>18 of 30 GB</span></div>
+            <div class="example-progress"></div>
+          </div>
+        </div>
+        <figcaption>Desktop design preview</figcaption>
+      </figure>
+    </section>
+
+    <section class="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="route" aria-hidden="true">
+          <svg viewBox="0 0 420 196">
+            <g class="paths">
+              <path d="M32 98C84 98 75 12 144 12H276C345 12 336 98 388 98"/>
+              <path d="M32 98C84 98 87 50 144 50H276C333 50 336 98 388 98"/>
+              <path d="M32 98H388"/>
+              <path d="M32 98C84 98 87 146 144 146H276C333 146 336 98 388 98"/>
+              <path d="M32 98C84 98 75 184 144 184H276C345 184 336 98 388 98"/>
+            </g>
+            <circle cx="23" cy="98" r="14"/><circle cx="397" cy="98" r="14"/>
+            <rect x="170" y="58" width="80" height="80" rx="18"/>
+            <path d="M199 94V86a11 11 0 0 1 22 0v8m-26 0h30v24h-30zM210 104v4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="privacy-title">Just between<br>your computers.</h2>
+          <p>Skiet is designed to encrypt files from end to end on your local network. You won’t need an account, cloud storage or an internet connection to send them.</p>
+        </div>
+      </div>
     </section>
 
     <section class="platforms wrap" id="platforms" aria-labelledby="platform-title">
-      <h2 id="platform-title">Built for the desktop</h2>
-      <p class="sub">Skiet is in development. These are the planned targets for the first release.</p>
+      <h2 id="platform-title">On your desktop</h2>
+      <p class="sub">We’re planning the first release for these systems.</p>
       <div class="systems">
         <article>
           <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="34" height="24" rx="3"/><path d="M14 35h12m-6-6v6M3 23h34M9 11h7m4 0h3"/></svg>
@@ -126,7 +198,7 @@
     </section>
 
     <section class="faq wrap" id="faq" aria-labelledby="questions">
-      <h2 id="questions">Questions</h2>
+      <h2 id="questions">Common questions</h2>
       <div>
         <details>
           <summary>Can I download Skiet yet?</summary>
@@ -158,11 +230,22 @@
         </details>
       </div>
     </section>
+
+    <section class="follow" aria-labelledby="follow-title">
+      <canvas id="scatter" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h2 id="follow-title">Get notified at launch.</h2>
+        <p>On GitHub, choose <b>Watch</b>, then <b>Custom</b> and <b>Releases</b> to get a notification when Skiet is ready.</p>
+        <a class="primary" href="https://github.com/adodd-dev/skiet">View on GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+    </section>
   </main>
   <footer class="wrap">
-    <a href="#top" class="wordmark" aria-label="Skiet, back to top">Skiet</a>
-    <a href="https://github.com/adodd-dev/skiet-site">Website source</a>
+    <a href="#top" class="wordmark" aria-label="Skiet, back to top"><span class="mark"></span>Skiet</a>
+    <a href="https://github.com/adodd-dev/skiet/issues">Issues</a>
     <a href="https://github.com/adodd-dev/skiet/security/policy">Security</a>
+    <a href="https://github.com/adodd-dev/skiet-site">Website source</a>
+    <a href="#top" aria-label="Back to top"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </footer>
 </body>
 </html>
