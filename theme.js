@@ -1,46 +1,39 @@
 const page = document.documentElement;
+const system = matchMedia("(prefers-color-scheme: dark)");
 const themeKey = "skiet-theme";
 
 try {
   const saved = localStorage.getItem(themeKey);
   if (saved === "light" || saved === "dark") page.dataset.theme = saved;
 } catch {
-  // Follow the system when browser storage is unavailable.
+  // Follow the system when storage is unavailable.
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const menu = document.querySelector("#theme");
-  const toggle = menu.querySelector("summary");
-  const choices = menu.querySelectorAll("input");
-  const theme = page.dataset.theme || "system";
+  const button = document.getElementById("theme");
+  const systemTheme = () => system.matches ? "dark" : "light";
+  const nextTheme = () => (page.dataset.theme || systemTheme()) === "light" ? "dark" : "light";
 
-  for (const choice of choices) choice.checked = choice.value === theme;
-  menu.hidden = false;
-
-  menu.addEventListener("change", (event) => {
-    const value = event.target.value;
-    if (value === "system") delete page.dataset.theme;
-    else page.dataset.theme = value;
-
-    try {
-      if (value === "system") localStorage.removeItem(themeKey);
-      else localStorage.setItem(themeKey, value);
-    } catch {
-      // The choice still works for this page.
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && menu.open) {
-      menu.open = false;
-      toggle.focus();
-    }
-  });
-
-  function closeOutside(event) {
-    if (!menu.contains(event.target)) menu.open = false;
+  function updateLabel() {
+    const action = "Switch to " + nextTheme() + " mode";
+    button.setAttribute("aria-label", action);
+    button.title = action;
   }
 
-  document.addEventListener("click", closeOutside);
-  document.addEventListener("focusin", closeOutside);
+  button.addEventListener("click", () => {
+    const next = nextTheme();
+    if (next === systemTheme()) delete page.dataset.theme;
+    else page.dataset.theme = next;
+    updateLabel();
+    try {
+      if (page.dataset.theme) localStorage.setItem(themeKey, next);
+      else localStorage.removeItem(themeKey);
+    } catch {
+      // The selection still works for the current page.
+    }
+  });
+
+  system.addEventListener("change", updateLabel);
+  updateLabel();
+  button.hidden = false;
 });
