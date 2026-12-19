@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Skiet is an open-source file transfer app in development for Windows, macOS and Linux. Send files on your local network and pick up after a dropped connection.">
+  <title>Skiet – Local file transfers for Windows, macOS and Linux</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5"/>
+      <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14.8A9.4 9.4 0 0 1 9.2 3 9.3 9.3 0 1 0 21 14.8Z"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="Main" class="wrap">
+      <a href="#top" class="wordmark" aria-label="Skiet home">Skiet</a>
+      <a class="how-link" href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a class="github" href="https://github.com/adodd-dev/skiet">GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+      <details id="theme" hidden>
+        <summary aria-label="Choose colour theme" title="Choose colour theme">
+          <svg aria-hidden="true" class="light"><use href="#sun"/></svg>
+          <svg aria-hidden="true" class="dark"><use href="#moon"/></svg>
+        </summary>
+        <fieldset>
+          <legend>Appearance</legend>
+          <label><input name="theme" type="radio" value="system" checked>System</label>
+          <label><input name="theme" type="radio" value="light">Light</label>
+          <label><input name="theme" type="radio" value="dark">Dark</label>
+        </fieldset>
+      </details>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline">Send files.<br>Keep going.</h1>
+        <p class="lead">Move files between computers on your local network. Skiet is designed to pick up where you left off if the connection drops.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/adodd-dev/skiet">Follow development<svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="#how">How it works</a>
+        </div>
+        <p class="availability">In development for Windows, macOS and Linux.</p>
+      </div>
+      <img class="art" src="assets/transfer.webp" width="1402" height="1122" fetchpriority="high" alt="">
+    </section>
+
+    <section id="how" class="features" aria-label="How it works">
+      <article>
+        <h2>
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 10h26m-6-6 6 6-6 6M29 22H3m6 6-6-6 6-6"/></svg>
+          Direct transfers
+        </h2>
+        <p>Choose a nearby computer and send files over your own network. No cloud storage or account needed.</p>
+      </article>
+      <article>
+        <h2>
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M28 12a12.5 12.5 0 1 0 .3 7M28 4v8h-8"/></svg>
+          Automatic resume
+        </h2>
+        <p>If your laptop goes to sleep halfway through a transfer, Skiet keeps the parts it’s already checked.</p>
+      </article>
+      <article>
+        <h2>
+          <svg aria-hidden="true" viewBox="0 0 44 32"><rect x="3" y="3" width="27" height="19" rx="2"/><path d="M1 25h16"/><rect x="20" y="12" width="21" height="15" rx="2" class="screen"/><path d="M18 29h25"/></svg>
+          Paired devices
+        </h2>
+        <p>Pair your computers once so they recognise each other. You choose what to accept from anyone else.</p>
+      </article>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="questions">
+      <h2 id="questions">Questions</h2>
+      <div>
+        <details>
+          <summary>Can I download Skiet yet?</summary>
+          <p>Skiet is still in development. The first installers will appear on <a href="https://github.com/adodd-dev/skiet/releases">GitHub Releases</a>. To hear when they’re ready, open the <a href="https://github.com/adodd-dev/skiet">repository</a> and choose <strong>Watch</strong> then <strong>Custom</strong> and <strong>Releases</strong>.</p>
+        </details>
+        <details>
+          <summary>Which devices will it work on?</summary>
+          <p>The first release is planned for Windows, macOS and Linux computers on the same local network. Phones and transfers between different networks are outside the first release.</p>
+        </details>
+        <details>
+          <summary>What happens if the connection drops?</summary>
+          <p>Say you’re sending a 30 GB video and your laptop goes to sleep. If it’s already saved and checked 15 GB, the plan is to send only the remaining 15 GB when it reconnects. If the original file changes, Skiet will ask before you start again.</p>
+        </details>
+        <details>
+          <summary>Will my files go over the internet?</summary>
+          <p>Transfers are designed to go directly between your computers on the local network, encrypted from end to end. You won’t need to upload files to a server or sign in.</p>
+        </details>
+        <details>
+          <summary>Is Skiet open source?</summary>
+          <p>Yes. The app is available under the MIT or Apache 2.0 licence. You can <a href="https://github.com/adodd-dev/skiet">read the source</a> and <a href="https://github.com/adodd-dev/skiet/issues">follow the work</a> on GitHub.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#top" class="wordmark" aria-label="Skiet, back to top">Skiet</a>
+    <a href="https://github.com/adodd-dev/skiet-site">Website source</a>
+    <a href="https://github.com/adodd-dev/skiet/security/policy">Security</a>
+  </footer>
+</body>
+</html>
