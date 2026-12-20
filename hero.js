@@ -245,8 +245,11 @@ export const open = async hero => {
     goal.forEach((n, k) => { was[k] += (n - was[k]) * .14 })
     letter.style.translate = `${was[0].toFixed(2)}px ${was[1].toFixed(2)}px`
   })
+  let skipped = 0
   const tick = now => {
     frame = 0
+    // Blocks are covering the page, so now and then is enough.
+    if (root.classList.contains('swapping') && ++skipped % 4) { last = 0; frame = requestAnimationFrame(tick); return }
     const span = now - (last || now), gap = Math.min(span, 34) / 1000, ease = 1 - Math.exp(-gap * 6)
     last = now; born ||= now
     aim.forEach((n, i) => { lean[i] += (n - lean[i]) * ease })

@@ -155,6 +155,8 @@ p { text-wrap: pretty; }
 .button::before { content: ""; position: absolute; z-index: -1; left: -80px; top: -80px; width: 160px; height: 160px; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 64%, transparent), transparent); opacity: 0; transform: translate(var(--x, 0), var(--y, 0)); transition: opacity 240ms ease; pointer-events: none; }
 /* Blocks that fly over the page. blocks.js draws them. */
 .sparks, .wave { position: fixed; z-index: 40; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.wave { max-width: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; }
+.at-once :is(*, *::before, *::after) { transition: none !important; }
 .sparks { width: 420px; height: 420px; }
 @media (hover: hover) {
   .button:hover { background: var(--color-primary-hover); }
@@ -293,7 +295,7 @@ p { text-wrap: pretty; }
 .meter { height: 14px; border-radius: 7px; background: var(--color-surface-hover); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: inherit; }
 .win .meter { height: 12px; border-radius: 0; background: var(--line); -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); }
-.win .meter i { background: var(--ink); transform: translateX(calc((var(--saved, .64) - 1) * 100%)); transition: transform 420ms linear, background-color 200ms ease; }
+.win .meter i { background: var(--ink); transform: translateX(calc((var(--saved, .64) - 1) * 100%)); transition: background-color 200ms ease; }
 .win [data-state="paused"] .meter i { background: var(--soft); }
 .rows { border-top: 1px solid var(--line); }
 .row, .pick { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); }
@@ -388,8 +390,7 @@ p { text-wrap: pretty; }
 .card .win { transition: transform 600ms var(--ease-out); }
 /* Art leans towards the pointer. site.js sets --x and --y from -1 to 1. */
 [data-lean] > :is(img, video) { translate: calc(var(--x, 0) * 22px) calc(var(--y, 0) * 16px); }
-.card[data-lean] .win { transform: rotateY(calc(var(--x, 0) * 3deg)) rotateX(calc(var(--y, 0) * -2deg)); }
-.card { transform-style: flat; perspective: 1200px; }
+@media (hover: hover) { .card[data-lean]:hover .win { transform: perspective(1200px) rotateY(calc(var(--x, 0) * 3deg)) rotateX(calc(var(--y, 0) * -2deg)); } }
 
 /* A light that follows the pointer across a card. site.js sets --px and --py. */
 :is(.card, .art, .panel, .box, .needs li, .systems li)::after { content: ""; position: absolute; z-index: -1; left: -640px; top: -640px; width: 640px; height: 640px; background: radial-gradient(closest-side, color-mix(in srgb, var(--glare, var(--color-violet)) 30%, transparent), transparent); opacity: 0; transform: translate(calc(var(--px, -320px) + 320px), calc(var(--py, -320px) + 320px)); transition: opacity 320ms ease; pointer-events: none; }
@@ -756,11 +757,6 @@ footer .about p { max-width: 20em; margin-top: var(--space-12); color: var(--col
   ::view-transition-group(page-art) { animation-duration: 620ms; animation-timing-function: var(--ease-out); }
   @keyframes leave { to { opacity: 0; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(20px); } }
-  /* Changing mode: a wave of blocks rolls across the page from the button. blocks.js draws them. */
-  .swapping :is(.mast, .top:not(.finale) > img) { view-transition-name: none; }
-  .swapping::view-transition-old(root), .swapping::view-transition-new(root) { animation: none; }
-  .swapping .wave { view-transition-name: wave; }
-  .swapping::view-transition-group(wave), .swapping::view-transition-new(wave) { animation: none; }
 
   .name span { animation: letter 720ms var(--ease-out) both; animation-delay: calc(var(--i) * 55ms); }
   @keyframes letter { from { transform: translateY(.28em); opacity: 0; } }

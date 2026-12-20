@@ -286,7 +286,10 @@ const goal = () => {
   const box = run.getBoundingClientRect()
   return clamp(-box.top / (box.height - innerHeight)) * END
 }
+let skipped = 0
 const tick = stamp => {
+  // Blocks are covering the page, so now and then is enough.
+  if (root.classList.contains('swapping') && ++skipped % 4) { last = stamp; frame = requestAnimationFrame(tick); return }
   const aim = goal(), span = stamp - last, gap = Math.max(.001, Math.min(span, 50) / 1000)
   last = stamp
   // A spring without bounce. It turns the steps of a mouse wheel into one steady glide.

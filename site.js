@@ -1,5 +1,5 @@
 import { glide, ways, arriving } from './glide.js'
-import { burst, rehearse, wave, WAVE } from './blocks.js'
+import { burst, prepareWave, rehearse, wave } from './blocks.js'
 
 const root = document.documentElement
 const night = matchMedia('(prefers-color-scheme: dark)')
@@ -35,49 +35,54 @@ const decoded = () => Promise.race([
   }).map(image => { image.loading = 'eager'; return image.decode().catch(() => {}) })),
   new Promise(done => setTimeout(done, 250)),
 ])
+// The mode changes while blocks cover the page, so loading and redrawing happen out of sight.
+// Pressing again before the page is covered changes what appears from under them.
 let change
-const choose = (mode, from) => {
-  const apply = () => {
-    if (mode === 'system') delete root.dataset.theme
-    else root.dataset.theme = mode
-    store('skiet-theme', mode === 'system' ? null : mode)
-    label()
-    dispatchEvent(new Event('themechange'))
+// Waits until the page draws quickly again, but never for long
+const calm = async () => {
+  let last = await new Promise(requestAnimationFrame)
+  for (let quick = 0, i = 0; quick < 3 && i < 14; i++) {
+    const now = await new Promise(requestAnimationFrame)
+    quick = now - last < 24 ? quick + 1 : 0
+    last = now
   }
-  const before = isDark(), after = mode === 'system' ? night.matches : mode === 'dark'
-  if (before === after || !document.startViewTransition) return apply()
-  const box = from.getBoundingClientRect()
-  const { canvas, play, outlines } = wave(box.left + box.width / 2, box.top + box.height / 2, after)
-  document.querySelector('.wave')?.remove()
-  root.classList.add('swapping')
-  const mine = change = document.startViewTransition(() => {
-    apply()
-    document.body.append(canvas)
-    return decoded()
-  })
-  mine.ready.then(() => {
-    root.animate({ clipPath: outlines }, { duration: WAVE, fill: 'both', pseudoElement: '::view-transition-new(root)' })
-    play()
-  }).catch(() => {})
-  mine.finished.finally(() => {
-    canvas.remove()
-    if (mine !== change) return
-    change = null
-    root.classList.remove('swapping')
-  })
 }
-// The browser shows pictures of the page during the change, so a click would miss. Finish early and pass it on.
-root.addEventListener('click', event => {
-  if (!change || event.target !== root) return
-  change.finished.then(() => document.elementFromPoint(event.clientX, event.clientY)?.closest('a, button')?.click())
-  change.skipTransition()
-})
+const apply = mode => {
+  if (mode === 'system') delete root.dataset.theme
+  else root.dataset.theme = mode
+  store('skiet-theme', mode === 'system' ? null : mode)
+  label()
+  dispatchEvent(new Event('themechange'))
+}
+const goesDark = mode => mode === 'system' ? night.matches : mode === 'dark'
+const choose = async (mode, from) => {
+  if (change && !change.done) { change.mode = mode; return }
+  if (goesDark(mode) === isDark()) return apply(mode)
+  const box = from.getBoundingClientRect(), blocks = wave(box.left + box.width / 2, box.top + box.height / 2, goesDark(mode))
+  if (!blocks) return apply(mode)
+  const mine = change = { mode, ...blocks }
+  document.body.append(mine.canvas)
+  mine.canvas.showPopover?.()
+  root.classList.add('swapping')
+  await mine.cover()
+  mine.done = true
+  root.classList.add('at-once')
+  apply(mine.mode)
+  await decoded()
+  await calm()
+  root.classList.remove('at-once')
+  await mine.leave()
+  if (mine !== change) return
+  mine.canvas.remove()
+  change = null
+  root.classList.remove('swapping')
+}
 for (const mode of modes) mode.addEventListener('click', () => choose(mode.dataset.mode, mode))
 const switcher = document.querySelector('.theme')
 for (const name of ['pointerenter', 'focus']) switcher.addEventListener(name, () => warm(!isDark()))
 switcher.addEventListener('click', event => {
   buzz(8)
-  const next = isDark() ? 'light' : 'dark'
+  const next = (change && !change.done ? goesDark(change.mode) : isDark()) ? 'light' : 'dark'
   choose(next === (night.matches ? 'dark' : 'light') ? 'system' : next, event.currentTarget)
 })
 night.addEventListener('change', label)
@@ -111,6 +116,7 @@ addEventListener('dragstart', event => event.preventDefault())
 // Once this page is ready, fetch what the visitor is likely to open next.
 addEventListener('load', () => setTimeout(() => {
   rehearse()
+  prepareWave()
   if (navigator.connection?.saveData) return
   warm(isDark())
   for (const image of document.querySelectorAll(isDark() ? 'img.night' : 'img.day')) image.loading = 'eager'
@@ -176,6 +182,24 @@ if (track) {
     for (const entry of entries) if (entry.isIntersecting) mark(slides.indexOf(entry.target))
   }, { root: track, threshold: .6 })
   slides.forEach(slide => watch.observe(slide))
+  // Cards that have stopped sliding hold their pose, so the browser needn't work it out again for every frame.
+  const cards = track.querySelectorAll('.card, .card > img, .card > video')
+  let held = false, still
+  const move = () => {
+    if (held) for (const card of cards) card.style.animation = card.style.transform = ''
+    held = false
+    clearTimeout(still)
+    still = setTimeout(() => {
+      held = true
+      const poses = [...cards].map(card => getComputedStyle(card).transform)
+      cards.forEach((card, i) => { card.style.transform = poses[i]; card.style.animation = 'none' })
+    }, 220)
+  }
+  if (cards.length) {
+    track.addEventListener('scroll', move, { passive: true })
+    addEventListener('resize', move)
+    move()
+  }
   const arrive = () => scrollY + run.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop)
   slides.forEach((slide, i) => slide.id && ways.set(`#${slide.id}`, async () => (pinned() || await glide(arrive())) && show(i)))
   const linked = arriving ? -1 : slides.findIndex(slide => slide.id && `#${slide.id}` === location.hash)
@@ -201,6 +225,7 @@ const say = (element, text) => {
 const mosaic = canvas => {
   const pen = canvas.getContext('2d'), HIGH = 6
   const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
+  const settled = document.createElement('canvas'), ready = settled.getContext('2d'), sized = document.createElement('canvas')
   let WIDE = 0, at, order, shown = 0
   // As many columns as make the pieces square
   const lay = () => {
@@ -212,28 +237,51 @@ const mosaic = canvas => {
     at = Float32Array.from(order, (_, k) => k < goal ? 1 : 0)
   }
   let picture, goal = 0, frame = 0, last = 0, width, height
+  // The picture at the size it is shown, and a copy with only the squares that have arrived
+  const square = i => [i % WIDE * width / WIDE, Math.floor(i / WIDE) * height / HIGH, width / WIDE, height / HIGH]
+  const settle = i => {
+    const [x, y, w, h] = square(i), k = sized.width / width, left = Math.round(x * k), top = Math.round(y * k), wide = Math.round((x + w) * k) - left, high = Math.round((y + h) * k) - top
+    ready.clearRect(left, top, wide, high)
+    ready.drawImage(sized, left, top, wide, high, left, top, wide, high)
+  }
+  const empty = i => {
+    const k = sized.width / width, [x, y, w, h] = square(i), left = Math.round(x * k), top = Math.round(y * k), right = Math.round((x + w) * k), bottom = Math.round((y + h) * k), line = Math.max(1, Math.round(k))
+    ready.clearRect(left, top, right - left, bottom - top)
+    ready.fillRect(right - line, top, line, bottom - top)
+    ready.fillRect(left, bottom - line, right - left, line)
+  }
+  const fit = () => {
+    if (!picture || !width) return
+    const k = canvas.width / width, scale = Math.max(width / picture.width, height / picture.height)
+    for (const layer of [settled, sized]) { layer.width = canvas.width; layer.height = canvas.height }
+    sized.getContext('2d').drawImage(picture, (picture.width - width / scale) / 2, (picture.height - height / scale) * .62, width / scale, height / scale, 0, 0, width * k, height * k)
+    ready.fillStyle = getComputedStyle(canvas).color
+    order.forEach((i, n) => at[n] === 1 ? settle(i) : empty(i))
+  }
   const draw = now => {
     frame = 0
-    const gap = Math.min(now - last, 40) / 1000
+    const gap = Math.min(now - last, 40) / 1000, k = sized.width / width, flying = []
     last = now
-    let busy = false
-    const w = width / WIDE, h = height / HIGH, scale = Math.max(width / picture.width, height / picture.height), left = (picture.width - width / scale) / 2, top = (picture.height - height / scale) * .62
+    at.forEach((t, n) => {
+      const aim = n < goal ? 1 : 0
+      if (t === aim) return
+      if (t === 1) empty(order[n])
+      at[n] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3)
+      if (at[n] === 1) settle(order[n]); else if (at[n]) flying.push(n)
+    })
     pen.clearRect(0, 0, width, height)
-    pen.fillStyle = getComputedStyle(canvas).color
-    const tiles = order.map((i, k) => [i, k, at[k]])
-    for (const [i, , t] of tiles) if (t < 1) { const x = Math.round((i % WIDE + 1) * w), y = Math.round((Math.floor(i / WIDE) + 1) * h); pen.fillRect(x - 1, y - h, 1, h); pen.fillRect(x - w, y - 1, w, 1) }
-    for (const [i, k, t] of tiles) {
-      const aim = k < goal ? 1 : 0
-      if (t !== aim) { at[k] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3); busy = true }
-      if (!t) continue
-      const e = 1 - (1 - t) ** 3, away = 1 - e, size = .35 + .65 * e + Math.sin(t * Math.PI) * .22, x = (i % WIDE + .5) * w - away * width * .45, y = (Math.floor(i / WIDE) + .5) * h - Math.sin(t * Math.PI) * 26
+    pen.drawImage(settled, 0, 0, width, height)
+    for (const n of flying) {
+      const t = at[n], [x, y, w, h] = square(order[n]), away = (1 - t) ** 3, size = 1 - .65 * away + Math.sin(t * Math.PI) * .22
       pen.save()
       pen.globalAlpha = Math.min(1, t * 4)
-      pen.translate(x, y); pen.rotate(away * (random(k + 7) - .5) * 3); pen.scale(size, size)
-      pen.drawImage(picture, left + i % WIDE * w / scale, top + Math.floor(i / WIDE) * h / scale, w / scale, h / scale, -w / 2 - .4, -h / 2 - .4, w + .8, h + .8)
+      pen.translate(x + w / 2 - away * width * .45, y + h / 2 - Math.sin(t * Math.PI) * 26)
+      pen.rotate(away * (random(n + 7) - .5) * 3)
+      pen.scale(size, size)
+      pen.drawImage(sized, x * k, y * k, w * k, h * k, -w / 2, -h / 2, w, h)
       pen.restore()
     }
-    if (busy) wake()
+    if (flying.length || at.some((t, n) => t !== (n < goal ? 1 : 0))) wake()
   }
   const wake = () => { if (picture && width && !frame) { if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(draw) } }
   const load = async () => {
@@ -241,6 +289,7 @@ const mosaic = canvas => {
     image.src = new URL(`assets/alpine-${isDark() ? 'night' : 'day'}.avif`, import.meta.url)
     await image.decode()
     picture = image
+    fit()
     wake()
   }
   new ResizeObserver(() => {
@@ -248,7 +297,7 @@ const mosaic = canvas => {
     width = canvas.clientWidth; height = canvas.clientHeight
     canvas.width = width * ratio; canvas.height = height * ratio
     pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-    if (width) lay()
+    if (width) { lay(); fit() }
     wake()
   }).observe(canvas)
   addEventListener('themechange', load)
@@ -380,7 +429,7 @@ if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
       if (isIntersecting) target.play().catch(() => {})
       else if (target.src) target.pause()
     }
-  }, { rootMargin: '40% 10%' })
+  }, { threshold: .4 })
   for (const image of document.querySelectorAll(':is(.card, .art):not([data-art]) > img')) {
     const [, name, dark] = image.src.match(/([a-z]+)(-night)?\.avif$/) || []
     if (!LOOPS.includes(name)) continue

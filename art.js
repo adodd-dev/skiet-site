@@ -154,8 +154,11 @@ const mount = async host => {
   const lift = [0, name === 'laptop' ? 2.2 : 3, 0], slab = (place, ...rest) => scene.slab(add(place, lift), ...rest), wanted = follow(host)
   const aim = [0, 0], pointer = [0, 0], touch = [0, 0, 0], finger = [0, 0, 0]
   let begun = 0, last = 0, time = 0, frame = 0, near = false, at = wanted(), slow = 0, ratio = Math.min(devicePixelRatio, 1.5)
+  let skipped = 0
   const step = now => {
     frame = 0
+    // Blocks are covering the page, so now and then is enough.
+    if (root.classList.contains('swapping') && ++skipped % 4) { last = 0; frame = requestAnimationFrame(step); return }
     begun ||= now
     const span = now - (last || now), gap = Math.min(span, 50) / 1000, ease = 1 - Math.exp(-gap * 4)
     last = now; time += gap
