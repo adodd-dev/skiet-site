@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skiet</title>
+  <meta name="description" content="What Skiet will do: resume after a drop, pair computers once, send large files and let you decide what comes in.">
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/features.html">
+  <link rel="icon" href="assets/logo-32.png" sizes="32x32">
+  <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="assets/logo-180.png">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <nav class="wrap" aria-label="Main">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <button class="tab" type="button" popovertarget="product-menu" aria-current="true">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="product-menu" popover>
+        <div class="promo violet">
+          <b>Stop sending the same gigabytes twice</b>
+          <a class="link" href="index.html#recovery">See how it recovers</a>
+          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="features.html#resuming"><b>Resuming</b><span>Carry on after a drop, sleep or restart</span></a>
+          <a href="features.html#pairing"><b>Pairing</b><span>Introduce two computers once</span></a>
+          <a href="features.html#sending"><b>Sending</b><span>Drop files onto a computer</span></a>
+          <a href="features.html#receiving"><b>Receiving</b><span>Decide what comes in and where it goes</span></a>
+          <a href="security.html"><b>Security</b><span>What stays private and how it's checked</span></a>
+          <a href="download.html"><b>Download</b><span>Windows, macOS and Linux</span></a>
+        </div>
+      </div>
+      <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="project-menu" popover>
+        <div class="promo orange">
+          <b>Built in public, one small change at a time</b>
+          <a class="link" href="open-source.html">How to take part</a>
+          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="roadmap.html"><b>Roadmap</b><span>Two alphas, then the first release</span></a>
+          <a href="news.html"><b>What's new</b><span>Progress so far, with dates</span></a>
+          <a href="open-source.html"><b>Open source</b><span>The code, the licences and how to help</span></a>
+          <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b><span>Everything being worked on</span></a>
+        </div>
+      </div>
+      <a class="tab" href="help.html">Help</a>
+      <div class="tools">
+        <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
+        <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+        <a class="button" href="download.html">Download</a>
+        <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+        <div class="mega" id="drawer" popover>
+          <div class="menu">
+            <a href="features.html" aria-current="page"><b>Features</b></a>
+            <a href="security.html"><b>Security</b></a>
+            <a href="download.html"><b>Download</b></a>
+            <a href="roadmap.html"><b>Roadmap</b></a>
+            <a href="news.html"><b>What's new</b></a>
+            <a href="open-source.html"><b>Open source</b></a>
+            <a href="help.html"><b>Help</b></a>
+            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="top violet">
+    <div class="wrap">
+      <h1>Everything planned for Skiet</h1>
+      <p class="lead">This is the list we're building from. The first test builds will have part of it, and 0.1.0 has to have all the essentials.</p>
+      <div class="buttons"><a class="button" href="roadmap.html">See the order</a></div>
+    </div>
+    <img src="assets/resume.webp" alt="" width="1600" height="900">
+  </section>
+
+  <div class="section wrap side">
+    <nav class="index" aria-label="On this page">
+      <ul>
+        <li><a href="#resuming">Resuming</a></li>
+        <li><a href="#pairing">Pairing</a></li>
+        <li><a href="#sending">Sending</a></li>
+        <li><a href="#receiving">Receiving</a></li>
+        <li><a href="#everyday">Everyday use</a></li>
+      </ul>
+    </nav>
+    <div>
+      <div class="filter">
+        <div class="tabs" role="group" aria-label="Filter features">
+          <button type="button" value="all" aria-pressed="true">Everything</button>
+          <button type="button" value="must" aria-pressed="false">Essential</button>
+          <button type="button" value="should" aria-pressed="false">Nice to have</button>
+        </div>
+      </div>
+
+      <section class="group violet" id="resuming">
+        <div class="banner">
+          <h2>Resuming</h2>
+          <p>The reason Skiet exists. A transfer should survive whatever happens to either computer.</p>
+          <img class="drift" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+        </div>
+        <ul class="entries">
+          <li data-need="must"><h3>Carry on after a drop</h3><p>The transfer waits while the connection is gone and continues when both computers can reach each other.</p></li>
+          <li data-need="must"><h3>Survive sleep and restarts</h3><p>Close the lid, change Wi-Fi networks or restart the app. What was saved stays saved.</p></li>
+          <li data-need="must"><h3>Check every piece</h3><p>Damaged data gets caught as it arrives. Only the bad part is fetched again.</p></li>
+          <li data-need="must"><h3>Notice a changed file</h3><p>If you edit the original while a transfer is paused, Skiet tells you. Old and new data never get mixed.</p></li>
+          <li data-need="must"><h3>Pause when you like</h3><p>Stop a transfer by hand and start it again later from the same place.</p></li>
+          <li data-need="should"><h3>Clear out leftovers</h3><p>Throw away a transfer you no longer want, along with the partial data it left behind.</p></li>
+        </ul>
+      </section>
+
+      <section class="group cyan" id="pairing">
+        <div class="banner">
+          <h2>Pairing</h2>
+          <p>Two computers are introduced once. After that, they recognise each other.</p>
+          <img class="drift" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <ul class="entries">
+          <li data-need="must"><h3>Find computers nearby</h3><p>Computers running Skiet on the same network show up by name, even without internet access.</p></li>
+          <li data-need="must"><h3>Compare three words</h3><p>Both screens show the same words. If they differ, someone may be in between, so you cancel.</p></li>
+          <li data-need="must"><h3>Connect by address</h3><p>If a computer doesn't show up, enter its IP address or name instead.</p></li>
+          <li data-need="must"><h3>Explain an empty list</h3><p>Firewalls, guest Wi-Fi and VPNs often hide computers from each other. Skiet says which to check.</p></li>
+          <li data-need="must"><h3>Rename or remove</h3><p>Give a paired computer a name you'll recognise, or make it ask again from now on.</p></li>
+          <li data-need="should"><h3>Scan a code</h3><p>A short code or QR code carries the address, so there's less to type.</p></li>
+        </ul>
+      </section>
+
+      <section class="group violet" id="sending">
+        <div class="banner">
+          <h2>Sending</h2>
+          <p>Choose a computer, choose the files and send.</p>
+          <img class="drift" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+        </div>
+        <ul class="entries">
+          <li data-need="must"><h3>Drag or choose files</h3><p>Drop files onto a computer, or pick them from a list. Send one or many.</p></li>
+          <li data-need="must"><h3>Very large files</h3><p>Built to handle single files of 50 GB and more, and batches of 10,000 files.</p></li>
+          <li data-need="must"><h3>Progress you can read</h3><p>See each file and the total, with speed and time left while data is moving.</p></li>
+          <li data-need="should"><h3>Send again</h3><p>Repeat an earlier transfer from the history list.</p></li>
+        </ul>
+      </section>
+
+      <section class="group orange" id="receiving">
+        <div class="banner">
+          <h2>Receiving</h2>
+          <p>You decide what arrives and where it goes.</p>
+          <img class="drift" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <ul class="entries">
+          <li data-need="must"><h3>See it before it arrives</h3><p>The sender, file names, number of files and total size come first. Accept all, pick some or decline.</p></li>
+          <li data-need="must"><h3>Keep your own files safe</h3><p>If a file with that name exists, Skiet asks. It never replaces one quietly.</p></li>
+          <li data-need="must"><h3>No half-finished files</h3><p>A file only gets its real name after it has been checked. Cancelling won't leave a broken copy behind.</p></li>
+          <li data-need="should"><h3>Skip the question for one computer</h3><p>Let a paired computer you choose send without asking each time.</p></li>
+        </ul>
+      </section>
+
+      <section class="group violet" id="everyday">
+        <div class="banner">
+          <h2>Everyday use</h2>
+          <p>The parts that make it pleasant to leave running.</p>
+          <img class="drift" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+        </div>
+        <ul class="entries">
+          <li data-need="must"><h3>Stays out of the way</h3><p>Skiet lives in the tray or menu bar. Closing the window doesn't stop a transfer.</p></li>
+          <li data-need="must"><h3>History</h3><p>Look back at what you sent and received, filter by computer and open the file or its folder.</p></li>
+          <li data-need="must"><h3>Light and dark mode</h3><p>Follows your system.</p></li>
+          <li data-need="must"><h3>Updates you approve</h3><p>Updates are signed and checked. They never interrupt a transfer without asking.</p></li>
+          <li data-need="should"><h3>Start on login</h3><p>Have it ready when you sit down.</p></li>
+          <li data-need="should"><h3>Notifications</h3><p>Hear about new requests and finished transfers.</p></li>
+          <li data-need="should"><h3>Command-line tool</h3><p>List computers, send files and check on transfers from a terminal.</p></li>
+          <li data-need="should"><h3>Test versions</h3><p>Choose release candidates if you'd like to try a version before everyone else.</p></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="wrap section flush">
+    <div class="box">
+      <h2>Missing something?</h2>
+      <p>Tell us what you're trying to move and what gets in the way. A real situation helps more than a feature name.</p>
+      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a><a class="button line" href="help.html">Read the questions</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="about">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <p>Open-source file transfers between your own computers.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="features.html" aria-current="page">Features</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="download.html">Download</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="news.html">What's new</a></li>
+        <li><a href="open-source.html">Open source</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Support</h2>
+      <ul>
+        <li><a href="help.html">Help</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
+      </ul>
+    </div>
+    <div class="base">
+      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <div class="tabs modes" role="group" aria-label="Colour mode">
+        <button type="button" data-mode="system">System</button>
+        <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>
+        <button type="button" data-mode="dark"><svg class="icon" aria-hidden="true"><use href="icons.svg#moon"/></svg>Dark</button>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
