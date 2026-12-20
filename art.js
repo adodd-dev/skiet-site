@@ -149,7 +149,7 @@ const mount = async host => {
     image.close()
   }
   await light()
-  if (models) scene.setDetails(await models.drawDetails())
+  if (models) scene.setDetails(await models.loadDetails())
   // Everything hangs a little above the floor, where the light is even.
   const lift = [0, name === 'laptop' ? 2.2 : 3, 0], slab = (place, ...rest) => scene.slab(add(place, lift), ...rest), wanted = follow(host)
   const aim = [0, 0], pointer = [0, 0], touch = [0, 0, 0], finger = [0, 0, 0]

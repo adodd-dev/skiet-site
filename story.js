@@ -343,7 +343,7 @@ const prepare = () => making ??= (async () => {
     CELL = PANEL[0] / COLUMNS
     const drawn = await tools.createScene(canvas)
     if (!drawn) return plain()
-    drawn.setDetails(await models.drawDetails())
+    drawn.setDetails(await models.loadDetails())
     scene = drawn
     canvas.addEventListener('webglcontextlost', plain)
     await picture()

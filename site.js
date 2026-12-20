@@ -22,10 +22,16 @@ const rise = (element, delay = 0, duration = 360) => element.animate(appear, { d
 // Pictures come in two lights. The ones for the current mode load early, the others when the mode button is pointed at.
 const ART = ['bridge', 'clock', 'first', 'logo', 'pair', 'receive', 'resume', 'sealed', 'windows']
 const fetched = new Set()
+// Phones only fetch what this page shows them, to save data.
+const small = matchMedia('(max-width: 760px)')
+const shown = dark => [...document.querySelectorAll(dark ? 'img.night' : 'img.day')].filter(image => !small.matches || !image.closest('.card'))
 const warm = dark => {
-  for (const name of [...ART.map(art => `${art}${dark ? '-night' : ''}.avif`), ...document.querySelector('.hero') ? [dark ? 'dusk.webp' : 'dawn.webp'] : []]) {
-    if (!fetched.has(name)) new Image().src = new URL(`assets/${name}`, import.meta.url)
-    fetched.add(name)
+  const art = small.matches ? shown(dark).map(image => image.src) : ART.map(name => `assets/${name}${dark ? '-night' : ''}.avif`)
+  if (document.querySelector('.hero')) art.push(`assets/${dark ? 'dusk' : 'dawn'}.webp`)
+  for (const path of art) {
+    const { href } = new URL(path, import.meta.url)
+    if (!fetched.has(href)) new Image().src = href
+    fetched.add(href)
   }
 }
 const decoded = () => Promise.race([
@@ -119,7 +125,7 @@ addEventListener('load', () => setTimeout(() => {
   prepareWave()
   if (navigator.connection?.saveData) return
   warm(isDark())
-  for (const image of document.querySelectorAll(isDark() ? 'img.night' : 'img.day')) image.loading = 'eager'
+  for (const image of shown(isDark())) image.loading = 'eager'
   const here = location.pathname.replace(/index\.html$/, '')
   const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path.replace(/index\.html$/, '') !== here))
   for (const href of next) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
