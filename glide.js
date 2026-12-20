@@ -45,7 +45,7 @@ const visit = async hash => {
   target.focus({ preventScroll: true })
 }
 
-const pageOf = path => path.replace(/index\.html$/, '')
+const pageOf = path => path.replace(/(index)?\.html$/, '')
 addEventListener('click', event => {
   const link = event.target.closest?.('a[href*="#"]:not(.skip)')
   if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.origin !== location.origin || !link.hash) return

@@ -15,12 +15,13 @@ const problems = []
 for (const name of pages.filter(name => name !== 'index.html')) {
   let html = readFileSync(name, 'utf8')
   for (const part of parts) {
-    let shared = home.match(part)[0].replaceAll(`href="${name}"`, `href="${name}" aria-current="page"`)
+    const link = `href="${name.replace('.html', '')}"`
+    let shared = home.match(part)[0].replaceAll(link, `${link} aria-current="page"`)
     for (const [id, names] of Object.entries(menus)) {
       if (names.includes(name)) shared = shared.replace(`popovertarget="${id}"`, `$& aria-current="true"`)
     }
     // The 404 page can appear at any address, so its links start from the site root.
-    if (name === '404.html') shared = shared.replace(/(href|src)="(?!https?:|#)/g, `$1="${base}`)
+    if (name === '404.html') shared = shared.replace(/(href|src)="(?!https?:|#)(?:\.\/)?/g, `$1="${base}`)
     html = html.replace(part, () => shared)
   }
   if (html !== readFileSync(name, 'utf8')) writeFileSync(name, html)
@@ -42,8 +43,10 @@ for (const name of pages) {
   }
   for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(link)) continue
-    const [path, hash] = link.replace(base, '').split('#')
-    const file = path || name
+    // GitHub Pages opens features.html at /features, so links leave the ending out.
+    const [address, hash] = link.replace(base, './').split('#'), path = address.replace('./', '')
+    if (/\.html$/.test(path)) report(`links to ${link}, which should leave out .html`)
+    const file = !address ? name : !path ? 'index.html' : existsSync(`${path}.html`) ? `${path}.html` : path
     if (!existsSync(file)) report(`links to ${link}, which doesn't exist`)
     else if (hash && file.endsWith('.html') && !ids[file].includes(hash)) report(`links to ${link}, which has no such section`)
     else if (hash && file.endsWith('.svg') && !readFileSync(file, 'utf8').includes(`id="${hash}"`)) report(`uses a missing icon, ${hash}`)

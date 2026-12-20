@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skiet</title>
   <meta name="description" content="Send files directly between your own computers. If the connection drops, Skiet keeps what arrived and sends only the rest. Free and in development.">
@@ -28,77 +30,77 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <aside class="notice" id="notice" aria-label="Announcement">
-  <a href="roadmap.html"><span>Skiet is still being built. </span>See what's in the first alpha</a>
+  <a href="roadmap"><span>Skiet is still being built. </span>See what's in the first alpha</a>
   <button type="button" aria-label="Dismiss this notice"><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button>
 </aside>
 
 <header class="mast">
   <div class="bar">
     <nav class="wrap" aria-label="Main">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <a class="promo violet" href="index.html#recovery">
+        <a class="promo violet" href="./#recovery">
           <b>Stop sending the same gigabytes twice</b>
           <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
           <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
         </a>
         <div class="menu">
-          <a href="features.html#resuming"><b>Resuming</b></a>
-          <a href="features.html#pairing"><b>Pairing</b></a>
-          <a href="features.html#sending"><b>Sending</b></a>
-          <a href="features.html#receiving"><b>Receiving</b></a>
-          <a href="security.html"><b>Security</b></a>
-          <a href="download.html"><b>Download</b></a>
+          <a href="features#resuming"><b>Resuming</b></a>
+          <a href="features#pairing"><b>Pairing</b></a>
+          <a href="features#sending"><b>Sending</b></a>
+          <a href="features#receiving"><b>Receiving</b></a>
+          <a href="security"><b>Security</b></a>
+          <a href="download"><b>Download</b></a>
         </div>
       </div>
       <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <a class="promo orange" href="open-source.html">
+        <a class="promo orange" href="open-source">
           <b>Built in public, one small change at a time</b>
           <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
           <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
         </a>
         <div class="menu">
-          <a href="roadmap.html"><b>Roadmap</b></a>
-          <a href="news.html"><b>What's new</b></a>
-          <a href="open-source.html"><b>Open source</b></a>
+          <a href="roadmap"><b>Roadmap</b></a>
+          <a href="news"><b>What's new</b></a>
+          <a href="open-source"><b>Open source</b></a>
           <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b></a>
         </div>
       </div>
-      <a class="tab" href="help.html">Help</a>
+      <a class="tab" href="help">Help</a>
       <div class="tools">
         <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
         <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
-        <a class="button" href="download.html">Download</a>
+        <a class="button" href="download">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
           <div class="tiles-menu">
-            <a class="violet" href="features.html"><b>Features</b>
+            <a class="violet" href="features"><b>Features</b>
               <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="cyan" href="security.html"><b>Security</b>
+            <a class="cyan" href="security"><b>Security</b>
               <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
               <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
             </a>
-            <a class="orange" href="download.html"><b>Download</b>
+            <a class="orange" href="download"><b>Download</b>
               <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="violet" href="roadmap.html"><b>Roadmap</b>
+            <a class="violet" href="roadmap"><b>Roadmap</b>
               <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="cyan" href="news.html"><b>What's new</b>
+            <a class="cyan" href="news"><b>What's new</b>
               <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="orange" href="open-source.html"><b>Open source</b>
+            <a class="orange" href="open-source"><b>Open source</b>
               <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="plain-tile" href="help.html"><b>Help</b></a>
+            <a class="plain-tile" href="help"><b>Help</b></a>
             <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
@@ -116,7 +118,7 @@
       <p class="lead">If the connection drops, Skiet keeps what arrived and sends only the rest.</p>
       <div class="buttons">
         <a class="button" href="#recovery">Watch it recover</a>
-        <a class="button line" href="roadmap.html">Roadmap</a>
+        <a class="button line" href="roadmap">Roadmap</a>
       </div>
     </div>
   </section>
@@ -317,14 +319,14 @@
   <section class="wrap" aria-label="What Skiet is built around">
     <div class="pairs">
       <article class="art left cyan" data-lean>
-        <h2><a class="whole" href="features.html#pairing">Pair once</a></h2>
+        <h2><a class="whole" href="features#pairing">Pair once</a></h2>
         <p>Compare three words when two computers first meet. After that they find each other.</p>
         <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
         <img class="drift day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
         <img class="drift night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art right orange" data-lean>
-        <h2><a class="whole" href="features.html#receiving">Choose what comes in</a></h2>
+        <h2><a class="whole" href="features#receiving">Choose what comes in</a></h2>
         <p>Strangers have to ask, and a file you already have is never replaced without a yes.</p>
         <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
         <img class="drift day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
@@ -332,7 +334,7 @@
       </article>
       <article class="art wide violet" data-lean>
         <div>
-          <h2><a class="whole" href="security.html">Sealed from end to end</a></h2>
+          <h2><a class="whole" href="security">Sealed from end to end</a></h2>
           <p>Files are encrypted on one computer and opened on the other. There's no server in the middle.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
         </div>
@@ -349,24 +351,24 @@
       <li class="cyan"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg><h3>macOS</h3><p>13 or later, Apple silicon and Intel</p></li>
       <li class="orange"><svg class="icon" aria-hidden="true"><use href="icons.svg#terminal"/></svg><h3>Linux</h3><p>Ubuntu LTS and Fedora, 64-bit</p></li>
     </ul>
-    <a class="button line" href="download.html">Check your system</a>
+    <a class="button line" href="download">Check your system</a>
   </section>
 
   <section class="section wrap flush" aria-labelledby="road-title">
     <h2 id="road-title">Where it's up to</h2>
     <ol class="road">
-      <li class="now" data-milestone="0.1.0-alpha.1"><h3><a href="roadmap.html#first">First transfer</a></h3><p>Two computers find each other and send a real file.</p><p class="count" data-count></p></li>
-      <li data-milestone="0.1.0-alpha.2"><h3><a href="roadmap.html#recovery">Recovery and pairing</a></h3><p>Transfers survive drops, sleep and restarts. Computers pair with matching words.</p><p class="count" data-count></p></li>
-      <li data-milestone="0.1.0"><h3><a href="roadmap.html#release">First public release</a></h3><p>The finished desktop app, with history, settings and signed updates.</p><p class="count" data-count></p></li>
+      <li class="now" data-milestone="0.1.0-alpha.1"><h3><a href="roadmap#first">First transfer</a></h3><p>Two computers find each other and send a real file.</p><p class="count" data-count></p></li>
+      <li data-milestone="0.1.0-alpha.2"><h3><a href="roadmap#recovery">Recovery and pairing</a></h3><p>Transfers survive drops, sleep and restarts. Computers pair with matching words.</p><p class="count" data-count></p></li>
+      <li data-milestone="0.1.0"><h3><a href="roadmap#release">First public release</a></h3><p>The finished desktop app, with history, settings and signed updates.</p><p class="count" data-count></p></li>
     </ol>
-    <a class="button line" href="roadmap.html">Open the full roadmap</a>
+    <a class="button line" href="roadmap">Open the full roadmap</a>
   </section>
 
   <section class="top finale violet" data-art="logo" aria-labelledby="end">
     <div class="wrap">
       <h2 id="end">Be there for the first build</h2>
       <p class="lead">GitHub can email you when a test build comes out.</p>
-      <div class="buttons"><a class="button" href="download.html#notify">Hear when it's ready</a></div>
+      <div class="buttons"><a class="button" href="download#notify">Hear when it's ready</a></div>
     </div>
     <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
     <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
@@ -376,29 +378,29 @@
 <footer>
   <div class="wrap">
     <div class="about">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
       <p>Open-source file transfers between your own computers.</p>
     </div>
     <div>
       <h2>Product</h2>
       <ul>
-        <li><a href="features.html">Features</a></li>
-        <li><a href="security.html">Security</a></li>
-        <li><a href="download.html">Download</a></li>
+        <li><a href="features">Features</a></li>
+        <li><a href="security">Security</a></li>
+        <li><a href="download">Download</a></li>
       </ul>
     </div>
     <div>
       <h2>Project</h2>
       <ul>
-        <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="news.html">What's new</a></li>
-        <li><a href="open-source.html">Open source</a></li>
+        <li><a href="roadmap">Roadmap</a></li>
+        <li><a href="news">What's new</a></li>
+        <li><a href="open-source">Open source</a></li>
       </ul>
     </div>
     <div>
       <h2>Support</h2>
       <ul>
-        <li><a href="help.html">Help</a></li>
+        <li><a href="help">Help</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
       </ul>

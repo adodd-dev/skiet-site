@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skiet</title>
   <meta name="description" content="What Skiet will do: resume after a drop, pair computers once, send large files and let you decide what comes in.">
-  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/features.html">
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/features">
   <link rel="icon" href="assets/logo-32.png" sizes="32x32">
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
@@ -21,70 +23,70 @@
 <header class="mast">
   <div class="bar">
     <nav class="wrap" aria-label="Main">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu" aria-current="true">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <a class="promo violet" href="index.html#recovery">
+        <a class="promo violet" href="./#recovery">
           <b>Stop sending the same gigabytes twice</b>
           <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
           <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
         </a>
         <div class="menu">
-          <a href="features.html#resuming"><b>Resuming</b></a>
-          <a href="features.html#pairing"><b>Pairing</b></a>
-          <a href="features.html#sending"><b>Sending</b></a>
-          <a href="features.html#receiving"><b>Receiving</b></a>
-          <a href="security.html"><b>Security</b></a>
-          <a href="download.html"><b>Download</b></a>
+          <a href="features#resuming"><b>Resuming</b></a>
+          <a href="features#pairing"><b>Pairing</b></a>
+          <a href="features#sending"><b>Sending</b></a>
+          <a href="features#receiving"><b>Receiving</b></a>
+          <a href="security"><b>Security</b></a>
+          <a href="download"><b>Download</b></a>
         </div>
       </div>
       <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <a class="promo orange" href="open-source.html">
+        <a class="promo orange" href="open-source">
           <b>Built in public, one small change at a time</b>
           <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
           <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
         </a>
         <div class="menu">
-          <a href="roadmap.html"><b>Roadmap</b></a>
-          <a href="news.html"><b>What's new</b></a>
-          <a href="open-source.html"><b>Open source</b></a>
+          <a href="roadmap"><b>Roadmap</b></a>
+          <a href="news"><b>What's new</b></a>
+          <a href="open-source"><b>Open source</b></a>
           <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b></a>
         </div>
       </div>
-      <a class="tab" href="help.html">Help</a>
+      <a class="tab" href="help">Help</a>
       <div class="tools">
         <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
         <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
-        <a class="button" href="download.html">Download</a>
+        <a class="button" href="download">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
           <div class="tiles-menu">
-            <a class="violet" href="features.html" aria-current="page"><b>Features</b>
+            <a class="violet" href="features" aria-current="page"><b>Features</b>
               <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="cyan" href="security.html"><b>Security</b>
+            <a class="cyan" href="security"><b>Security</b>
               <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
               <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
             </a>
-            <a class="orange" href="download.html"><b>Download</b>
+            <a class="orange" href="download"><b>Download</b>
               <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="violet" href="roadmap.html"><b>Roadmap</b>
+            <a class="violet" href="roadmap"><b>Roadmap</b>
               <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="cyan" href="news.html"><b>What's new</b>
+            <a class="cyan" href="news"><b>What's new</b>
               <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="orange" href="open-source.html"><b>Open source</b>
+            <a class="orange" href="open-source"><b>Open source</b>
               <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
               <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
             </a>
-            <a class="plain-tile" href="help.html"><b>Help</b></a>
+            <a class="plain-tile" href="help"><b>Help</b></a>
             <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
@@ -98,7 +100,7 @@
     <div class="wrap">
       <h1>Everything planned for Skiet</h1>
       <p class="lead">This is the list we're building from. The first test builds will have part of it, and 0.1.0 has to have all the essentials.</p>
-      <div class="buttons"><a class="button" href="roadmap.html">See the order</a></div>
+      <div class="buttons"><a class="button" href="roadmap">See the order</a></div>
     </div>
     <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
     <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
@@ -196,7 +198,7 @@
     <div class="wrap">
       <h2 id="end">Missing something?</h2>
       <p class="lead">Tell us what you're trying to move and what gets in the way. A real situation helps more than a feature name.</p>
-      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a><a class="button line" href="help.html">Read the questions</a></div>
+      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a><a class="button line" href="help">Read the questions</a></div>
     </div>
     <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
     <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
@@ -206,29 +208,29 @@
 <footer>
   <div class="wrap">
     <div class="about">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
       <p>Open-source file transfers between your own computers.</p>
     </div>
     <div>
       <h2>Product</h2>
       <ul>
-        <li><a href="features.html" aria-current="page">Features</a></li>
-        <li><a href="security.html">Security</a></li>
-        <li><a href="download.html">Download</a></li>
+        <li><a href="features" aria-current="page">Features</a></li>
+        <li><a href="security">Security</a></li>
+        <li><a href="download">Download</a></li>
       </ul>
     </div>
     <div>
       <h2>Project</h2>
       <ul>
-        <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="news.html">What's new</a></li>
-        <li><a href="open-source.html">Open source</a></li>
+        <li><a href="roadmap">Roadmap</a></li>
+        <li><a href="news">What's new</a></li>
+        <li><a href="open-source">Open source</a></li>
       </ul>
     </div>
     <div>
       <h2>Support</h2>
       <ul>
-        <li><a href="help.html">Help</a></li>
+        <li><a href="help">Help</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
       </ul>

@@ -126,8 +126,7 @@ addEventListener('load', () => setTimeout(() => {
   if (navigator.connection?.saveData) return
   warm(isDark())
   for (const image of shown(isDark())) image.loading = 'eager'
-  const here = location.pathname.replace(/index\.html$/, '')
-  const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path.replace(/index\.html$/, '') !== here))
+  const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path !== location.pathname))
   for (const href of next) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
 }, 1800))
 
