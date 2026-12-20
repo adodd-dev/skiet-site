@@ -84,7 +84,7 @@ if (track) {
   // Tabbing to a link in a panel that is off screen brings the panel in.
   track.addEventListener('focusin', event => {
     const index = slides.findIndex(slide => slide.contains(event.target))
-    if (pinned() && index >= 0 && index !== at) show(index, 'instant')
+    if (pinned() && index >= 0 && index !== at && event.target.matches(':focus-visible')) show(index, 'instant')
   })
   const watch = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) mark(slides.indexOf(entry.target))
