@@ -88,17 +88,21 @@
     <img class="night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
   </section>
 
-  <div class="section wrap side">
-    <nav class="index" aria-label="On this page">
-      <ul>
-        <li><a href="#resuming">Resuming</a></li>
-        <li><a href="#pairing">Pairing</a></li>
-        <li><a href="#sending">Sending</a></li>
-        <li><a href="#receiving">Receiving</a></li>
-        <li><a href="#everyday">Everyday use</a></li>
-      </ul>
-    </nav>
-    <div>
+  <div class="tour">
+    <div class="stage violet" data-art="features">
+      <img class="day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+      <img class="night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
+      <nav class="index" aria-label="On this page">
+        <ul>
+          <li><a href="#resuming">Resuming</a></li>
+          <li><a href="#pairing">Pairing</a></li>
+          <li><a href="#sending">Sending</a></li>
+          <li><a href="#receiving">Receiving</a></li>
+          <li><a href="#everyday">Everyday</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="tour-text">
       <div class="filter">
         <div class="tabs" role="group" aria-label="Filter features">
           <button type="button" value="all" aria-pressed="true">Everything</button>
@@ -107,14 +111,10 @@
         </div>
       </div>
 
-      <section class="group violet" id="resuming">
-        <div class="banner">
-          <h2>Resuming</h2>
-          <p>The reason Skiet exists. A transfer should survive whatever happens to either computer.</p>
-          <img class="drift day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
-          <img class="drift night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
-        </div>
-        <ul class="entries">
+      <section class="group violet" id="resuming" data-part>
+        <h2>Resuming</h2>
+        <p class="lead">The reason Skiet exists. A transfer should survive whatever happens to either computer.</p>
+        <ul class="needs">
           <li data-need="must"><h3>Carry on after a drop</h3><p>The transfer waits, then continues when both computers can reach each other.</p></li>
           <li data-need="must"><h3>Survive sleep and restarts</h3><p>Close the lid, change networks or restart the app. What was saved stays saved.</p></li>
           <li data-need="must"><h3>Check every piece</h3><p>Damaged data gets caught as it arrives and fetched again.</p></li>
@@ -124,14 +124,10 @@
         </ul>
       </section>
 
-      <section class="group cyan" id="pairing">
-        <div class="banner">
-          <h2>Pairing</h2>
-          <p>Two computers are introduced once. After that, they recognise each other.</p>
-          <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
-        </div>
-        <ul class="entries">
+      <section class="group cyan" id="pairing" data-part>
+        <h2>Pairing</h2>
+        <p class="lead">Two computers are introduced once. After that, they recognise each other.</p>
+        <ul class="needs">
           <li data-need="must"><h3>Find computers nearby</h3><p>They show up by name, even without internet access.</p></li>
           <li data-need="must"><h3>Compare three words</h3><p>If they differ, someone may be in between, so you cancel.</p></li>
           <li data-need="must"><h3>Connect by address</h3><p>Enter an IP address or name if a computer doesn't show up.</p></li>
@@ -141,14 +137,10 @@
         </ul>
       </section>
 
-      <section class="group violet" id="sending">
-        <div class="banner">
-          <h2>Sending</h2>
-          <p>Choose a computer, choose the files and send.</p>
-          <img class="drift day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-          <img class="drift night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
-        </div>
-        <ul class="entries">
+      <section class="group violet" id="sending" data-part>
+        <h2>Sending</h2>
+        <p class="lead">Choose a computer, choose the files and send.</p>
+        <ul class="needs">
           <li data-need="must"><h3>Drag or choose files</h3><p>Drop one file or many onto a computer, or pick from a list.</p></li>
           <li data-need="must"><h3>Very large files</h3><p>Built for single files of 50 GB and more, and batches of 10,000.</p></li>
           <li data-need="must"><h3>Progress you can read</h3><p>Each file and the total, with speed and time left.</p></li>
@@ -156,14 +148,10 @@
         </ul>
       </section>
 
-      <section class="group orange" id="receiving">
-        <div class="banner">
-          <h2>Receiving</h2>
-          <p>You decide what arrives and where it goes.</p>
-          <img class="drift day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="drift night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
-        </div>
-        <ul class="entries">
+      <section class="group orange" id="receiving" data-part>
+        <h2>Receiving</h2>
+        <p class="lead">You decide what arrives and where it goes.</p>
+        <ul class="needs">
           <li data-need="must"><h3>See it before it arrives</h3><p>Sender, file names and total size come first. Accept all, pick some or decline.</p></li>
           <li data-need="must"><h3>Keep your own files safe</h3><p>Skiet asks before it replaces anything.</p></li>
           <li data-need="must"><h3>No half-finished files</h3><p>A file only gets its real name once it has been checked.</p></li>
@@ -171,14 +159,10 @@
         </ul>
       </section>
 
-      <section class="group violet" id="everyday">
-        <div class="banner">
-          <h2>Everyday use</h2>
-          <p>The parts that make it pleasant to leave running.</p>
-          <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
-          <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
-        </div>
-        <ul class="entries">
+      <section class="group violet" id="everyday" data-part>
+        <h2>Everyday use</h2>
+        <p class="lead">The parts that make it pleasant to leave running.</p>
+        <ul class="needs">
           <li data-need="must"><h3>Stays out of the way</h3><p>It lives in the tray or menu bar. Closing the window doesn't stop a transfer.</p></li>
           <li data-need="must"><h3>History</h3><p>Filter by computer, then open the file or its folder.</p></li>
           <li data-need="must"><h3>Light and dark mode</h3><p>Follows your system.</p></li>
@@ -192,12 +176,14 @@
     </div>
   </div>
 
-  <section class="wrap section flush">
-    <div class="box">
-      <h2>Missing something?</h2>
-      <p>Tell us what you're trying to move and what gets in the way. A real situation helps more than a feature name.</p>
+  <section class="top finale violet" data-art="logo" aria-labelledby="end">
+    <div class="wrap">
+      <h2 id="end">Missing something?</h2>
+      <p class="lead">Tell us what you're trying to move and what gets in the way. A real situation helps more than a feature name.</p>
       <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a><a class="button line" href="help.html">Read the questions</a></div>
     </div>
+    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
   </section>
 </main>
 

@@ -19,7 +19,7 @@ const fit = canvas => {
 
 // Pieces near the pointer lift out of the photo, hover and drop back in. A press sends a wave along the whole edge.
 export const edge = hero => {
-  const SIZE = 10, ROWS = 8, REACH = 150
+  const SIZE = 10, ROWS = 4, REACH = 130, SIDE = 70
   const canvas = layer(hero, 'edge'), pen = canvas.getContext('2d'), loose = new Map()
   let width, height, page, frame = 0, last = 0, pointer = null, visible = true
   const measure = () => {
@@ -31,7 +31,7 @@ export const edge = hero => {
     if (!loose.has(key)) loose.set(key, { column, row, lift: 0, speed: 0, kick: 0, at: 0, wish: hash(column, row + 40), side: hash(row + 9, column) - .5, colour: COLOURS[Math.floor(hash(column + 3, row) * 5)] })
     return loose.get(key)
   }
-  const isLoose = (column, row, share) => hash(column, row) < share * (1 - row / ROWS)
+  const isLoose = (column, row, share) => column * SIZE > SIDE && column * SIZE < width - SIDE && hash(column, row) < share * (1 - row / ROWS)
   const step = now => {
     const gap = Math.min(now - last, 34) / 1000, shift = width / 2 % SIZE
     last = now; frame = 0
@@ -43,7 +43,7 @@ export const edge = hero => {
     for (const [key, piece] of loose) {
       const x = piece.column * SIZE + shift, y = height + 1 - (piece.row + 1) * SIZE
       const near = pointer ? Math.max(0, 1 - Math.abs(x - pointer.x) / REACH) ** 1.4 * pointer.power : 0
-      const goal = near * (14 + 100 * piece.wish) + (near ? Math.sin(now / 420 + piece.wish * 9) * 5 * near : 0)
+      const goal = near * (8 + 34 * piece.wish) + (near ? Math.sin(now / 420 + piece.wish * 9) * 3 * near : 0)
       if (piece.kick && now > piece.at) { piece.speed += piece.kick; piece.kick = 0 }
       piece.speed += ((goal - piece.lift) * 70 - piece.speed * 9.5) * gap
       piece.lift += piece.speed * gap
@@ -52,8 +52,8 @@ export const edge = hero => {
       if (lift < .3) continue
       pen.globalAlpha = Math.min(1, lift / 6)
       pen.fillStyle = page
-      pen.fillRect(x, y, SIZE, SIZE)
-      const size = SIZE + Math.min(7, lift * .07), away = (pointer ? (x - pointer.x) * .18 : 0) * Math.min(1, lift / 90) + piece.side * lift * .3
+      pen.beginPath(); pen.roundRect(x, y, SIZE, SIZE, 3); pen.fill()
+      const size = SIZE + Math.min(5, lift * .12), away = (pointer ? (x - pointer.x) * .12 : 0) * Math.min(1, lift / 40) + piece.side * lift * .3
       pen.globalAlpha = Math.min(1, lift / 5)
       block(pen, x + SIZE / 2 + away, y + SIZE / 2 - lift, size, lift * .03 * (piece.wish + .4), lift * .04 * piece.side, piece.side * lift * .02, piece.colour)
     }
@@ -73,14 +73,14 @@ export const edge = hero => {
   }
   const steer = event => {
     const box = canvas.getBoundingClientRect(), y = box.bottom - event.clientY
-    pointer = y < 260 ? { x: event.clientX - box.left, power: Math.min(1, (260 - y) / 130) } : null
+    pointer = y < 170 ? { x: event.clientX - box.left, power: Math.min(1, (170 - y) / 90) } : null
     if (pointer || loose.size) wake()
   }
   hero.addEventListener('pointermove', event => event.pointerType !== 'touch' && steer(event), { passive: true })
   hero.addEventListener('pointerleave', () => { pointer = null })
   hero.addEventListener('pointerdown', event => {
     const box = canvas.getBoundingClientRect()
-    if (box.bottom - event.clientY < 260) wave(event.clientX - box.left, 620)
+    if (box.bottom - event.clientY < 170) wave(event.clientX - box.left, 300)
   }, { passive: true })
   measure()
   new ResizeObserver(() => { loose.clear(); measure() }).observe(hero)

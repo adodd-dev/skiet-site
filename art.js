@@ -1,21 +1,20 @@
-// Moving 3D art at the top of the inner pages. Each page has its own arrangement of the same slabs
-// the recovery scene is made of. The still picture stays until this is ready, and without WebGL 2.
-const top = document.querySelector('[data-art]')
+// Moving 3D art on the inner pages. Every place for it has a name in data-art. The still picture
+// stays until the art is ready, and without WebGL 2. Nothing is drawn while it is out of sight.
+import { turn, join, move } from './scene.js'
+import {
+  arrange, clamp, soft, ramp, random, mix, add, shades, X, Y, Z,
+  VIOLET, INDIGO, LILAC, BLUE, CYAN, TEAL, CORAL, AMBER, RED, WINE, WHITE,
+} from './forms.js'
+
 const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)')
-const clamp = x => Math.min(1, Math.max(0, x)), soft = t => t * t * (3 - 2 * t), ramp = (a, b, x) => clamp((x - a) / (b - a))
-const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
-const linear = hex => [16, 8, 0].map(shift => ((hex >> shift & 255) / 255) ** 2.2)
-const mix = (a, b, t) => a.map((n, i) => n + (b[i] - n) * t)
-const add = (a, b) => a.map((n, i) => n + b[i])
-const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1]
-const VIOLET = linear(0x5a35ff), INDIGO = linear(0x3a1fd6), LILAC = linear(0xb06bff), BLUE = linear(0x5f9dff), CYAN = linear(0x32cbdd), TEAL = linear(0x0fa3c4)
-const CORAL = linear(0xff693f), AMBER = linear(0xff8a2a), RED = linear(0xe8301e), WINE = linear(0x8f1d2c), WHITE = linear(0xf2f5fb)
-const shades = (t, ...list) => { const at = clamp(t) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(at)); return mix(list[i], list[i + 1], at - i) }
-// Everything stands a little above the ground, where the light is even.
-const LIFT = [0, 3, 0]
 // How closely the camera looks at each arrangement
-const CLOSE = { ribbon: 2.9, sealed: 2.9, bridge: 2.75, pile: 2.7, passing: 2.6, windows: 3.3, laptop: 4.3 }
-let turn, join, move, computers
+const CLOSE = { ribbon: 2.9, bridge: 2.75, pile: 2.7, passing: 2.6, windows: 3.3, laptop: 4.8, lock: 3.8, logo: 3.1, change: 2.9, sealed: 2.55 }
+// These are the same blocks in one shape after another. forms.js has the shapes.
+const SHAPES = {
+  features: ['picture', 'rings', 'stream', 'stack', 'clock'], change: ['bubble', 'branch', 'tick', 'logo'],
+  systems: ['desktop', 'laptop', 'prompt'], lock: ['lock'], logo: ['logo'],
+}
+let computers
 
 // Every arrangement gets the time in seconds, how far the entrance has come, and the pointer from -1 to 1.
 const arrangements = {
@@ -31,19 +30,19 @@ const arrangements = {
       slab(move(place, whole), join(whole, spin), [.82, .82, .042], .16, .03, tint, .22, 0, [...tint.map(n => n * out * .25), 0])
     }
   },
-  // A picture in tiles. A wave turns them over into a scramble nobody can read, and back.
-  sealed(slab, { time, open, pointer }) {
-    const wide = 9, high = 6, size = .37, cycle = (time * .16) % 2
-    const whole = join(turn(Y, -.42 + pointer[0] * .3), turn(X, .12 + pointer[1] * .15))
+  // A picture in tiles that turn over, one after another, into a scramble nobody can read.
+  sealed(slab, { time, open, pointer, at, touch, wide: large }) {
+    const wide = 11, high = 7, size = large ? .37 : .3
+    const whole = join(turn(Y, (large ? -.3 : -.1) + pointer[0] * .16), turn(X, .06 + pointer[1] * .1))
     for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) {
       const i = y * wide + x, along = (x / wide + y / high * .45) / 1.45, come = soft(ramp(along * .5, along * .5 + .5, open))
-      const turned = soft(ramp(along * .62, along * .62 + .3, cycle)) + soft(ramp(1 + along * .62, 1.3 + along * .62, cycle))
-      const angle = turned * Math.PI, middle = Math.abs(Math.sin(angle)), hidden = Math.cos(angle) < 0
+      const angle = soft(ramp(along * .62, along * .62 + .38, at)) * Math.PI, middle = Math.abs(Math.sin(angle)), hidden = Math.cos(angle) < 0
       const other = Math.floor(random(i + 4) * wide * high), [column, row] = hidden ? [other % wide, Math.floor(other / wide)] : [x, y]
-      const place = [(x - (wide - 1) / 2) * size * 2.06, ((high - 1) / 2 - y) * size * 2.06, middle * .75 + (1 - come) * (3 + random(i) * 4)]
-      const spin = join(turn(Y, hidden ? angle - Math.PI : angle), turn(Z, (1 - come) * (random(i) - .5) * 5))
-      slab(move(place, whole), join(whole, spin), [size, size, .05], .06, .02, mix(VIOLET, CYAN, random(i + 9)), .18,
-        [(column + .02) / wide, (row + .02) / high, .96 / wide, .96 / high], [0, 0, middle * .12, (hidden ? .22 : .97) * come])
+      const flat = [(x - (wide - 1) / 2) * size * 2.06, ((high - 1) / 2 - y) * size * 2.06], near = Math.max(0, 1 - Math.hypot(flat[0] - touch[0], flat[1] - touch[1]) / 1.3) ** 2 * touch[2]
+      const place = [...flat, middle * .8 + near * .5 + .05 * Math.sin(time * 1.2 + x * .6 + y * .5) + (1 - come) * (3 + random(i) * 4)]
+      const spin = join(turn(Y, hidden ? angle - Math.PI : angle), turn(Z, (1 - come) * (random(i) - .5) * 5 + (hidden ? Math.floor(random(i + 21) * 4) * Math.PI / 2 : 0)))
+      slab(move(place, whole), join(whole, spin), [size, size, .07], .07, .025, mix(VIOLET, CYAN, random(i + 9)), .18,
+        [(column + .02) / wide, (row + .02) / high, .96 / wide, .96 / high], [0, 0, middle * .12, (hidden ? .3 : .97) * come])
     }
   },
   // One block for every task in the milestone that is being worked on. Finished ones are in place.
@@ -108,25 +107,40 @@ const arrangements = {
     }
   },
   // A laptop that opens up and gets to work
-  laptop(slab, { time, open, pointer, dark, scene }) {
+  laptop(slab, { time, open, pointer, dark, scene, lift }) {
     const up = soft(ramp(.15, 1, open)), { laptop } = computers
-    laptop.place = add([-.1, -1.05, .4], LIFT)
+    laptop.place = add([-.1, -.95, .4], lift)
     laptop.turn = join(turn(X, .2 + pointer[1] * .08), turn(Y, -.55 + pointer[0] * .35 + Math.sin(time * .5) * .06 - (1 - up) * .8))
     computers.settle()
     computers.drawLaptop(scene, { dark, angle: 1.55 - 1.85 * up, awake: ramp(.55, .95, open), breath: 0, app: soft(ramp(1.1, 1.6, time * .55)), done: (time * .11) % 1.15 })()
   },
 }
 
-const start = async () => {
-  const name = top.dataset.art, canvas = document.createElement('canvas')
+// Which shape a stage should show. Beside text it follows the part that is being read.
+const follow = host => {
+  const tour = host.closest('.tour'), parts = [...tour?.querySelectorAll('[data-part]') || []], full = tour?.matches('.full')
+  return () => {
+    if (!parts.length) return +host.dataset.at || 0
+    const middle = innerHeight * (innerWidth > 760 ? full ? .56 : .5 : full ? .36 : .68), shown = parts.map((part, i) => [i, part.getBoundingClientRect()]).filter(([, box]) => box.height)
+    for (let n = shown.length - 1; n > 0; n--) {
+      // The change happens while the top of the next part crosses the place where the text is read.
+      const t = soft(ramp(middle + 190, middle - 190, shown[n][1].top))
+      if (t) return shown[n - 1][0] + (shown[n][0] - shown[n - 1][0]) * t
+    }
+    return shown[0]?.[0] || 0
+  }
+}
+
+const mount = async host => {
+  const name = host.dataset.art, shapes = SHAPES[name], beside = host.matches('.top, .wide')
+  const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
-  const [tools, models] = await Promise.all([import('./scene.js'), import('./devices.js')])
-  ;({ turn, join, move } = tools)
-  computers = models.computers
-  top.prepend(canvas)
+  const [tools, models] = await Promise.all([import('./scene.js'), name === 'laptop' && import('./devices.js')])
+  if (models) ({ computers } = models)
+  host.prepend(canvas)
   const scene = await tools.createScene(canvas, true)
   if (!scene) return canvas.remove()
-  canvas.addEventListener('webglcontextlost', () => { top.classList.remove('live'); canvas.remove() })
+  canvas.addEventListener('webglcontextlost', () => { host.classList.remove('live'); canvas.remove() })
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches
   const light = async () => {
     const file = new URL(`assets/alpine-${isDark() ? 'night' : 'day'}.avif`, import.meta.url)
@@ -135,38 +149,61 @@ const start = async () => {
     image.close()
   }
   await light()
-  if (name === 'laptop') scene.setDetails(await models.drawDetails())
-  const slab = (place, ...rest) => scene.slab(add(place, LIFT), ...rest), aim = [0, 0], pointer = [0, 0]
-  let begun = 0, last = 0, time = 0, frame = 0, near = true
+  if (models) scene.setDetails(await models.drawDetails())
+  // Everything hangs a little above the floor, where the light is even.
+  const lift = [0, name === 'laptop' ? 2.2 : 3, 0], slab = (place, ...rest) => scene.slab(add(place, lift), ...rest), wanted = follow(host)
+  const aim = [0, 0], pointer = [0, 0], touch = [0, 0, 0], finger = [0, 0, 0]
+  let begun = 0, last = 0, time = 0, frame = 0, near = false, at = wanted(), slow = 0, ratio = Math.min(devicePixelRatio, 1.5)
   const step = now => {
     frame = 0
     begun ||= now
-    const gap = Math.min(now - (last || now), 50) / 1000, follow = 1 - Math.exp(-gap * 4)
+    const span = now - (last || now), gap = Math.min(span, 50) / 1000, ease = 1 - Math.exp(-gap * 4)
     last = now; time += gap
-    aim.forEach((n, i) => { pointer[i] += (n - pointer[i]) * follow })
-    const aspect = canvas.clientWidth / canvas.clientHeight, wide = canvas.clientWidth > 760, zoom = wide ? CLOSE[name] : 2.7 * CLOSE[name] / 2.9, far = wide ? 10.4 : 10.4 * Math.max(1, 1.18 / aspect)
+    aim.forEach((n, i) => { pointer[i] += (n - pointer[i]) * ease })
+    // Shapes change at a limited speed, so a quick scroll still shows the blocks travelling.
+    const away = wanted() - at
+    at += Math.sign(away) * Math.min(Math.abs(away) * (1 - Math.exp(-gap * 9)), gap * Math.max(1.15, Math.abs(away) * 1.6))
+    if (Math.abs(away) < .0005) at += away
+    const aspect = canvas.clientWidth / canvas.clientHeight, wide = canvas.clientWidth > 760, right = beside && wide, tall = !!host.closest('.full')
+    // Large windows show it on the right, beside the text. Phones show it underneath. A stage has it in the middle.
+    const close = CLOSE[name] || 3.1, zoom = !beside ? 3.15 * Math.min(1, aspect * 1.02) : wide ? close : 2.7 * close / 2.9
+    const far = beside && !wide ? 10.4 * Math.max(1, (tall ? .84 : 1.18) / aspect) : 10.4, half = far / zoom
+    const x = right ? -aspect * half * (host.dataset.shift || .47) : 0, y = beside && !wide ? half * (1 - (tall ? 1.05 : .7) * aspect) : 0
+    finger.forEach((n, i) => { touch[i] += ((i === 2 ? n : n * half * (i ? -1 : aspect) + (i ? y : x)) - touch[i]) * (1 - Math.exp(-gap * 10)) })
+    const state = { time, pointer, wide, scene, at, touch, lift, dark: isDark(), open: clamp((now - begun) / 1500) }
     scene.begin()
-    arrangements[name](slab, { time, pointer, wide, scene, dark: isDark(), open: clamp((now - begun) / 1500) })
+    if (shapes) arrange(slab, shapes, at, state); else arrangements[name](slab, state)
     scene.small()
-    // Large windows show it on the right, beside the text. Phones show it underneath.
-    const x = wide ? -aspect * far / zoom * .47 : 0, y = wide ? 0 : far / zoom * (1 - .7 * aspect)
     scene.draw({
-      eye: [x, LIFT[1] + y, far], target: [x, LIFT[1] + y, 0], roll: 0, zoom, day: isDark() ? 0 : 1, ratio: Math.min(devicePixelRatio, 1.5), time,
+      eye: [x, lift[1] + y, far], target: [x, lift[1] + y, 0], roll: 0, zoom, day: isDark() ? 0 : 1, ratio, time, middle: lift, wide: 4.6,
       lamps: [-3, 5, 4, 1.6, 4, 3, 3, 1.2, 0, 0, 5, .6], lampColours: [.75, .78, 1, .3, .75, .95, .9, .9, 1],
     })
-    top.classList.add('live')
+    host.classList.add('live')
+    // Draw fewer pixels if this computer can't keep up.
+    slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
+    if (slow > 14 && ratio > .7) { ratio *= .85; slow = 0 }
     if (near && !document.hidden) frame = requestAnimationFrame(step)
   }
   const wake = () => { if (near && !document.hidden && !frame) { last = 0; frame = requestAnimationFrame(step) } }
-  new IntersectionObserver(([entry]) => { near = entry.isIntersecting; wake() }).observe(top)
+  new IntersectionObserver(([entry]) => { near = entry.isIntersecting; wake() }).observe(host)
   addEventListener('visibilitychange', wake)
   addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return
+    if (event.pointerType === 'touch' || !near) return
     aim[0] = event.clientX / innerWidth * 2 - 1
     aim[1] = event.clientY / innerHeight * 2 - 1
+    const box = canvas.getBoundingClientRect()
+    finger[0] = (event.clientX - box.left) / box.width * 2 - 1
+    finger[1] = (event.clientY - box.top) / box.height * 2 - 1
+    finger[2] = Math.max(...finger.slice(0, 2).map(Math.abs)) < 1 ? 1 : 0
   }, { passive: true })
   addEventListener('themechange', light)
   night.addEventListener('change', light)
-  wake()
 }
-if (top && root.classList.contains('solid')) start().catch(() => {})
+
+// Art further down the page is made when the visitor gets close to it.
+if (root.classList.contains('solid')) {
+  const soon = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { soon.unobserve(target); mount(target).catch(() => {}) }
+  }, { rootMargin: '90% 0px' })
+  for (const host of document.querySelectorAll('[data-art]')) soon.observe(host)
+}

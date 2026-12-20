@@ -91,33 +91,71 @@
     <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
   </section>
 
-  <section class="section wrap orange" aria-labelledby="help">
+  <section class="section wrap" aria-labelledby="help">
     <h2 id="help">Useful right now</h2>
-    <ul class="entries">
-      <li><h3>Describe your situation</h3><p>Which computers do you move files between, how big are they and where does it go wrong? That shapes what gets built.</p><p><a class="link" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a></p></li>
-      <li><h3>Point out what's confusing</h3><p>If a page here or in the repository lost you, say where. Plain explanations are part of the project.</p><p><a class="link" href="https://github.com/adodd-dev/skiet/issues">Open an issue</a></p></li>
-      <li><h3>Question the design</h3><p>The first alpha includes a description of how the computers talk to each other. Experienced eyes are welcome.</p><p><a class="link" href="https://github.com/adodd-dev/skiet/milestone/1">See the first alpha</a></p></li>
-      <li><h3>Report a security problem</h3><p>Use the private form so nobody's files are put at risk while it gets fixed.</p><p><a class="link" href="https://github.com/adodd-dev/skiet/security/advisories/new">Report it privately</a></p></li>
-    </ul>
+    <div class="pairs gap">
+      <article class="art left orange" data-lean>
+        <h3>Describe your situation</h3>
+        <p>Which computers do you move files between, how big are they and where does it go wrong? That shapes what gets built.</p>
+        <a class="link" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a>
+        <img class="drift day" src="assets/first.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/first-night.webp" alt="" width="1200" height="900" loading="lazy">
+      </article>
+      <article class="art right violet" data-lean>
+        <h3>Point out what's confusing</h3>
+        <p>If a page here or in the repository lost you, say where. Plain explanations are part of the project.</p>
+        <a class="link" href="https://github.com/adodd-dev/skiet/issues">Open an issue</a>
+        <img class="drift day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
+      </article>
+      <article class="art right cyan" data-lean>
+        <h3>Question the design</h3>
+        <p>The first alpha includes a description of how the computers talk to each other. Experienced eyes are welcome.</p>
+        <a class="link" href="https://github.com/adodd-dev/skiet/milestone/1">See the first alpha</a>
+        <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
+      </article>
+      <article class="art left violet" data-lean>
+        <h3>Report a security problem</h3>
+        <p>Use the private form so nobody's files are put at risk while it gets fixed.</p>
+        <a class="link" href="https://github.com/adodd-dev/skiet/security/advisories/new">Report it privately</a>
+        <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
+      </article>
+    </div>
   </section>
 
-  <section class="section band" aria-labelledby="change">
-    <div class="wrap split">
+  <section class="tour full orange" aria-labelledby="change">
+    <div class="stage wide" data-art="change">
+      <img class="day" src="assets/bridge.webp" alt="" width="1200" height="900" loading="lazy">
+      <img class="night" src="assets/bridge-night.webp" alt="" width="1200" height="900" loading="lazy">
+    </div>
+    <div class="tour-text wrap">
       <h2 id="change">How a change gets in</h2>
-      <ol class="prose lead">
-        <li>Start with an issue, so the idea is agreed before anyone spends time on it.</li>
-        <li>Make the change on its own branch and keep it small.</li>
-        <li>Open a pull request and say how you checked it.</li>
-        <li>It's reviewed, then merged as a single commit.</li>
+      <ol>
+        <li data-part><div><h3>Start with an issue</h3><p class="lead">The idea is agreed before anyone spends time on it.</p></div></li>
+        <li data-part><div><h3>Give it a branch</h3><p class="lead">The change happens on its own branch and stays small.</p></div></li>
+        <li data-part><div><h3>Show that it works</h3><p class="lead">Open a pull request and say how you checked it.</p></div></li>
+        <li data-part><div><h3>It joins the rest</h3><p class="lead">After a review it's merged as a single commit.</p></div></li>
       </ol>
     </div>
   </section>
 
   <section class="section wrap" aria-label="Licences and code">
     <div class="cols">
-      <div class="box"><h2>Use it how you like</h2><p>Pick the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-MIT">MIT licence</a> or the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-APACHE">Apache License 2.0</a>. Both let you use, change and share Skiet, including at work.</p></div>
-      <div class="box"><h2>This website too</h2><p>It's plain HTML, CSS and JavaScript under the <a href="https://github.com/adodd-dev/skiet-site/blob/main/LICENSE">MIT licence</a>. The type is <a href="https://vercel.com/font">Geist</a>, with Geist Pixel for the name. Both come under the <a href="assets/geist-license.txt">SIL Open Font License</a>.</p></div>
+      <div class="box tinted violet"><h2>Use it how you like</h2><p>Pick the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-MIT">MIT licence</a> or the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-APACHE">Apache License 2.0</a>. Both let you use, change and share Skiet, including at work.</p></div>
+      <div class="box tinted cyan"><h2>This website too</h2><p>It's plain HTML, CSS and JavaScript under the <a href="https://github.com/adodd-dev/skiet-site/blob/main/LICENSE">MIT licence</a>. The type is <a href="https://vercel.com/font">Geist</a>, with Geist Pixel for the name. Both come under the <a href="assets/geist-license.txt">SIL Open Font License</a>.</p></div>
     </div>
+  </section>
+
+  <section class="top finale orange" data-art="logo" aria-labelledby="end">
+    <div class="wrap">
+      <h2 id="end">Start with something small</h2>
+      <p class="lead">Pick an open task, or tell us about the files you move around.</p>
+      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues">See the open tasks</a><a class="button line" href="https://github.com/adodd-dev/skiet/blob/main/.github/CONTRIBUTING.md">Read the guide</a></div>
+    </div>
+    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
   </section>
 </main>
 

@@ -87,52 +87,64 @@
     <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
   </section>
 
-  <section class="plain wrap" aria-label="Your system">
-    <div class="tabs" id="systems" role="group" aria-label="Your system">
-      <button type="button" value="windows" aria-pressed="true">Windows</button>
-      <button type="button" value="macos" aria-pressed="false">macOS</button>
-      <button type="button" value="linux" aria-pressed="false">Linux</button>
-    </div>
-    <div class="cols get">
-      <div class="box">
+  <section class="section wrap" aria-label="Your system">
+    <div class="art wide view violet" data-art="systems" data-at="0">
+      <div>
+        <div class="tabs" id="systems" role="group" aria-label="Your system">
+          <button type="button" value="windows" aria-pressed="true">Windows</button>
+          <button type="button" value="macos" aria-pressed="false">macOS</button>
+          <button type="button" value="linux" aria-pressed="false">Linux</button>
+        </div>
         <div data-system="windows"><h2>Skiet for Windows</h2><p>It will run on Windows 10 and 11, on 64-bit Intel and AMD computers.</p></div>
         <div data-system="macos"><h2>Skiet for macOS</h2><p>It will run on macOS 13 or later, on Apple silicon and Intel Macs.</p></div>
         <div data-system="linux"><h2>Skiet for Linux</h2><p>It will be tested on the current Ubuntu LTS and Fedora releases, on 64-bit Intel and AMD computers.</p></div>
         <div class="buttons">
           <a class="button" href="https://github.com/adodd-dev/skiet/releases">Check GitHub Releases</a>
-          <a class="button line" href="roadmap.html">See what's left</a>
         </div>
       </div>
-      <div class="box">
-        <dl class="facts">
-          <dt>Next version</dt><dd>0.1.0-alpha.1</dd>
-          <dt>Status</dt><dd>Being built</dd>
-          <dt>Price</dt><dd>Free</dd>
-          <dt>Licence</dt><dd>MIT or Apache 2.0</dd>
-          <dt>Account</dt><dd>Not needed</dd>
-        </dl>
-      </div>
+      <img class="day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+      <img class="night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
     </div>
+    <dl class="facts">
+      <div><dt>Next version</dt><dd>0.1.0-alpha.1</dd></div>
+      <div><dt>Price</dt><dd>Free</dd></div>
+      <div><dt>Account</dt><dd>Not needed</dd></div>
+      <div><dt>Licence</dt><dd>MIT or Apache 2.0</dd></div>
+    </dl>
   </section>
 
-  <section class="section wrap split" aria-labelledby="notify">
-    <h2 id="notify">Hear when it's ready</h2>
-    <div>
-      <p class="lead">GitHub can email you when a build comes out. You'll need a free GitHub account.</p>
-      <ol class="prose lead gap">
-        <li>Open <a href="https://github.com/adodd-dev/skiet">the Skiet repository</a> and sign in.</li>
-        <li>Choose Watch at the top, then Custom.</li>
-        <li>Tick Releases and choose Apply.</li>
+  <section class="section band" aria-labelledby="notify">
+    <div class="wrap">
+      <div class="split">
+        <h2 id="notify">Hear when it's ready</h2>
+        <p class="lead">GitHub can email you when a build comes out. You'll need a free GitHub account.</p>
+      </div>
+      <ol class="watch">
+        <li class="box"><div class="mini" aria-hidden="true"><img src="logo.svg" alt="" width="28" height="28"><b>skiet</b><span>Sign in</span></div><p>Open <a href="https://github.com/adodd-dev/skiet">the Skiet repository</a> and sign in.</p></li>
+        <li class="box"><div class="mini" aria-hidden="true"><span>Watch<svg class="icon"><use href="icons.svg#down"/></svg></span><i>Custom</i></div><p>Choose Watch at the top, then Custom.</p></li>
+        <li class="box"><div class="mini" aria-hidden="true"><em></em><b>Releases</b><span>Apply</span></div><p>Tick Releases and choose Apply.</p></li>
       </ol>
     </div>
   </section>
 
-  <section class="wrap section faq flush" aria-labelledby="before">
+  <section class="section wrap split faq" aria-labelledby="before">
     <h2 id="before">Before you install a test build</h2>
-    <details open><summary>Who are the alphas for?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>People who like trying unfinished software. The first one only finds another computer and sends a file. Keep a copy of anything important.</p></details>
-    <details><summary>How will I know a download is genuine?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Official builds will only be on GitHub Releases, with checksums beside them. There are none today, so treat any other download called Skiet with suspicion.</p></details>
-    <details><summary>Will it update itself?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>It will tell you about a new version and install it only if you agree. Each update is signed and checked first.</p></details>
-    <details><summary>Can I build it from the code?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>There's nothing to build yet. Instructions will be in the repository once there is.</p></details>
+    <div>
+      <details open><summary>Who are the alphas for?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>People who like trying unfinished software. The first one only finds another computer and sends a file. Keep a copy of anything important.</p></details>
+      <details><summary>How will I know a download is genuine?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Official builds will only be on GitHub Releases, with checksums beside them. There are none today, so treat any other download called Skiet with suspicion.</p></details>
+      <details><summary>Will it update itself?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>It will tell you about a new version and install it only if you agree. Each update is signed and checked first.</p></details>
+      <details><summary>Can I build it from the code?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>There's nothing to build yet. Instructions will be in the repository once there is.</p></details>
+    </div>
+  </section>
+
+  <section class="top finale violet" data-art="logo" aria-labelledby="end">
+    <div class="wrap">
+      <h2 id="end">See what's left to build</h2>
+      <p class="lead">The first test build has to find another computer and send a real file. The roadmap shows every task on the way there.</p>
+      <div class="buttons"><a class="button" href="roadmap.html">Open the roadmap</a></div>
+    </div>
+    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
   </section>
 </main>
 

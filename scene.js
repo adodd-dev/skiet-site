@@ -7,6 +7,8 @@ const FLOATS = 24 // position 3, rotation 4, half size 3, bevel 1, colour 3, rou
 const surroundings = `
 uniform sampler2D picture; uniform float day;
 uniform vec4 lamps[3]; uniform vec3 lampColours[3];
+uniform highp sampler2DShadow shadows; uniform mat4 sun; uniform float shaded;
+const vec3 SUN = vec3(-.3665, .7855, .4985);
 vec2 toward(vec3 d) { return vec2(atan(d.x, -d.z) / 1.7 + .5, clamp(.485 - asin(clamp(d.y, -1., 1.)) / 1.05, .03, .97)); }
 vec3 around(vec3 d, float soft) { return pow(textureLod(picture, toward(d), soft).rgb, vec3(2.2)); }
 vec3 lit(vec3 at, vec3 n) {
@@ -16,6 +18,26 @@ vec3 lit(vec3 at, vec3 n) {
     sum += lampColours[i] * max(dot(n, l) * inversesqrt(far) * .8 + .2, 0.) * lamps[i].w / (1. + far * 1.3);
   }
   return sum;
+}
+// How much of the sun reaches a place. Twelve looks around it make the edge of a shadow soft.
+float sunlit(vec3 at, vec3 n, float soft) {
+  if (shaded < .5) return 1.;
+  vec3 p = (sun * vec4(at + n * .022, 1.)).xyz * .5 + .5;
+  if (p.z > 1. || any(lessThan(p.xy, vec2(0.))) || any(greaterThan(p.xy, vec2(1.)))) return 1.;
+  float sum = 0.;
+  for (int i = 0; i < 12; i++) {
+    float turn = float(i) * 2.39996, reach = sqrt((float(i) + .5) / 12.) * soft;
+    sum += texture(shadows, vec3(p.xy + vec2(cos(turn), sin(turn)) * reach, p.z - .0006));
+  }
+  vec2 edge = smoothstep(vec2(0.), vec2(.06), min(p.xy, 1. - p.xy));
+  return mix(1., sum / 12., edge.x * edge.y);
+}
+// A soft box: a bright panel in the direction d, seen in a reflection r
+float panel(vec3 r, vec3 d, vec3 side, vec2 size, float soft) {
+  float ahead = dot(r, d); if (ahead <= .05) return 0.;
+  vec2 p = abs(vec2(dot(r, side), dot(r, cross(d, side))) / ahead) - size;
+  vec2 a = 1. - smoothstep(vec2(-soft), vec2(soft), p);
+  return a.x * a.y;
 }
 vec3 finish(vec3 c) { c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
 float grain(vec2 p) { return (fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) - .5) / 255.; }`
@@ -46,14 +68,19 @@ void main() {
   vec3 n = normalize(normal), v = normalize(eye - world), r = reflect(-v, n);
   float metal = step(colour.a, 0.), rough = abs(colour.a), side = max(dot(n, v), 0.);
   float near = mix(.4, 1., clamp(world.y * 1.1 + .4 + .5 * n.y, 0., 1.));
-  vec3 shine = around(r, 2. + rough * 6.5) * mix(1.5, 1.1, day);
-  shine += smoothstep(.72 - rough * .4, .98, dot(r, normalize(vec3(-.35, .86, .4)))) * mix(vec3(.75, .85, 1.25), vec3(1.5), day);
-  shine += smoothstep(.86, .99, dot(r, normalize(vec3(.9, .25, .5)))) * mix(vec3(.5, .42, 1.1), vec3(.8), day) * .8;
-  vec3 ambient = around(n, 8.) * mix(1.15, .95, day) + mix(vec3(.05, .06, .10), vec3(.30, .33, .38), day);
-  float key = max(dot(n, normalize(vec3(-.4, .8, .55))), 0.);
-  vec3 body = colour.rgb * (ambient + key * mix(vec3(.5, .55, .8), vec3(1.25, 1.2, 1.15), day) + lit(world, n) * mix(1., 1.8, metal));
+  float facingSun = max(dot(n, SUN), 0.), open = facingSun > 0. ? sunlit(world, n, .0032) : 0.;
+  float soft = .05 + rough * .75, dull = mix(1., .55, rough);
+  vec3 shine = mix(around(r, 2. + rough * 6.5) * mix(1.4, 1., day), mix(vec3(.03, .035, .07), vec3(.42, .50, .58), day), smoothstep(.04, -.22, r.y)); // the desk, for reflections that point down
+  shine += panel(r, normalize(vec3(-.45, .80, .38)), normalize(vec3(.65, 0., .76)), vec2(.62, .20), soft) * mix(vec3(1.5, 1.7, 2.5), vec3(1.7), day) * dull * mix(.45, 1., open);
+  shine += panel(r, normalize(vec3(.92, .30, .26)), vec3(0., 1., 0.), vec2(.55, .10), soft) * mix(vec3(1., .8, 2.1), vec3(1.5), day) * dull;
+  vec3 ambient = around(n, 8.) * mix(1.1, .62, day) + mix(vec3(.05, .06, .10), vec3(.20, .23, .28), day) * (.72 + .28 * n.y);
+  // The sun's own highlight, tighter on smooth surfaces
+  vec3 h = normalize(v + SUN); float tight = max(rough * rough, .012), spread = dot(n, h) * dot(n, h) * (tight * tight - 1.) + 1.;
+  float spark = min(tight * tight / (3.14159 * spread * spread), 14.) * facingSun * open;
+  vec3 sunshine = mix(vec3(.62, .66, .95), vec3(1.62, 1.5, 1.36), day);
+  vec3 body = colour.rgb * (ambient + facingSun * open * sunshine + lit(world, n) * mix(1., 1.8, metal));
   vec3 fresnel = mix(vec3(.04), colour.rgb, metal) + (1. - rough) * pow(1. - side, 5.) * .7;
-  vec3 c = finish((body * mix(1., .42, metal) + shine * fresnel) * near);
+  vec3 c = finish((body * mix(1., .40, metal) + (shine + sunshine * spark * .55) * fresnel) * near);
   if (window.z != 0.) {
     vec2 at = window.xy + (vec2(inside.x, -inside.y) * .5 + .5) * vec2(abs(window.z), window.w);
     float face = smoothstep(.6, .95, abs(facing));
@@ -63,6 +90,31 @@ void main() {
   }
   result = vec4(c + glow.rgb + grain(gl_FragCoord.xy), 1.);
 }`
+
+// Seen from the sun, to find out what is in the shade
+const shadeVertex = `#version 300 es
+layout(location=0) in vec4 outline; layout(location=1) in vec4 profile;
+layout(location=2) in vec3 place; layout(location=3) in vec4 turn; layout(location=4) in vec4 size; layout(location=8) in float corner;
+uniform mat4 sun;
+vec3 spin(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() {
+  float round = min(corner, min(size.x, size.y)), bevel = min(size.w, min(size.z, round));
+  vec3 p = vec3((outline.xy * (size.xy - round) + outline.zw * (round - bevel + bevel * profile.x)) * profile.z, profile.w * (size.z - bevel) + profile.y * bevel);
+  gl_Position = sun * vec4(spin(p, turn) + place, 1.);
+}`
+const shadeFragment = `#version 300 es
+void main() {}`
+
+// A floor you only see where something throws a shadow on it, for see-through canvases
+const floorVertex = `#version 300 es
+uniform mat4 view; out vec3 world;
+void main() { world = vec3((float(gl_VertexID % 2) * 2. - 1.) * 12., 0., float(gl_VertexID / 2) * 20. - 10.); gl_Position = view * vec4(world, 1.); }`
+const floorFragment = `#version 300 es
+precision highp float;
+in vec3 world;
+${surroundings}
+out vec4 result;
+void main() { result = vec4(0., 0., 0., (1. - sunlit(world, vec3(0., 1., 0.), .03)) * mix(.5, .2, day) * smoothstep(5.4, 1.2, length((world.xz - vec2(1.4, -1.6)) * vec2(1., 1.25)))); }`
 
 const coverVertex = `#version 300 es
 uniform vec3 right, up, ahead; out vec3 ray;
@@ -116,8 +168,9 @@ void main() {
   float fresnel = mix(.10, .16, day) + .84 * pow(1. - max(v.y, 0.), 4.);
   vec3 sky = around(r, 5.2);
   vec3 reflected = mix(sky, pow(max(seen.rgb, 0.), vec3(2.2)), clamp(seen.a, 0., 1.));
-  vec3 stone = mix(vec3(.010, .013, .024), vec3(.33, .41, .50), day);
-  vec3 c = stone * (mix(.9, 1.1, day) + .5 * around(vec3(0., 1., 0.), 8.)) * dark + reflected * fresnel * mix(.9, .8, day) * mix(1., dark, .35);
+  float open = sunlit(world, vec3(0., 1., 0.), .0065);
+  vec3 stone = mix(vec3(.010, .013, .024), vec3(.29, .37, .47), day);
+  vec3 c = stone * (mix(.40, .22, day) + .5 * around(vec3(0., 1., 0.), 8.) + mix(.75, 1.0, day) * open) * dark + reflected * fresnel * mix(.9, .8, day) * mix(1., dark * (.5 + .5 * open), .35);
   c += pow(wash.rgb, vec3(2.)) * mix(.20, .05, day) + lit(world, vec3(0., 1., 0.)) * mix(.10, .16, day) * dark;
   // A ring of light that runs out across the desk
   float ring = (distance(world.xz, ripple.xy) - ripple.z) / (.10 + ripple.z * .10);
@@ -243,6 +296,7 @@ const multiply = (a, b) => {
 }
 export const unit = v => { const l = Math.hypot(...v) || 1; return v.map(n => n / l) }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const SUN = [-.3665, .7855, .4985] // the same direction as in the shaders
 const MIRROR = new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 
 // Rotations, stored as quaternions
@@ -272,11 +326,11 @@ export async function createScene(canvas, bare = false) {
   const later = gl.getExtension('KHR_parallel_shader_compile')
   const pause = time => new Promise(done => setTimeout(done, time))
   const sources = {
-    objects: [slabVertex, slabFragment], desk: [deskVertex, deskFragment], cover: [coverVertex, coverFragment],
+    objects: [slabVertex, slabFragment], shade: [shadeVertex, shadeFragment], floor: [floorVertex, floorFragment], desk: [deskVertex, deskFragment], cover: [coverVertex, coverFragment],
     threads: [threadVertex, threadFragment], spots: [spotVertex, spotFragment], trails: [trailVertex, trailFragment], dust: [dustVertex, dustFragment],
   }
   const use = {}
-  for (const name of bare ? ['objects'] : Object.keys(sources)) {
+  for (const name of bare ? ['objects', 'shade', 'floor'] : Object.keys(sources).filter(name => name !== 'floor')) {
     const program = gl.createProgram()
     sources[name].forEach((source, i) => {
       const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)
@@ -326,7 +380,7 @@ export async function createScene(canvas, bare = false) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW)
     return { max, shape, list, corners: order.length, buffer: perItem(list, [3, 4, 4, 4, 4, 4, 1], 2), count: 0, plain: 0 }
   }
-  const fine = group(64, 10, 4), coarse = group(340, 3, 2), empty = gl.createVertexArray()
+  const fine = group(120, 12, 5), coarse = group(420, 4, 2), empty = gl.createVertexArray()
   const marks = gl.createVertexArray(), spots = new Float32Array(64 * 4)
   gl.bindVertexArray(marks)
   const spotBuffer = perItem(spots, [4], 0)
@@ -336,6 +390,16 @@ export async function createScene(canvas, bare = false) {
 
   const picture = gl.createTexture(), mirror = gl.createTexture(), details = gl.createTexture()
   const mirrorTarget = gl.createFramebuffer(), mirrorDepth = gl.createRenderbuffer()
+  const SHADE = bare ? 1024 : 1536, shade = gl.createTexture(), shadeTarget = gl.createFramebuffer()
+  gl.bindTexture(gl.TEXTURE_2D, shade)
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADE, SHADE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE)
+  for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR)
+  for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, name, gl.CLAMP_TO_EDGE)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadeTarget)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade, 0)
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
   let marked = 0, trailed = 0, mirrorWidth = 0, mirrorHeight = 0
   const load = (texture, image, aside) => {
@@ -373,7 +437,8 @@ export async function createScene(canvas, bare = false) {
     piece(...slab) { add(coarse, ...slab) },
     spot(x, z, size, dark) { if (marked < 64) spots.set([x, z, size, dark], marked++ * 4) },
     trail(from, to, weak, strong, hue) { if (trailed < 320) trails.set([...from, weak, ...to, strong, hue], trailed++ * 9) },
-    draw({ eye, target, roll, zoom, day, ratio, thread, feet, forms, lamps, lampColours, ripple, rippleColour, time }) {
+    // middle: what the sun's shadows are centred on, wide: how far they reach from there
+    draw({ eye, target, roll, zoom, day, ratio, thread, feet, forms, lamps, lampColours, ripple, rippleColour, time, middle = target, wide = 7 }) {
       const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio)
       if (!width || !height) return
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
@@ -393,6 +458,10 @@ export async function createScene(canvas, bare = false) {
       const right = level.map((n, i) => n * Math.cos(roll) + over[i] * Math.sin(roll)), up = cross(back, right)
       const slide = a => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2])
       const near = .15, far = 90
+      const high = SUN, beside = unit(cross([0, 1, 0], high)), above = cross(high, beside), from = a => -(a[0] * middle[0] + a[1] * middle[1] + a[2] * middle[2])
+      const sun = new Float32Array([
+        beside[0] / wide, above[0] / wide, -high[0] / 14, 0, beside[1] / wide, above[1] / wide, -high[1] / 14, 0,
+        beside[2] / wide, above[2] / wide, -high[2] / 14, 0, from(beside) / wide, from(above) / wide, -from(high) / 14, 1])
       const lens = new Float32Array([zoom / aspect, 0, 0, 0, 0, zoom, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0])
       const view = multiply(lens, new Float32Array([right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, slide(right), slide(up), slide(back), 1]))
 
@@ -400,6 +469,20 @@ export async function createScene(canvas, bare = false) {
         gl.bindBuffer(gl.ARRAY_BUFFER, set.buffer)
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, set.list, 0, set.count * FLOATS)
       }
+      // First the shadows
+      gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true)
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadeTarget)
+      gl.viewport(0, 0, SHADE, SHADE); gl.clear(gl.DEPTH_BUFFER_BIT)
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3)
+      gl.uniformMatrix4fv(use.shade().sun, false, sun)
+      for (const set of [fine, coarse]) {
+        gl.bindVertexArray(set.shape)
+        gl.drawElementsInstanced(gl.TRIANGLES, set.corners, gl.UNSIGNED_SHORT, 0, set.count)
+      }
+      gl.disable(gl.POLYGON_OFFSET_FILL)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.bindTexture(gl.TEXTURE_2D, shade)
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, details)
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null)
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, picture)
@@ -407,9 +490,11 @@ export async function createScene(canvas, bare = false) {
       const light = at => {
         gl.uniform1f(at.day, day); gl.uniform1i(at.picture, 0)
         gl.uniform4fv(at.lamps, lamps); gl.uniform3fv(at.lampColours, lampColours)
+        gl.uniform1i(at.shadows, 3); gl.uniformMatrix4fv(at.sun, false, sun)
       }
-      const objects = (matrix, from, amount) => {
+      const objects = (matrix, from, amount, shaded = 1) => {
         const at = use.objects()
+        gl.uniform1f(at.shaded, shaded)
         gl.uniformMatrix4fv(at.view, false, matrix)
         gl.uniform3fv(at.eye, from); gl.uniform1i(at.details, 2); light(at)
         for (const set of [fine, coarse]) {
@@ -421,7 +506,14 @@ export async function createScene(canvas, bare = false) {
       if (bare) {
         gl.viewport(0, 0, width, height)
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-        return objects(view, eye, 'count')
+        objects(view, eye, 'count')
+        gl.bindVertexArray(empty)
+        gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false)
+        const at = use.floor()
+        gl.uniformMatrix4fv(at.view, false, view); gl.uniform1f(at.shaded, 1); light(at)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.depthMask(true)
+        return
       }
 
       // The reflection: the same slabs upside down, at half the size
@@ -429,7 +521,7 @@ export async function createScene(canvas, bare = false) {
       gl.viewport(0, 0, mirrorWidth, mirrorHeight)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.frontFace(gl.CW)
-      objects(multiply(view, MIRROR), [eye[0], -eye[1], eye[2]], 'plain')
+      objects(multiply(view, MIRROR), [eye[0], -eye[1], eye[2]], 'plain', 0)
       gl.frontFace(gl.CCW)
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.generateMipmap(gl.TEXTURE_2D)
 
@@ -440,14 +532,14 @@ export async function createScene(canvas, bare = false) {
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE)
       let at = use.cover()
       gl.uniform3fv(at.right, right.map(n => n * aspect / zoom)); gl.uniform3fv(at.up, up.map(n => n / zoom)); gl.uniform3fv(at.ahead, back.map(n => -n))
-      gl.uniform1f(at.day, day); gl.uniform1i(at.picture, 0)
+      gl.uniform1f(at.day, day); gl.uniform1i(at.picture, 0); gl.uniform1i(at.shadows, 3)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       at = use.desk()
       gl.uniformMatrix4fv(at.view, false, view)
       gl.uniform3fv(at.eye, eye); gl.uniform2f(at.screen, width, height); light(at)
-      gl.uniform1i(at.mirror, 1)
+      gl.uniform1i(at.mirror, 1); gl.uniform1f(at.shaded, 1)
       gl.uniform4fv(at.feet, feet); gl.uniform4fv(at.shape, forms)
       gl.uniform4fv(at.ripple, ripple); gl.uniform4fv(at.rippleColour, rippleColour)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
