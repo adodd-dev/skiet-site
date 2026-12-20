@@ -52,31 +52,49 @@ if (notice) {
   })
 }
 
-// Sliding previews. The browser does the scrolling, so touch and trackpads work as usual.
+// Sliding panels. The browser does the scrolling, so touch and trackpads work as usual.
+// On the roadmap in a large window, the page's own scroll moves them instead.
 const track = document.querySelector('.track')
 if (track) {
   const slides = [...track.children]
-  const tabs = [...document.querySelectorAll('.show-head .tabs button')]
+  const picks = [...document.querySelectorAll('.show-head .tabs button, .picks a')]
   const moves = [...document.querySelectorAll('[data-move]')]
+  const run = document.querySelector('.plan-run')
+  const pinned = () => run && getComputedStyle(track).overflowX === 'clip'
   let at = 0
-  const show = index => track.scrollTo({
-    left: slides[index].offsetLeft - slides[0].offsetLeft,
-    behavior: calm.matches ? 'auto' : 'smooth',
-  })
+  const show = (index, behavior = calm.matches ? 'instant' : 'smooth') => {
+    if (!pinned()) return track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior })
+    const box = run.getBoundingClientRect()
+    scrollTo({ top: scrollY + box.top + index / (slides.length - 1) * (box.height - innerHeight), behavior })
+  }
   const mark = index => {
     at = index
-    tabs.forEach((tab, i) => i === at ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current'))
+    picks.forEach((pick, i) => i === at ? pick.setAttribute('aria-current', 'true') : pick.removeAttribute('aria-current'))
     for (const move of moves) move.disabled = !slides[at + +move.dataset.move]
-    const bar = tabs[at].parentElement
-    bar.scrollTo({ left: tabs[at].offsetLeft - bar.clientWidth / 2 + tabs[at].offsetWidth / 2, behavior: 'smooth' })
+    const bar = picks[at].parentElement
+    bar.scrollTo({ left: picks[at].offsetLeft - bar.clientWidth / 2 + picks[at].offsetWidth / 2, behavior: 'smooth' })
   }
-  tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i)))
+  picks.forEach((pick, i) => pick.addEventListener('click', event => {
+    event.preventDefault()
+    if (pick.hash) history.replaceState(null, '', pick.hash)
+    show(i)
+  }))
   for (const move of moves) move.addEventListener('click', () => show(at + +move.dataset.move))
   for (const link of track.querySelectorAll('[data-to]')) link.addEventListener('click', () => show(+link.dataset.to))
+  // Tabbing to a link in a panel that is off screen brings the panel in.
+  track.addEventListener('focusin', event => {
+    const index = slides.findIndex(slide => slide.contains(event.target))
+    if (pinned() && index >= 0 && index !== at) show(index, 'instant')
+  })
   const watch = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) mark(slides.indexOf(entry.target))
   }, { root: track, threshold: .6 })
   slides.forEach(slide => watch.observe(slide))
+  const linked = slides.findIndex(slide => slide.id && `#${slide.id}` === location.hash)
+  if (linked >= 0) addEventListener('load', () => requestAnimationFrame(() => {
+    if (!pinned()) run.scrollIntoView({ behavior: 'instant' })
+    show(linked, 'instant')
+  }))
 }
 
 // The app previews. Nothing is sent, and every one can be played again.
