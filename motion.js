@@ -33,247 +33,162 @@ const sections = new IntersectionObserver(entries => {
 }, { rootMargin: "-25% 0px -70% 0px" });
 for (const link of links.children) sections.observe(document.querySelector(link.hash));
 
-const steps = document.querySelectorAll(".walk details");
-const scenes = document.querySelectorAll(".scene");
-steps.forEach((step, index) => {
-  step.addEventListener("toggle", () => {
-    if (!step.open) return;
-    scenes.forEach((scene, i) => { scene.hidden = i !== index; });
-  });
+const dismiss = document.querySelector(".announcement button");
+dismiss.hidden = false;
+dismiss.addEventListener("click", () => {
+  dismiss.parentElement.hidden = true;
+  document.getElementById("try").focus({ preventScroll: true });
 });
 
-// The grain is computed once. Only strips of the finished print move.
-function makePrint() {
-  const texture = document.createElement("canvas");
-  const size = 768;
-  texture.width = texture.height = size;
-  const ctx = texture.getContext("2d");
-  const pixels = ctx.createImageData(size, size);
-  const palette = [
-    [36, 22, 16], [97, 41, 19], [185, 56, 16], [238, 65, 12],
-    [255, 100, 14], [255, 146, 23], [255, 193, 46], [255, 220, 109], [255, 239, 195]
+// The wordmark keeps its text for assistive technology and script-free pages.
+function drawName() {
+  const name = document.querySelector(".matrix");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const letters = [
+    ["0111110","1100011","1100000","1110000","0111110","0000111","0000011","1100011","0111110"],
+    ["110000","110000","110000","110011","110110","111100","111110","110011","110011"],
+    ["11","11","00","11","11","11","11","11","11"],
+    ["000000","000000","000000","011110","110011","111111","110000","110011","011110"],
+    ["00000","01100","01100","11111","01100","01100","01100","01101","00111"]
   ];
-  let seed = 29;
-  function grain() {
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    return (seed >>> 0) / 4294967296;
-  }
-  // Precompute the horizontal light falloff for each column.
-  const light = t => Math.exp(-t * t);
-  const column = fn => Float32Array.from({ length: size }, (_, i) => fn(2 * i / size - 1));
-  const upper = column(x => 4.8 * light((x + .84) * 1.9));
-  const lower = column(x => 1.9 * light((x + .9) * 3));
-  const rim = column(x => 5.7 * light((x - .79) * 3.5));
-  const shadow = column(x => 3.3 * light((x - .45) * 1.9));
-  const base = column(x => 3.2 * light((x - .68) * 2.7));
-  for (let row = 0; row < size; row++) {
-    const y = 2 * row / size - 1;
-    const topLight = light((y + .35) * 2.8);
-    const bottomLight = light((y - .6) * 4);
-    const topShade = light((y + .62) * 2.2);
-    const bottomShade = light((y - .84) * 3.5);
-    for (let col = 0; col < size; col++) {
-      const x = 2 * col / size - 1;
-      const distance = x * x + y * y;
-      if (distance > 1) continue;
-      const tone = 3.4 + upper[col] * topLight + lower[col] * bottomLight
-        - shadow[col] * topShade - base[col] * bottomShade
-        + rim[col] * light((y - .09 + .5 * (x - .8)) * 2.8);
-      const value = Math.max(0, Math.min(7.999, tone + (grain() + grain() - 1) * 1.52));
-      const dark = Math.floor(value);
-      const mix = value - dark;
-      const i = (row * size + col) * 4;
-      const ink = (grain() - .5) * 44;
-      for (let channel = 0; channel < 3; channel++) {
-        const a = palette[dark][channel];
-        const b = palette[dark + 1][channel];
-        pixels.data[i + channel] = a + (b - a) * mix + ink;
-      }
-      pixels.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(pixels, 0, 0);
-  return texture;
-}
-
-function setupPrint(canvas, ctx) {
-  const hero = canvas.closest(".hero");
-  let print;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const clamp = n => Math.min(1, Math.max(0, n));
-  // Each row is an independently moving strip. The fragments at its edge
-  // travel further when the pointer approaches or the page scrolls.
-  const rows = 100;
-  const strips = Array.from({ length: rows }, (_, i) => {
-    const edge = Math.sqrt(1 - ((i + .5) * 2 / rows - 1) ** 2);
-    const offset = Math.sin(i * 23.51) ** 8 * .075 + Math.sin(i * .2) * .008;
-    return { edge, offset, distance: Math.cos(i * 27) ** 4 };
-  });
-  let visible = false;
-  let frame = 0;
-  let last = 0;
-  let start = 0;
-  let tap = 0;
-  let x = 0, y = .48, force = 0, scroll = 0;
-  let targetX = 0, targetY = y, targetForce = 0, targetScroll = 0;
-
-  function paint(burst) {
-    print ??= makePrint();
-    const side = Math.round(canvas.height * .79 / rows) * rows;
-    const height = side / rows;
-    const top = Math.round((canvas.height - side) / 2);
-    const left = canvas.width * .46 - side / 2;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const unit = print.height / rows;
-    strips.forEach(({ edge, offset, distance }, i) => {
-      const t = i / rows;
-      const wave = Math.exp(-((t - y) ** 2) * 34);
-      const spread = burst + wave * force + scroll * .85;
-      const shift = side * (offset * edge + .025 * x + spread * (.015 + .105 * distance) * edge);
-      const line = top + i * height;
-      const cut = Math.min(edge, (.05 + distance * .11) * (1 + spread));
-      const end = (1 + edge) / 2 - cut;
-      const width = print.width * end;
-      const dx = left + shift;
-      ctx.drawImage(print, 0, i * unit, width, unit, dx, line, side * end, height);
-      for (let j = 0; j < 8; j++) {
-        const k = j / 8;
-        const jump = k * k * (.06 + .23 * distance + .21 * spread);
-        const px = end + cut * k;
-        const size = side * cut / 8;
-        ctx.drawImage(print, px * print.width, i * unit, print.width * cut / 8, unit,
-          dx + side * (px + jump * edge), line, size * (1 - k * .48), height);
+  canvas.width = (letters.reduce((sum, letter) => sum + letter[0].length + 1, 0) - 1) * 16;
+  canvas.height = 9 * 16;
+  ctx.fillStyle = "white";
+  let left = 0;
+  for (const letter of letters) {
+    letter.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === "0") continue;
+        ctx.beginPath();
+        ctx.arc((left + x) * 16 + 8, y * 16 + 8, 7.1, 0, 2 * Math.PI);
+        ctx.fill();
       }
     });
+    left += letter[0].length + 1;
   }
-
-  function update(time) {
-    frame = 0;
-    if (!visible || document.hidden || reduce.matches) return;
-    if (!start) start = time;
-    const mix = 1 - Math.exp(-Math.min(50, time - last) / 78);
-    last = time;
-    x += (targetX - x) * mix;
-    y += (targetY - y) * mix;
-    force += (targetForce - force) * mix;
-    scroll += (targetScroll - scroll) * mix;
-    const burst = (1 - clamp((time - start) / 1150)) ** 3
-      + (tap ? Math.sin(Math.PI * clamp((time - tap) / 740)) : 0);
-    paint(burst);
-    if (burst > .0001 || Math.abs(targetX - x) + Math.abs(targetY - y)
-        + Math.abs(targetForce - force) + Math.abs(targetScroll - scroll) > .001) requestDraw();
-  }
-
-  function requestDraw() {
-    if (!frame && visible && !reduce.matches && !document.hidden) frame = requestAnimationFrame(update);
-  }
-  function resize() {
-    if (!canvas.clientWidth) return;
-    const ratio = Math.min(Math.max(devicePixelRatio, 1.4), 2);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    paint(0);
-    canvas.parentElement.classList.add("ready");
-    requestDraw();
-  }
-  function pointer(event) {
-    if (reduce.matches) return;
-    const rect = canvas.getBoundingClientRect();
-    targetX = clamp((event.clientX - rect.left) / rect.width) * 2 - 1;
-    targetY = clamp(((event.clientY - rect.top) / rect.height - .105) / .79);
-    targetForce = event.pointerType === "touch" ? 0 : .85;
-    if (event.type === "pointerdown") tap = performance.now();
-    requestDraw();
-  }
-  function onScroll() {
-    if (!visible || reduce.matches) return;
-    targetScroll = clamp(window.scrollY / Math.max(1, hero.offsetHeight));
-    requestDraw();
-  }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    onScroll();
-  }).observe(canvas);
-  new ResizeObserver(resize).observe(canvas);
-  hero.addEventListener("pointermove", event => {
-    if (event.pointerType !== "touch") pointer(event);
-  });
-  hero.addEventListener("pointerdown", pointer);
-  hero.addEventListener("pointerleave", () => {
-    targetX = targetForce = 0;
-    requestDraw();
-  });
-  window.addEventListener("scroll", onScroll, { passive: true });
-  document.addEventListener("visibilitychange", requestDraw);
-  reduce.addEventListener("change", () => {
-    if (!reduce.matches) return onScroll();
-    x = targetX = force = targetForce = scroll = targetScroll = 0;
-    if (canvas.clientWidth) paint(0);
-  });
+  canvas.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.className = "sr-only";
+  label.textContent = name.textContent + " ";
+  name.replaceChildren(canvas, label);
 }
 
-const orb = document.getElementById("orb");
-const context = orb.getContext("2d");
-if (context) setupPrint(orb, context);
-
-// Echo the pieces from the opening print at the edges of the release panel.
-function setupScatter(canvas, ctx) {
-  const panel = canvas.parentElement;
+function setupField(canvas, ctx) {
+  const hero = canvas.parentElement;
+  const trail = hero.querySelector(".connection");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let frame = 0;
-  let pointer = null;
+  const clamp = n => Math.min(1, Math.max(0, n));
+  let width = 0, height = 0, span = 0;
   let visible = false;
+  let pending = 0;
+  let last = 0;
+  let start = null;
+  let tap = null;
+  const current = { x: .5, y: .35, force: 0, offset: 0 };
+  const target = { ...current };
 
-  function draw() {
-    frame = 0;
-    const { width, height } = canvas;
-    const rect = panel.getBoundingClientRect();
-    const amount = reduce.matches ? 1 : Math.min(1, (innerHeight - rect.top) / height);
-    const depth = width < 980 ? .09 : .19;
-    const step = Math.max(8, Math.round(width / 84));
+  // Two sheets of dots bend with the pointer. Leave the reading area clear.
+  function paint(intro, ripple) {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#141410";
-    for (let y = 0; y < height; y += step) {
-      for (let x = 0; x < width * depth; x += step) {
-        for (const side of [0, 1]) {
-          const px = side ? width - x - step : x;
-          const phase = Math.sin(y * .013 + amount * 3 + side * Math.PI);
-          const strength = 1 - x / (width * depth) + .24 * phase;
-          const noise = Math.sin(px * 17.4 + y * 81.7) ** 2;
-          const near = pointer ? Math.max(0, 1 - Math.hypot(px - pointer.x, y - pointer.y) / 145) : 0;
-          const size = step * Math.max(0, strength * .64 - noise * .42) * (1 - near);
-          ctx.fillRect(px + (step - size) / 2, y, size, size);
+    const rows = width < 650 ? 9 : 14;
+    const columns = Math.ceil(width / 32);
+    const depth = width < 650 ? .15 : .28;
+    const radius = Math.min(1.65, width / 1050 + .24);
+    const phase = current.offset * 4 + intro * 3 + (current.x - .5) * 2;
+    for (const side of [0, 1]) {
+      for (let i = 0; i < columns; i++) {
+        const t = i / columns;
+        const x = (side ? 1 - t * depth : t * depth) * width;
+        const amplitude = .14 * Math.sin(t * 4.6 + phase + side * 2);
+        const middle = (.39 + amplitude + (current.y - .35) * .1) * height;
+        for (let row = -rows; row <= rows; row++) {
+          const v = row / rows;
+          const dx = v * 18 * Math.sin(t * 5 + phase);
+          const y = middle + v * height * (.16 + .042 * Math.cos(phase + i / 8));
+          const range = Math.hypot(x - current.x * width, y - current.y * height);
+          const near = Math.max(0, 1 - range / 200) * current.force;
+          const wave = Math.sin(range * .035 - ripple * 10) * Math.sin(ripple * Math.PI);
+          ctx.globalAlpha = (1 - t * t) * (1 - v * v) * (.65 + near * .35);
+          ctx.fillStyle = side ? "#b2b1ff" : "#80e0ff";
+          const r = radius * (1 + near * 1.2 + wave * .36);
+          ctx.fillRect(x + dx + near * 14, y + wave * 15 - near * 28, r * 1.5, r * 1.5);
         }
       }
     }
+    const progress = (current.x - .5) * .64 + current.offset * .32 - intro * .42;
+    trail.style.setProperty("--packet", (span * Math.max(-.44, Math.min(.44, progress))) + "px");
   }
-  function schedule() {
-    if (!frame && visible) frame = requestAnimationFrame(draw);
+
+  function requestDraw() {
+    if (pending || !visible || reduce.matches || document.hidden) return;
+    pending = requestAnimationFrame(update);
   }
+  function update(time) {
+    pending = 0;
+    if (!visible || reduce.matches || document.hidden) return;
+    start ??= time;
+    const mix = 1 - Math.exp(-Math.min(48, time - last) / 96);
+    last = time;
+    let distance = 0;
+    for (const key in current) {
+      const delta = target[key] - current[key];
+      current[key] += delta * mix;
+      distance += Math.abs(delta);
+    }
+    const intro = (1 - clamp((time - start) / 2300)) ** 2;
+    const ripple = tap === null ? 1 : clamp((time - tap) / 850);
+    paint(intro, ripple);
+    if (distance > .001 || intro > 0 || ripple < 1) requestDraw();
+  }
+  function resize() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    span = trail.offsetWidth;
+    const ratio = Math.min(devicePixelRatio, 1.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.scale(ratio, ratio);
+    paint(0, 1);
+    requestDraw();
+  }
+  function pointer(event) {
+    if (reduce.matches || !width || !height) return;
+    const rect = canvas.getBoundingClientRect();
+    target.x = clamp((event.clientX - rect.left) / width);
+    target.y = clamp((event.clientY - rect.top) / height);
+    target.force = 1;
+    if (event.type === "pointerdown") tap = performance.now();
+    requestDraw();
+  }
+  hero.addEventListener("pointermove", pointer);
+  hero.addEventListener("pointerdown", pointer);
+  hero.addEventListener("pointerleave", () => {
+    Object.assign(target, { x: .5, y: .35, force: 0 });
+    requestDraw();
+  });
+  function scroll() {
+    if (!visible || reduce.matches) return;
+    target.offset = clamp(window.scrollY / height);
+    requestDraw();
+  }
+  new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    schedule();
-  }).observe(panel);
-  new ResizeObserver(() => {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
-    schedule();
-  }).observe(canvas);
-  panel.addEventListener("pointermove", event => {
-    if (reduce.matches) return;
-    const rect = canvas.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    schedule();
+    scroll();
+  }).observe(hero);
+  window.addEventListener("scroll", scroll, { passive: true });
+  document.addEventListener("visibilitychange", requestDraw);
+  reduce.addEventListener("change", () => {
+    if (!reduce.matches) return scroll();
+    Object.assign(target, { x: .5, y: .35, force: 0, offset: 0 });
+    Object.assign(current, target);
+    paint(0, 1);
   });
-  function reset() {
-    pointer = null;
-    schedule();
-  }
-  panel.addEventListener("pointerleave", reset);
-  reduce.addEventListener("change", reset);
-  window.addEventListener("scroll", () => { if (!reduce.matches) schedule(); }, { passive: true });
 }
 
-const scatter = document.getElementById("scatter");
-const scatterContext = scatter.getContext("2d");
-if (scatterContext) setupScatter(scatter, scatterContext);
+drawName();
+const field = document.getElementById("field");
+const context = field.getContext("2d");
+if (context) setupField(field, context);
