@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skiet</title>
+  <meta name="description" content="Answers about Skiet: what it costs, how it recovers, why a computer might not show up and what happens to your files.">
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/help.html">
+  <link rel="icon" href="assets/logo-32.png" sizes="32x32">
+  <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="assets/logo-180.png">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <nav class="wrap" aria-label="Main">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="product-menu" popover>
+        <div class="promo violet">
+          <b>Stop sending the same gigabytes twice</b>
+          <a class="link" href="index.html#recovery">See how it recovers</a>
+          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="features.html#resuming"><b>Resuming</b><span>Carry on after a drop, sleep or restart</span></a>
+          <a href="features.html#pairing"><b>Pairing</b><span>Introduce two computers once</span></a>
+          <a href="features.html#sending"><b>Sending</b><span>Drop files onto a computer</span></a>
+          <a href="features.html#receiving"><b>Receiving</b><span>Decide what comes in and where it goes</span></a>
+          <a href="security.html"><b>Security</b><span>What stays private and how it's checked</span></a>
+          <a href="download.html"><b>Download</b><span>Windows, macOS and Linux</span></a>
+        </div>
+      </div>
+      <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="project-menu" popover>
+        <div class="promo orange">
+          <b>Built in public, one small change at a time</b>
+          <a class="link" href="open-source.html">How to take part</a>
+          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="roadmap.html"><b>Roadmap</b><span>Two alphas, then the first release</span></a>
+          <a href="news.html"><b>What's new</b><span>Progress so far, with dates</span></a>
+          <a href="open-source.html"><b>Open source</b><span>The code, the licences and how to help</span></a>
+          <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b><span>Everything being worked on</span></a>
+        </div>
+      </div>
+      <a class="tab" href="help.html" aria-current="page">Help</a>
+      <div class="tools">
+        <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
+        <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+        <a class="button" href="download.html">Download</a>
+        <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+        <div class="mega" id="drawer" popover>
+          <div class="menu">
+            <a href="features.html"><b>Features</b></a>
+            <a href="security.html"><b>Security</b></a>
+            <a href="download.html"><b>Download</b></a>
+            <a href="roadmap.html"><b>Roadmap</b></a>
+            <a href="news.html"><b>What's new</b></a>
+            <a href="open-source.html"><b>Open source</b></a>
+            <a href="help.html" aria-current="page"><b>Help</b></a>
+            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="plain wrap">
+    <h1>Questions and answers</h1>
+    <p class="lead">Skiet isn't out yet, so these answers describe how it's meant to work.</p>
+  </section>
+
+  <div class="section wrap side">
+    <nav class="index" aria-label="On this page">
+      <ul>
+        <li><a href="#basics">Basics</a></li>
+        <li><a href="#transfers">Transfers</a></li>
+        <li><a href="#computers">Computers</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <div class="faq">
+      <section class="group" id="basics">
+        <h2>Basics</h2>
+        <details open><summary>What is Skiet for?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Moving files between computers on the same network, such as a laptop and a desktop at home or in a studio. It's built for large files, where starting over hurts most.</p></details>
+        <details><summary>Can I use it now?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Not yet. The <a href="roadmap.html">roadmap</a> shows what's being built, and the <a href="download.html">download page</a> explains how to hear about the first test build.</p></details>
+        <details><summary>What does it cost?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Nothing. Skiet is free, and the code is open for anyone to read, change and share.</p></details>
+        <details><summary>Is there a phone app?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. The first release is for Windows, macOS and Linux computers.</p></details>
+        <details><summary>How do you say it?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Like "skeet". Skiet is Afrikaans for "shoot", as in shooting a file across the room.</p></details>
+      </section>
+
+      <section class="group" id="transfers">
+        <h2>Transfers</h2>
+        <details><summary>What happens when the connection drops?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>The receiving computer keeps every piece that passed its check. When both computers are back, they work out what's missing and send only that.</p></details>
+        <details><summary>Does it work after a restart or a crash?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>That's a requirement for the first release. Either computer can sleep, restart or change networks, and the transfer should continue.</p></details>
+        <details><summary>Can I send a folder?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Not in the first release. You can choose many files at once. Whole folders are planned for 0.2.0.</p></details>
+        <details><summary>How fast is it?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>We haven't measured it, because there's no working transfer yet. We'll publish results and the way we tested once there's something to test.</p></details>
+        <details><summary>Will it replace a file I already have?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Only if you say so. When the name is taken, Skiet stops and asks.</p></details>
+      </section>
+
+      <section class="group" id="computers">
+        <h2>Computers</h2>
+        <details><summary>Why can't I see my other computer?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><div><p>Usually one of these gets in the way:</p><ul class="prose gap"><li>A firewall is blocking Skiet on one of the computers.</li><li>One of them is on guest Wi-Fi, which often keeps devices apart.</li><li>A VPN is sending its traffic somewhere else.</li></ul><p class="gap">You'll also be able to connect by typing the other computer's address.</p></div></details>
+        <details><summary>Do both computers have to be on?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Yes, with Skiet running on both. Files go straight across, so there's nowhere for them to wait.</p></details>
+        <details><summary>Does it work over the internet?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. Both computers need to be on the same local network.</p></details>
+        <details><summary>What if the pairing words don't match?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Cancel. It can mean another device is posing as your computer. The <a href="security.html#words">security page</a> shows how that looks.</p></details>
+      </section>
+
+      <section class="group" id="privacy">
+        <h2>Privacy</h2>
+        <details><summary>Do my files go through a server?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. They go directly from one computer to the other, encrypted, over your own network.</p></details>
+        <details><summary>Do I need an account?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. There's nothing to sign up for.</p></details>
+        <details><summary>What do you collect?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Nothing. The app won't report how it's used, and this site has no trackers. GitHub hosts the site and can see visits to it like any web host.</p></details>
+      </section>
+    </div>
+  </div>
+
+  <section class="wrap section flush">
+    <div class="box">
+      <h2>Didn't find it?</h2>
+      <p>Ask on GitHub. Search the list first in case someone else had the same question.</p>
+      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues">Search the issues</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="about">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <p>Open-source file transfers between your own computers.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="download.html">Download</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="news.html">What's new</a></li>
+        <li><a href="open-source.html">Open source</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Support</h2>
+      <ul>
+        <li><a href="help.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
+      </ul>
+    </div>
+    <div class="base">
+      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <div class="tabs modes" role="group" aria-label="Colour mode">
+        <button type="button" data-mode="system">System</button>
+        <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>
+        <button type="button" data-mode="dark"><svg class="icon" aria-hidden="true"><use href="icons.svg#moon"/></svg>Dark</button>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

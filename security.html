@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skiet</title>
+  <meta name="description" content="How Skiet plans to protect your files, what it can't protect you from and how to report a security problem.">
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/security.html">
+  <link rel="icon" href="assets/logo-32.png" sizes="32x32">
+  <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="assets/logo-180.png">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="bar">
+    <nav class="wrap" aria-label="Main">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <button class="tab" type="button" popovertarget="product-menu" aria-current="true">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="product-menu" popover>
+        <div class="promo violet">
+          <b>Stop sending the same gigabytes twice</b>
+          <a class="link" href="index.html#recovery">See how it recovers</a>
+          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="features.html#resuming"><b>Resuming</b><span>Carry on after a drop, sleep or restart</span></a>
+          <a href="features.html#pairing"><b>Pairing</b><span>Introduce two computers once</span></a>
+          <a href="features.html#sending"><b>Sending</b><span>Drop files onto a computer</span></a>
+          <a href="features.html#receiving"><b>Receiving</b><span>Decide what comes in and where it goes</span></a>
+          <a href="security.html" aria-current="page"><b>Security</b><span>What stays private and how it's checked</span></a>
+          <a href="download.html"><b>Download</b><span>Windows, macOS and Linux</span></a>
+        </div>
+      </div>
+      <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
+      <div class="mega" id="project-menu" popover>
+        <div class="promo orange">
+          <b>Built in public, one small change at a time</b>
+          <a class="link" href="open-source.html">How to take part</a>
+          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <div class="menu">
+          <a href="roadmap.html"><b>Roadmap</b><span>Two alphas, then the first release</span></a>
+          <a href="news.html"><b>What's new</b><span>Progress so far, with dates</span></a>
+          <a href="open-source.html"><b>Open source</b><span>The code, the licences and how to help</span></a>
+          <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b><span>Everything being worked on</span></a>
+        </div>
+      </div>
+      <a class="tab" href="help.html">Help</a>
+      <div class="tools">
+        <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
+        <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+        <a class="button" href="download.html">Download</a>
+        <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
+        <div class="mega" id="drawer" popover>
+          <div class="menu">
+            <a href="features.html"><b>Features</b></a>
+            <a href="security.html" aria-current="page"><b>Security</b></a>
+            <a href="download.html"><b>Download</b></a>
+            <a href="roadmap.html"><b>Roadmap</b></a>
+            <a href="news.html"><b>What's new</b></a>
+            <a href="open-source.html"><b>Open source</b></a>
+            <a href="help.html"><b>Help</b></a>
+            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="top cyan">
+    <div class="wrap">
+      <h1>What Skiet protects, and what it can't</h1>
+      <p class="lead">These are the rules the first release has to meet. Nothing has shipped yet, so please don't rely on them today.</p>
+      <div class="buttons"><a class="button" href="#words">See how pairing works</a></div>
+    </div>
+    <img src="assets/sealed.webp" alt="" width="1600" height="900">
+  </section>
+
+  <section class="section wrap cyan" aria-labelledby="rules">
+    <h2 id="rules">The rules</h2>
+    <ul class="entries">
+      <li><h3>Encrypted between computers</h3><p>Files are encrypted on the computer that sends them and opened on the one that receives them.</p></li>
+      <li><h3>No server in the middle</h3><p>Files travel over your own network. Skiet doesn't need an account or an internet connection to send them.</p></li>
+      <li><h3>Strangers have to ask</h3><p>A computer you haven't paired can never send you a file without your approval.</p></li>
+      <li><h3>Each piece is checked</h3><p>A received file has to match the original exactly before it counts as finished.</p></li>
+      <li><h3>Only where you chose</h3><p>Files go to the folder you picked. Skiet asks before replacing anything in it.</p></li>
+      <li><h3>Nothing collected</h3><p>The app won't report how you use it. This website doesn't track you either.</p></li>
+    </ul>
+  </section>
+
+  <section class="section band compare cyan" id="words" aria-labelledby="words-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="words-title">Why you compare words</h2>
+        <p class="lead gap">Anyone on a network can pretend to be another computer. The words depend on which two computers are really connected, so an impostor makes them differ.</p>
+      </div>
+      <div id="compare">
+        <div class="tabs" role="group" aria-label="Choose an example">
+          <button type="button" value="safe" aria-pressed="true">Connected directly</button>
+          <button type="button" value="caught" aria-pressed="false">Someone in between</button>
+        </div>
+        <div class="cols">
+          <div class="box"><h3>Laptop</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
+          <div class="box"><h3>Desk-PC</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
+        </div>
+        <p class="verdict" aria-live="polite">The words match. You're connected to the right computer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap split orange" aria-labelledby="limits">
+    <h2 id="limits">What it can't protect you from</h2>
+    <ul class="prose lead">
+      <li>Someone using your computer while it's unlocked.</li>
+      <li>A paired computer that has been taken over. Remove it if you no longer trust it.</li>
+      <li>A harmful file you chose to accept. Skiet checks that it arrived intact. It doesn't scan it.</li>
+      <li>People on your network seeing that two computers are talking, or how much they send.</li>
+      <li>GitHub seeing your address when the app checks for an update.</li>
+    </ul>
+  </section>
+
+  <section class="wrap section flush">
+    <div class="cols">
+      <div class="box">
+        <h2>Report a problem in private</h2>
+        <p>If something could expose a person's files, please use the private form on GitHub and keep it out of public issues.</p>
+        <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/security/advisories/new">Open the private form</a></div>
+      </div>
+      <div class="box">
+        <h2>Still to be written</h2>
+        <p>A full list of threats, and how each one is handled, comes with the second alpha.</p>
+        <div class="buttons"><a class="button line" href="roadmap.html">See the roadmap</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="about">
+      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <p>Open-source file transfers between your own computers.</p>
+    </div>
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="security.html" aria-current="page">Security</a></li>
+        <li><a href="download.html">Download</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <ul>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="news.html">What's new</a></li>
+        <li><a href="open-source.html">Open source</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Support</h2>
+      <ul>
+        <li><a href="help.html">Help</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
+        <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
+      </ul>
+    </div>
+    <div class="base">
+      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <div class="tabs modes" role="group" aria-label="Colour mode">
+        <button type="button" data-mode="system">System</button>
+        <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>
+        <button type="button" data-mode="dark"><svg class="icon" aria-hidden="true"><use href="icons.svg#moon"/></svg>Dark</button>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
