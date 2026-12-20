@@ -61,7 +61,7 @@ void main() {
 const slabFragment = `#version 300 es
 precision highp float;
 in vec3 world, normal, inside; in vec4 colour, window, glow; in float facing;
-uniform vec3 eye; uniform sampler2D details;
+uniform vec3 eye; uniform sampler2D details; uniform float clear;
 ${surroundings}
 out vec4 result;
 void main() {
@@ -79,7 +79,10 @@ void main() {
   float spark = min(tight * tight / (3.14159 * spread * spread), 14.) * facingSun * open;
   vec3 sunshine = mix(vec3(.62, .66, .95), vec3(1.62, 1.5, 1.36), day);
   vec3 body = colour.rgb * (ambient + facingSun * open * sunshine + lit(world, n) * mix(1., 1.8, metal));
-  vec3 fresnel = mix(vec3(.04), colour.rgb, metal) + (1. - rough) * pow(1. - side, 5.) * .7;
+  // Tinted glass: light comes through where a block is thin and on the side away from the sun.
+  float rim = smoothstep(.5, 1., max(abs(inside.x), abs(inside.y)));
+  body += pow(colour.rgb, vec3(mix(.7, 1.15, day))) * clear * (pow(1. - side, 1.5) * .5 + .34 * (.5 - .5 * dot(n, SUN)) + .16 * rim) * mix(.75, .7, day);
+  vec3 fresnel = mix(vec3(.04 + .05 * clear), colour.rgb, metal) + (1. - rough) * pow(1. - side, 5.) * .7;
   vec3 c = finish((body * mix(1., .40, metal) + (shine + sunshine * spark * .55) * fresnel) * near);
   if (window.z != 0.) {
     vec2 at = window.xy + (vec2(inside.x, -inside.y) * .5 + .5) * vec2(abs(window.z), window.w);
@@ -114,7 +117,7 @@ precision highp float;
 in vec3 world;
 ${surroundings}
 out vec4 result;
-void main() { result = vec4(0., 0., 0., (1. - sunlit(world, vec3(0., 1., 0.), .03)) * mix(.5, .2, day) * smoothstep(5.4, 1.2, length((world.xz - vec2(1.4, -1.6)) * vec2(1., 1.25)))); }`
+void main() { result = vec4(mix(vec3(0.), vec3(.20, .16, .48), day), 1.) * ((1. - sunlit(world, vec3(0., 1., 0.), .034)) * mix(.5, .27, day) * smoothstep(5.4, 1.2, length((world.xz - vec2(1.4, -1.6)) * vec2(1., 1.25)))); }` // premultiplied
 
 const coverVertex = `#version 300 es
 uniform vec3 right, up, ahead; out vec3 ray;
@@ -494,7 +497,7 @@ export async function createScene(canvas, bare = false) {
       }
       const objects = (matrix, from, amount, shaded = 1) => {
         const at = use.objects()
-        gl.uniform1f(at.shaded, shaded)
+        gl.uniform1f(at.shaded, shaded); gl.uniform1f(at.clear, +bare)
         gl.uniformMatrix4fv(at.view, false, matrix)
         gl.uniform3fv(at.eye, from); gl.uniform1i(at.details, 2); light(at)
         for (const set of [fine, coarse]) {

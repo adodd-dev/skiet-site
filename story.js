@@ -70,9 +70,9 @@ const arrange = () => {
   aspect = now
   tall = aspect < .95
   zoom = tall ? 1.55 : 2.15
-  laptop.place = tall ? [-1.15, .07, 2.3] : [-3.05, .07, .95]
+  laptop.place = tall ? [-.4, .07, 2.7] : [-3.05, .07, .95]
   laptop.turn = turn(Y, tall ? .2 : .34)
-  monitor.place = tall ? [.75, 1.98, -1.3] : [2.75, 1.98, -.35]
+  monitor.place = tall ? [.3, 1.98, -1.5] : [2.75, 1.98, -.35]
   monitor.turn = turn(Y, tall ? -.12 : -.27)
   const [screen, hinge] = lid(0, [0, LID[1], .05])
   const inside = facing(screen, hinge, SCREEN), outside = facing(on(monitor, [0, 0, .03]), monitor.turn, PANEL)
@@ -81,13 +81,13 @@ const arrange = () => {
   shots = tall ? [
     [0, ...inside],
     [.16, ...inside.slice(0, 5), inside[5] + .12],
-    shot(.62, [-.6, 1.7, 1.3], .34, .14, 3.5),
-    shot(1.05, [-.1, 2.2, 0], .02, .16, 4.3),
-    shot(1.46, [-.5, 1.8, .9], .3, .2, 3.6),
-    shot(1.95, [-.6, 1.7, 1], .5, .24, 3.4),
-    shot(2.45, [-.1, 2.2, .3], .2, .15, 4),
-    shot(2.9, [.2, 2.5, -.2], -.3, .1, 3.5),
-    shot(LAST, [.5, 2.3, -.8], -.2, .08, 3.1),
+    shot(.62, [-.25, 1.95, 1.6], .3, .2, 2.75),
+    shot(1.05, [-.05, 2.25, .3], -.04, .27, 3.1),
+    shot(1.46, [-.15, 2.05, 1], .2, .33, 2.95),
+    shot(1.95, [.05, 2, 1], .36, .36, 2.95),
+    shot(2.45, [-.05, 2.25, .4], .16, .27, 3.1),
+    shot(2.9, [.05, 2.4, 0], -.3, .26, 2.85),
+    shot(LAST, [.3, 2.25, -1.3], -.14, .44, 2),
     [DIVE, ...outside.slice(0, 5), outside[5] + .7],
     [END, ...outside],
   ] : [
@@ -103,13 +103,13 @@ const arrange = () => {
     [DIVE, ...outside.slice(0, 5), outside[5] + .62],
     [END, ...outside],
   ]
-  const overhead = tall ? [0, 4.3, 1.9] : [-.1, 4.5, 1.9]
+  const overhead = tall ? [.7, 4.1, 1.3] : [-.1, 4.5, 1.9]
   laptop.gate = lid(0, [0, LID[1] + .1, .1])[0]
   monitor.gate = on(monitor, [0, 0, .16])
   desk.over = overhead
   for (const piece of pieces) {
     piece.end = on(monitor, [piece.at[0] * CELL * 2, piece.at[1] * CELL * 2, .05])
-    piece.rest = [(tall ? -.75 : -1.5) + random(piece.seed * 7) * (tall ? 2.4 : 3.3), .03, (tall ? 1.1 : .5) + random(piece.seed * 11) * 2.3]
+    piece.rest = [(tall ? -1.2 : -1.5) + random(piece.seed * 7) * (tall ? 2.7 : 3.3), .03, (tall ? .35 : .5) + random(piece.seed * 11) * (tall ? 1.2 : 2.3)]
     piece.lie = join(turn(Y, random(piece.seed * 13) * 6), turn(X, -Math.PI / 2))
   }
   const under = (place, spin, x, z) => [place[0] + x * Math.cos(spin) + z * Math.sin(spin), place[2] - x * Math.sin(spin) + z * Math.cos(spin), spin, 0]
@@ -258,7 +258,7 @@ const show = (element, amount, lift) => {
 const report = q => {
   const done = savedAt(q)
   put(percent, `${Math.floor(done * 100 + 1e-6)}%`)
-  put(amount, (Math.floor(done * 300 + 1e-6) / 10).toFixed(1))
+  put(amount, (Math.floor(Math.max(0, done) * 300 + 1e-6) / 10).toFixed(1))
   put(state, q >= BREAK && q < BACK[1] ? 'kept safe' : 'saved')
   saved.style.clipPath = `inset(0 ${(100 - done * 100).toFixed(2)}% 0 0)`
   sent.style.clipPath = `inset(0 ${Math.max(0, 100 - (done + sendingAt(q)) * 100).toFixed(2)}% 0 0)`

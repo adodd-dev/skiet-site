@@ -19,7 +19,7 @@ const fit = canvas => {
 
 // Pieces near the pointer lift out of the photo, hover and drop back in. A press sends a wave along the whole edge.
 export const edge = hero => {
-  const SIZE = 10, ROWS = 4, REACH = 130, SIDE = 70
+  const SIZE = 10, ROWS = 6, REACH = 130, SIDE = 60
   const canvas = layer(hero, 'edge'), pen = canvas.getContext('2d'), loose = new Map()
   let width, height, page, frame = 0, last = 0, pointer = null, visible = true
   const measure = () => {

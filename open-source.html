@@ -10,8 +10,8 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/receive.webp" as="image" media="(prefers-color-scheme: light)">
-  <link rel="preload" href="assets/receive-night.webp" as="image" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="assets/receive.avif" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="assets/receive-night.avif" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -24,12 +24,11 @@
       <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <div class="promo violet">
+        <a class="promo violet" href="index.html#recovery">
           <b>Stop sending the same gigabytes twice</b>
-          <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
           <a href="features.html#pairing"><b>Pairing</b></a>
@@ -41,12 +40,11 @@
       </div>
       <button class="tab" type="button" popovertarget="project-menu" aria-current="true">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <div class="promo orange">
+        <a class="promo orange" href="open-source.html" aria-current="page">
           <b>Built in public, one small change at a time</b>
-          <a class="link" href="open-source.html" aria-current="page">How to take part</a>
-          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
           <a href="news.html"><b>What's new</b></a>
@@ -61,15 +59,33 @@
         <a class="button" href="download.html">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
-          <div class="menu">
-            <a href="features.html"><b>Features</b></a>
-            <a href="security.html"><b>Security</b></a>
-            <a href="download.html"><b>Download</b></a>
-            <a href="roadmap.html"><b>Roadmap</b></a>
-            <a href="news.html"><b>What's new</b></a>
-            <a href="open-source.html" aria-current="page"><b>Open source</b></a>
-            <a href="help.html"><b>Help</b></a>
-            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          <div class="tiles-menu">
+            <a class="violet" href="features.html"><b>Features</b>
+              <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="security.html"><b>Security</b>
+              <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
+              <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+            </a>
+            <a class="orange" href="download.html"><b>Download</b>
+              <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="violet" href="roadmap.html"><b>Roadmap</b>
+              <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="news.html"><b>What's new</b>
+              <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="orange" href="open-source.html" aria-current="page"><b>Open source</b>
+              <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="plain-tile" href="help.html"><b>Help</b></a>
+            <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
       </div>
@@ -87,48 +103,48 @@
         <a class="button line" href="https://github.com/adodd-dev/skiet/blob/main/.github/CONTRIBUTING.md">Read the guide</a>
       </div>
     </div>
-    <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-    <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
+    <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
   </section>
 
   <section class="section wrap" aria-labelledby="help">
     <h2 id="help">Useful right now</h2>
     <div class="pairs gap">
       <article class="art left orange" data-lean>
-        <h3>Describe your situation</h3>
-        <p>Which computers do you move files between, how big are they and where does it go wrong? That shapes what gets built.</p>
-        <a class="link" href="https://github.com/adodd-dev/skiet/issues/new/choose">Suggest a use</a>
-        <img class="drift day" src="assets/first.webp" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/first-night.webp" alt="" width="1200" height="900" loading="lazy">
+        <h3><a class="whole" href="https://github.com/adodd-dev/skiet/issues/new/choose">Describe your situation</a></h3>
+        <p>Which computers do you move files between, and where does it go wrong? That shapes what gets built.</p>
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/first.avif" alt="" width="1400" height="900" loading="lazy">
+        <img class="drift night" src="assets/first-night.avif" alt="" width="1400" height="900" loading="lazy">
       </article>
       <article class="art right violet" data-lean>
-        <h3>Point out what's confusing</h3>
+        <h3><a class="whole" href="https://github.com/adodd-dev/skiet/issues">Point out what's confusing</a></h3>
         <p>If a page here or in the repository lost you, say where. Plain explanations are part of the project.</p>
-        <a class="link" href="https://github.com/adodd-dev/skiet/issues">Open an issue</a>
-        <img class="drift day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art right cyan" data-lean>
-        <h3>Question the design</h3>
+        <h3><a class="whole" href="https://github.com/adodd-dev/skiet/milestone/1">Question the design</a></h3>
         <p>The first alpha includes a description of how the computers talk to each other. Experienced eyes are welcome.</p>
-        <a class="link" href="https://github.com/adodd-dev/skiet/milestone/1">See the first alpha</a>
-        <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art left violet" data-lean>
-        <h3>Report a security problem</h3>
+        <h3><a class="whole" href="https://github.com/adodd-dev/skiet/security/advisories/new">Report a security problem</a></h3>
         <p>Use the private form so nobody's files are put at risk while it gets fixed.</p>
-        <a class="link" href="https://github.com/adodd-dev/skiet/security/advisories/new">Report it privately</a>
-        <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
-        <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
+        <img class="drift night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
       </article>
     </div>
   </section>
 
   <section class="tour full orange" aria-labelledby="change">
     <div class="stage wide" data-art="change">
-      <img class="day" src="assets/bridge.webp" alt="" width="1200" height="900" loading="lazy">
-      <img class="night" src="assets/bridge-night.webp" alt="" width="1200" height="900" loading="lazy">
+      <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
+      <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
     </div>
     <div class="tour-text wrap">
       <h2 id="change">How a change gets in</h2>
@@ -143,8 +159,8 @@
 
   <section class="section wrap" aria-label="Licences and code">
     <div class="cols">
-      <div class="box tinted violet"><h2>Use it how you like</h2><p>Pick the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-MIT">MIT licence</a> or the <a href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-APACHE">Apache License 2.0</a>. Both let you use, change and share Skiet, including at work.</p></div>
-      <div class="box tinted cyan"><h2>This website too</h2><p>It's plain HTML, CSS and JavaScript under the <a href="https://github.com/adodd-dev/skiet-site/blob/main/LICENSE">MIT licence</a>. The type is <a href="https://vercel.com/font">Geist</a>, with Geist Pixel for the name. Both come under the <a href="assets/geist-license.txt">SIL Open Font License</a>.</p></div>
+      <div class="box tinted violet"><h2>Use it how you like</h2><p>Pick whichever licence suits you. Both let you use, change and share Skiet, including at work.</p><div class="buttons"><a class="button line" href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-MIT">MIT licence</a><a class="button line" href="https://github.com/adodd-dev/skiet/blob/main/LICENSE-APACHE">Apache License 2.0</a></div></div>
+      <div class="box tinted cyan"><h2>This website too</h2><p>It's plain HTML, CSS and JavaScript, also under the MIT licence. The typeface is Geist, with its own open licence.</p><div class="buttons"><a class="button line" href="https://github.com/adodd-dev/skiet-site">Website code</a><a class="button line" href="assets/geist-license.txt">Font licence</a></div></div>
     </div>
   </section>
 
@@ -154,8 +170,8 @@
       <p class="lead">Pick an open task, or tell us about the files you move around.</p>
       <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues">See the open tasks</a><a class="button line" href="https://github.com/adodd-dev/skiet/blob/main/.github/CONTRIBUTING.md">Read the guide</a></div>
     </div>
-    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
   </section>
 </main>
 

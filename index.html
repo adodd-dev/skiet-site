@@ -28,7 +28,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <aside class="notice" id="notice" aria-label="Announcement">
-  <a href="roadmap.html">Skiet is still being built. See what's in the first alpha.</a>
+  <a href="roadmap.html"><span>Skiet is still being built. </span>See what's in the first alpha</a>
   <button type="button" aria-label="Dismiss this notice"><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button>
 </aside>
 
@@ -38,12 +38,11 @@
       <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <div class="promo violet">
+        <a class="promo violet" href="index.html#recovery">
           <b>Stop sending the same gigabytes twice</b>
-          <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
           <a href="features.html#pairing"><b>Pairing</b></a>
@@ -55,12 +54,11 @@
       </div>
       <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <div class="promo orange">
+        <a class="promo orange" href="open-source.html">
           <b>Built in public, one small change at a time</b>
-          <a class="link" href="open-source.html">How to take part</a>
-          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
           <a href="news.html"><b>What's new</b></a>
@@ -75,15 +73,33 @@
         <a class="button" href="download.html">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
-          <div class="menu">
-            <a href="features.html"><b>Features</b></a>
-            <a href="security.html"><b>Security</b></a>
-            <a href="download.html"><b>Download</b></a>
-            <a href="roadmap.html"><b>Roadmap</b></a>
-            <a href="news.html"><b>What's new</b></a>
-            <a href="open-source.html"><b>Open source</b></a>
-            <a href="help.html"><b>Help</b></a>
-            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          <div class="tiles-menu">
+            <a class="violet" href="features.html"><b>Features</b>
+              <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="security.html"><b>Security</b>
+              <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
+              <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+            </a>
+            <a class="orange" href="download.html"><b>Download</b>
+              <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="violet" href="roadmap.html"><b>Roadmap</b>
+              <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="news.html"><b>What's new</b>
+              <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="orange" href="open-source.html"><b>Open source</b>
+              <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="plain-tile" href="help.html"><b>Help</b></a>
+            <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
       </div>
@@ -99,8 +115,8 @@
       <h1 id="title">Send big files between your own computers</h1>
       <p class="lead">If the connection drops, Skiet keeps what arrived and sends only the rest.</p>
       <div class="buttons">
-        <a class="button" href="#recovery">Watch it pick up again</a>
-        <a class="button line" href="roadmap.html">See the roadmap</a>
+        <a class="button" href="#recovery">Watch it recover</a>
+        <a class="button line" href="roadmap.html">Roadmap</a>
       </div>
     </div>
   </section>
@@ -120,118 +136,116 @@
         <div class="card violet" data-lean>
           <div>
             <h3>See how far along it is</h3>
-            <p>The file, the computer it's going to and how much has been saved at the other end.</p>
-            <a class="link" href="features.html#sending">About sending</a>
+            <p>The picture fills in as pieces are saved on the other computer.</p>
           </div>
           <div class="win" role="group" aria-label="Example transfer">
-            <div class="win-bar"><img src="logo.svg" alt="">Skiet</div>
             <div class="win-side">
-              <button type="button" data-to="0" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg>Transfers</button>
-              <button type="button" data-to="1"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg>Devices</button>
-              <button type="button" data-to="3"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg>History</button>
+              <img src="logo.svg" alt="">
+              <button type="button" data-to="0" aria-label="Transfers" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
+              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
+              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
             </div>
             <div class="win-main" data-app="transfer">
-              <div>
-                <p class="win-title" aria-live="polite">Sending Alpine.mov to Desk-PC</p>
-                <small class="num">19.2 GB of 30 GB saved</small>
+              <canvas class="mosaic" aria-hidden="true"></canvas>
+              <div class="figures">
+                <div>
+                  <p class="win-title" aria-live="polite">Sending Alpine.mov to Desk-PC</p>
+                  <small class="num">19.2 of 30 GB saved</small>
+                </div>
+                <p class="share num" aria-hidden="true">64%</p>
               </div>
               <div class="meter"><i></i></div>
-              <div class="act"><button type="button" value="pause">Pause</button><button type="button" value="cancel">Cancel</button></div>
-              <div>
-                <div class="row"><svg class="icon" aria-hidden="true"><use href="icons.svg#file"/></svg><span><b>Site plans.pdf</b></span><small class="num">48 MB</small></div>
-                <div class="row"><svg class="icon" aria-hidden="true"><use href="icons.svg#file"/></svg><span><b>Travel photos.zip</b></span><small class="num">2.1 GB</small></div>
-              </div>
+              <div class="act"><button class="main" type="button" value="pause">Pause</button><button type="button" value="cancel">Cancel</button></div>
             </div>
           </div>
-          <img class="day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
-          <img class="night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
         <div class="card cyan" data-lean>
           <div>
             <h3>Introduce two computers once</h3>
-            <p>Both screens show the same three words. If they match, the computers remember each other.</p>
-            <a class="link" href="features.html#pairing">About pairing</a>
+            <p>Both show the same three words. If they match, the computers remember each other.</p>
           </div>
           <div class="win" role="group" aria-label="Example pairing">
-            <div class="win-bar"><img src="logo.svg" alt="">Skiet</div>
             <div class="win-side">
-              <button type="button" data-to="0"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg>Transfers</button>
-              <button type="button" data-to="1" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg>Devices</button>
-              <button type="button" data-to="3"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg>History</button>
+              <img src="logo.svg" alt="">
+              <button type="button" data-to="0" aria-label="Transfers"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
+              <button type="button" data-to="1" aria-label="Devices" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
+              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
             </div>
             <div class="win-main" data-app="pair">
+              <div class="link-up" aria-hidden="true"><span class="kind violet"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></span><i></i><i></i><i></i><i></i><i></i><span class="kind cyan"><svg class="icon" aria-hidden="true"><use href="icons.svg#desktop"/></svg></span></div>
               <div aria-live="polite">
                 <p class="win-title">Do these words match on both computers?</p>
                 <small>Pairing with Desk-PC</small>
               </div>
               <p class="code" hidden>482 913</p>
-              <div class="words"><span>lantern</span><span>river</span><span>copper</span></div>
-              <div class="act"><button class="main" type="button" value="yes">They match</button><button type="button" value="no">They're different</button></div>
+              <div class="words"><span class="violet">lantern</span><span class="cyan">river</span><span class="orange">copper</span></div>
+              <div class="act"><button class="main" type="button" value="yes">They match</button><button type="button" value="no">They differ</button></div>
             </div>
           </div>
-          <img class="day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
         <div class="card orange" data-lean>
           <div>
             <h3>Nothing lands without a yes</h3>
-            <p>You see who is sending and every file name first. Take all of it, some of it or none of it.</p>
-            <a class="link" href="features.html#receiving">About receiving</a>
+            <p>You see who is sending and every file name before anything is saved.</p>
           </div>
           <div class="win" role="group" aria-label="Example request">
-            <div class="win-bar"><img src="logo.svg" alt="">Skiet</div>
             <div class="win-side">
-              <button type="button" data-to="0" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg>Transfers</button>
-              <button type="button" data-to="1"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg>Devices</button>
-              <button type="button" data-to="3"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg>History</button>
+              <img src="logo.svg" alt="">
+              <button type="button" data-to="0" aria-label="Transfers" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
+              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
+              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
             </div>
             <form class="win-main" data-app="request">
               <div aria-live="polite">
                 <p class="win-title">Studio wants to send 3 files</p>
                 <small class="num">3 of 3 selected, 4.2 GB</small>
               </div>
-              <div>
-                <label class="pick"><input type="checkbox" name="all" checked>All files</label>
-                <label class="pick"><input type="checkbox" value="3.4" checked>Interview.mov<small class="num">3.4 GB</small></label>
-                <label class="pick"><input type="checkbox" value="0.6" checked>Audio.wav<small class="num">0.6 GB</small></label>
-                <label class="pick"><input type="checkbox" value="0.2" checked>Notes.zip<small class="num">0.2 GB</small></label>
+              <div class="rows">
+                <label class="pick all"><b>All files</b><input type="checkbox" name="all" checked></label>
+                <label class="pick violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#film"/></svg></span><span><b>Interview.mov</b><small class="num">3.4 GB</small></span><input type="checkbox" value="3.4" checked></label>
+                <label class="pick cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#sound"/></svg></span><span><b>Audio.wav</b><small class="num">0.6 GB</small></span><input type="checkbox" value="0.6" checked></label>
+                <label class="pick orange"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#file"/></svg></span><span><b>Notes.zip</b><small class="num">0.2 GB</small></span><input type="checkbox" value="0.2" checked></label>
               </div>
               <div class="act"><button class="main" value="accept">Accept selected</button><button type="button" value="decline">Decline</button></div>
             </form>
           </div>
-          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
         <div class="card violet" data-lean>
           <div>
             <h3>Find it again later</h3>
-            <p>A list of what you sent and received, with a way back to the file on your computer.</p>
-            <a class="link" href="features.html#everyday">About everyday use</a>
+            <p>Everything you sent and received, with a way back to the file.</p>
           </div>
           <div class="win" role="group" aria-label="Example history">
-            <div class="win-bar"><img src="logo.svg" alt="">Skiet</div>
             <div class="win-side">
-              <button type="button" data-to="0"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg>Transfers</button>
-              <button type="button" data-to="1"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg>Devices</button>
-              <button type="button" data-to="3" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg>History</button>
+              <img src="logo.svg" alt="">
+              <button type="button" data-to="0" aria-label="Transfers"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
+              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
+              <button type="button" data-to="3" aria-label="History" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
             </div>
             <div class="win-main">
               <p class="win-title">History</p>
-              <div>
-                <div class="row"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg><span><b>Alpine.mov</b><small>Sent to Desk-PC</small></span><small class="num">30 GB</small></div>
-                <div class="row"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg><span><b>Interview.mov</b><small>Received from Studio</small></span><small class="num">3.4 GB</small></div>
-                <div class="row"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg><span><b>Travel photos.zip</b><small>Received from Studio</small></span><small class="num">2.1 GB</small></div>
-              </div>
+              <ul class="rows">
+                <li class="row violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></span><span><b>Alpine.mov</b><small>To Desk-PC</small></span><small class="num">30 GB</small></li>
+                <li class="row cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg></span><span><b>Interview.mov</b><small>From Studio</small></span><small class="num">3.4 GB</small></li>
+                <li class="row cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg></span><span><b>Photos.zip</b><small>From Studio</small></span><small class="num">2.1 GB</small></li>
+                <li class="row violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></span><span><b>Plans.pdf</b><small>To Laptop</small></span><small class="num">48 MB</small></li>
+              </ul>
             </div>
           </div>
-          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
     </ul>
@@ -252,27 +266,27 @@
           <ol class="steps">
             <li>
               <h3>Most transfers run straight through</h3>
-              <p>This 30 GB video goes to Desk-PC over your own network. Each piece is checked when it lands.</p>
+              <p>A 30 GB video goes to Desk-PC over your own network, piece by piece.</p>
             </li>
             <li>
               <h3>An interruption can't undo it</h3>
-              <p>A closed lid, weak Wi-Fi or a loose cable can happen to anyone. Everything that has arrived stays safe.</p>
+              <p>A closed lid, weak Wi-Fi, a loose cable. Everything that has arrived stays safe.</p>
             </li>
             <li>
               <h3>Then it simply continues</h3>
-              <p>Once the computers can reach each other again, Skiet sends only what is still missing.</p>
+              <p>Once the computers reach each other again, Skiet sends only what is missing.</p>
             </li>
             <li>
               <h3>Every piece gets checked</h3>
-              <p>If one arrives damaged, Skiet fetches that piece again and leaves the rest alone.</p>
+              <p>If one arrives damaged, Skiet fetches only that piece again.</p>
             </li>
           </ol>
         </div>
-        <img class="story-art day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
-        <img class="story-art night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="story-art day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="story-art night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
         <div class="hud">
           <p id="percent">50%</p>
-          <p class="num"><span id="amount">15.0</span> GB of 30 GB <span id="state">saved</span></p>
+          <p class="num"><span id="amount">15.0</span> of 30 GB <span id="state">saved</span></p>
           <div class="meter" aria-hidden="true"><i></i><i></i></div>
         </div>
       </div>
@@ -286,41 +300,39 @@
   <section class="wrap" aria-label="What Skiet is built around">
     <div class="pairs">
       <article class="art left cyan" data-lean>
-        <h2>Pair once</h2>
-        <p>Compare three words when two computers first meet. After that they find each other whenever they share a network.</p>
-        <a class="link" href="features.html#pairing">How pairing works</a>
-        <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
+        <h2><a class="whole" href="features.html#pairing">Pair once</a></h2>
+        <p>Compare three words when two computers first meet. After that they find each other.</p>
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art right orange" data-lean>
-        <h2>Choose what comes in</h2>
-        <p>Strangers always have to ask. Skiet won't replace a file you already have unless you say so.</p>
-        <a class="link" href="features.html#receiving">How receiving works</a>
-        <img class="drift day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
+        <h2><a class="whole" href="features.html#receiving">Choose what comes in</a></h2>
+        <p>Strangers have to ask, and a file you already have is never replaced without a yes.</p>
+        <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
+        <img class="drift day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art wide violet" data-lean>
         <div>
-          <h2>Sealed from end to end</h2>
-          <p>Files are encrypted on one computer and opened on the other. Skiet has no server in the middle and doesn't collect anything about you.</p>
-          <a class="link" href="security.html">Read about security</a>
+          <h2><a class="whole" href="security.html">Sealed from end to end</a></h2>
+          <p>Files are encrypted on one computer and opened on the other. There's no server in the middle.</p>
+          <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
         </div>
-        <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
-        <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="drift day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
+        <img class="drift night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
       </article>
     </div>
   </section>
 
-  <section class="section wrap split" aria-labelledby="systems-title">
-    <div>
-      <h2 id="systems-title">The same app on all three</h2>
-      <a class="link" href="download.html">Check your system</a>
-    </div>
+  <section class="section wrap" aria-labelledby="systems-title">
+    <h2 id="systems-title">The same app on all three</h2>
     <ul class="systems">
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#desktop"/></svg><h3>Windows</h3><p>Windows 10 and 11, 64-bit</p></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg><h3>macOS</h3><p>macOS 13 or later, Apple silicon and Intel</p></li>
-      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#terminal"/></svg><h3>Linux</h3><p>Ubuntu LTS and Fedora, 64-bit</p></li>
+      <li class="violet"><svg class="icon" aria-hidden="true"><use href="icons.svg#desktop"/></svg><h3>Windows</h3><p>10 and 11, 64-bit</p></li>
+      <li class="cyan"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg><h3>macOS</h3><p>13 or later, Apple silicon and Intel</p></li>
+      <li class="orange"><svg class="icon" aria-hidden="true"><use href="icons.svg#terminal"/></svg><h3>Linux</h3><p>Ubuntu LTS and Fedora, 64-bit</p></li>
     </ul>
+    <a class="button line" href="download.html">Check your system</a>
   </section>
 
   <section class="section wrap flush" aria-labelledby="road-title">
@@ -339,8 +351,8 @@
       <p class="lead">GitHub can email you when a test build comes out.</p>
       <div class="buttons"><a class="button" href="download.html#notify">Hear when it's ready</a></div>
     </div>
-    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
   </section>
 </main>
 
