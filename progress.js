@@ -60,7 +60,7 @@ const show = ({ tasks }) => {
   if (!fresh) return
   const latest = tasks.filter(task => task.done).sort((a, b) => b.when.localeCompare(a.when))[0]
   fresh.hidden = false
-  fresh.replaceChildren('Live from GitHub. ', ...latest ? ['Last finished: ', make('a', { className: 'link', href: latest.link, textContent: latest.title })] : [])
+  fresh.textContent = latest ? `Just finished: ${latest.title}.` : 'Live from GitHub.'
 }
 
 let last = 0

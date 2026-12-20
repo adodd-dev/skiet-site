@@ -20,11 +20,11 @@ const appear = [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0
 const rise = (element, delay = 0, duration = 360) => element.animate(appear, { duration, delay, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })
 
 // Pictures come in two lights. The ones for the current mode load early, the others when the mode button is pointed at.
-const ART = ['bridge', 'first', 'logo', 'pair', 'receive', 'resume', 'sealed', 'windows']
+const ART = ['bridge', 'clock', 'first', 'logo', 'pair', 'receive', 'resume', 'sealed', 'windows']
 const fetched = new Set()
 const warm = dark => {
-  for (const name of [...ART.map(art => dark ? `${art}-night` : art), ...document.querySelector('.hero') ? [dark ? 'dusk' : 'dawn'] : []]) {
-    if (!fetched.has(name)) new Image().src = new URL(`assets/${name}.webp`, import.meta.url)
+  for (const name of [...ART.map(art => `${art}${dark ? '-night' : ''}.avif`), ...document.querySelector('.hero') ? [dark ? 'dusk.webp' : 'dawn.webp'] : []]) {
+    if (!fetched.has(name)) new Image().src = new URL(`assets/${name}`, import.meta.url)
     fetched.add(name)
   }
 }
@@ -76,6 +76,7 @@ for (const mode of modes) mode.addEventListener('click', () => choose(mode.datas
 const switcher = document.querySelector('.theme')
 for (const name of ['pointerenter', 'focus']) switcher.addEventListener(name, () => warm(!isDark()))
 switcher.addEventListener('click', event => {
+  buzz(8)
   const next = isDark() ? 'light' : 'dark'
   choose(next === (night.matches ? 'dark' : 'light') ? 'system' : next, event.currentTarget)
 })
@@ -97,7 +98,8 @@ for (const button of document.querySelectorAll('.button, .round')) {
 }
 
 // Blocks fly only for the main button and when something in a preview succeeds.
-const cheer = button => { const box = button.getBoundingClientRect(); burst(box.left + box.width / 2, box.top + box.height / 2) }
+const buzz = time => { try { navigator.vibrate?.(time) } catch {} }
+const cheer = button => { buzz(14); const box = button.getBoundingClientRect(); burst(box.left + box.width / 2, box.top + box.height / 2) }
 document.querySelector('.hero .button:not(.line)')?.addEventListener('click', event => cheer(event.currentTarget))
 
 // Holding a finger on something doesn't open menus, and nothing can be dragged off the page.
@@ -195,8 +197,58 @@ const say = (element, text) => {
   rise(element)
 }
 
+// A picture that fills in tile by tile as pieces are saved. Each tile flies in from the left and settles.
+const mosaic = canvas => {
+  const pen = canvas.getContext('2d'), WIDE = 16, HIGH = 6, COUNT = WIDE * HIGH, at = new Float32Array(COUNT)
+  const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
+  const order = Array.from({ length: COUNT }, (_, i) => i).sort((a, b) => a % WIDE + random(a + 1) * 5 - b % WIDE - random(b + 1) * 5)
+  let picture, goal = 0, frame = 0, last = 0, width, height
+  const draw = now => {
+    frame = 0
+    const gap = Math.min(now - last, 40) / 1000
+    last = now
+    let busy = false
+    const w = width / WIDE, h = height / HIGH, scale = Math.max(width / picture.width, height / picture.height), left = (picture.width - width / scale) / 2, top = (picture.height - height / scale) * .62
+    pen.clearRect(0, 0, width, height)
+    pen.fillStyle = getComputedStyle(canvas).color
+    const tiles = order.map((i, k) => [i, k, at[k]])
+    for (const [i, , t] of tiles) if (t < 1) { pen.globalAlpha = .13; pen.beginPath(); pen.roundRect(i % WIDE * w + 2, Math.floor(i / WIDE) * h + 2, w - 4, h - 4, 5); pen.fill() }
+    for (const [i, k, t] of tiles) {
+      const aim = k < goal ? 1 : 0
+      if (t !== aim) { at[k] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3); busy = true }
+      if (!t) continue
+      const e = 1 - (1 - t) ** 3, away = 1 - e, size = .35 + .65 * e + Math.sin(t * Math.PI) * .22, x = (i % WIDE + .5) * w - away * width * .45, y = (Math.floor(i / WIDE) + .5) * h - Math.sin(t * Math.PI) * 26
+      pen.save()
+      pen.globalAlpha = Math.min(1, t * 4)
+      pen.translate(x, y); pen.rotate(away * (random(k + 7) - .5) * 5); pen.scale(size, size)
+      if (t < 1) { pen.beginPath(); pen.roundRect(-w / 2, -h / 2, w, h, 6 * away); pen.clip() }
+      pen.drawImage(picture, left + i % WIDE * w / scale, top + Math.floor(i / WIDE) * h / scale, w / scale, h / scale, -w / 2 - .4, -h / 2 - .4, w + .8, h + .8)
+      if (t < 1) { pen.globalAlpha = away * .7; pen.fillStyle = ['#7868f5', '#32cbdd', '#ff795c'][k % 3]; pen.fillRect(-w / 2, -h / 2, w, h); }
+      pen.restore()
+    }
+    if (busy) wake()
+  }
+  const wake = () => { if (picture && width && !frame) { if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(draw) } }
+  const load = async () => {
+    const image = new Image()
+    image.src = new URL(`assets/alpine-${isDark() ? 'night' : 'day'}.avif`, import.meta.url)
+    await image.decode()
+    picture = image
+    wake()
+  }
+  new ResizeObserver(() => {
+    const ratio = Math.min(devicePixelRatio, 2)
+    width = canvas.clientWidth; height = canvas.clientHeight
+    canvas.width = width * ratio; canvas.height = height * ratio
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0)
+    wake()
+  }).observe(canvas)
+  addEventListener('themechange', load)
+  return { load, show: share => { const next = Math.round(share * COUNT); if (next !== goal) { goal = next; wake() } } }
+}
+
 preview('transfer', (app, title, detail, [pause, cancel]) => {
-  const file = 'Alpine.mov'
+  const file = 'Alpine.mov', picture = mosaic(app.querySelector('.mosaic')), share = app.querySelector('.share')
   let saved = 19.2, state = 'sending', near = false
   const lines = {
     sending: `Sending ${file} to Desk-PC`, paused: `Paused ${file}`,
@@ -209,8 +261,11 @@ preview('transfer', (app, title, detail, [pause, cancel]) => {
     pause.textContent = over ? 'Start again' : state === 'paused' ? 'Resume' : 'Pause'
     cancel.disabled = over
     detail.textContent = state === 'cancelled' ? 'No unfinished file was left on Desk-PC.'
-      : state === 'sent' ? '30 GB, every piece checked' : `${saved.toFixed(1)} GB of 30 GB saved`
-    app.style.setProperty('--saved', state === 'cancelled' ? 0 : saved / 30)
+      : state === 'sent' ? '30 GB, every piece checked' : `${saved.toFixed(1)} of 30 GB saved`
+    const part = state === 'cancelled' ? 0 : saved / 30
+    app.style.setProperty('--saved', part)
+    share.textContent = `${Math.round(part * 100)}%`
+    if (near) picture.show(part)
   }
   pause.addEventListener('click', () => {
     if (state === 'sent' || state === 'cancelled') saved = 0
@@ -218,7 +273,10 @@ preview('transfer', (app, title, detail, [pause, cancel]) => {
   })
   cancel.addEventListener('click', () => { show('cancelled'); pause.focus() })
   show('sending')
-  new IntersectionObserver(([entry]) => { near = entry.isIntersecting }, { threshold: .6 }).observe(app)
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting
+    if (near) picture.load().then(() => show(state)).catch(() => {})
+  }, { threshold: .3 }).observe(app)
   setInterval(() => {
     if (!near || document.hidden || state !== 'sending') return
     saved = Math.min(30, saved + .3)
@@ -230,7 +288,7 @@ preview('pair', (app, title, detail, [yes, no]) => {
   const code = app.querySelector('.code'), words = app.querySelector('.words')
   const steps = {
     code: ['Type this code on Desk-PC', 'It links the two computers for the first time.', 'Code entered', 'Cancel'],
-    words: ['Do these words match on both computers?', 'Pairing with Desk-PC', 'They match', "They're different"],
+    words: ['Do these words match on both computers?', 'Pairing with Desk-PC', 'They match', 'They differ'],
     paired: ['Paired with Desk-PC', 'They will find each other on this network from now on.', 'Start again'],
     stopped: ['Pairing stopped', "Different words can mean another device is posing as Desk-PC. Nothing was shared.", 'Start again'],
     cancelled: ['Pairing cancelled', 'Desk-PC was not added.', 'Start again'],
@@ -300,6 +358,31 @@ preview('request', (app, title, detail, [accept, decline]) => {
     accept.focus()
   })
 })
+
+// Some of the pictures move. The film replaces its still picture once it is playing and pauses out of sight.
+// Safari can't show the see-through parts of these films, so it keeps the still pictures.
+const LOOPS = ['clock', 'pair', 'receive', 'sealed']
+if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
+  const films = new Map()
+  const near = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting && !target.src) target.src = films.get(target)
+      if (isIntersecting) target.play().catch(() => {})
+      else if (target.src) target.pause()
+    }
+  }, { rootMargin: '40% 10%' })
+  for (const image of document.querySelectorAll(':is(.card, .art):not([data-art]) > img')) {
+    const [, name, dark] = image.src.match(/([a-z]+)(-night)?\.avif$/) || []
+    if (!LOOPS.includes(name)) continue
+    const film = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'auto', className: image.className, disablePictureInPicture: true, width: image.width, height: image.height })
+    film.setAttribute('aria-hidden', 'true')
+    film.tabIndex = -1
+    films.set(film, new URL(`assets/${name}${dark || ''}.webm`, import.meta.url).href)
+    film.addEventListener('playing', () => requestAnimationFrame(() => { film.classList.add('playing'); image.classList.add('done') }), { once: true })
+    image.after(film)
+    near.observe(film)
+  }
+}
 
 // Art and app windows lean towards the pointer, and a light follows it across every card
 if (matchMedia('(hover: hover)').matches) {
@@ -478,126 +561,9 @@ if (document.querySelector('[data-milestone]')) import('./progress.js')
 const lost = document.querySelector('.missing .name')
 if (lost) import('./pieces.js').then(({ number }) => number(lost))
 
-// The hero photo is made of pieces. A few go missing and are sent again, left to right,
-// the way a transfer recovers. The photo and the title also follow the pointer a little.
+// The opening picture
 const hero = document.querySelector('.hero')
 if (hero) {
   import('./pieces.js').then(({ edge }) => edge(hero))
-  const canvas = document.createElement('canvas')
-  canvas.setAttribute('aria-hidden', 'true')
-  hero.append(canvas)
-  const draw = canvas.getContext('2d')
-  const colours = ['#7868f5', '#32cbdd', '#ff795c']
-  const missing = new Map()
-  let size, columns, sky, frame = 0, visible = true
-
-  const measure = () => {
-    const ratio = Math.min(devicePixelRatio, 2)
-    canvas.width = hero.clientWidth * ratio
-    canvas.height = hero.clientHeight * ratio
-    draw.setTransform(ratio, 0, 0, ratio, 0, 0)
-    size = hero.clientWidth < 700 ? 16 : 24
-    columns = Math.ceil(hero.clientWidth / size)
-    sky = getComputedStyle(hero).backgroundColor
-  }
-  const paint = now => {
-    frame = 0
-    draw.clearRect(0, 0, hero.clientWidth, hero.clientHeight)
-    for (const [key, piece] of missing) {
-      const age = now - piece.start
-      if (age < 0) continue
-      const back = (age - piece.wait) / 260
-      if (back >= 1) { missing.delete(key); continue }
-      const x = key % columns * size
-      const y = Math.floor(key / columns) * size
-      draw.globalAlpha = back > 0 ? 1 - back : Math.min(age / 90, 1)
-      draw.fillStyle = back > 0 ? piece.colour : sky
-      draw.fillRect(x, y, size, size)
-    }
-    draw.globalAlpha = 1
-    if (missing.size && visible) frame = requestAnimationFrame(paint)
-  }
-  const lose = (column, row, start, wait) => {
-    const key = row * columns + column
-    if (column < 0 || column >= columns || row < 0 || missing.has(key)) return
-    missing.set(key, { start, wait, colour: colours[(column + row) % 3] })
-    if (!frame) frame = requestAnimationFrame(paint)
-  }
-  const drop = () => {
-    const rows = Math.ceil(hero.clientHeight / size)
-    const start = performance.now() + 700
-    for (let column = 0; column < columns; column++) {
-      for (let row = Math.floor(rows * .56); row < rows; row++) {
-        const centre = rows * (.78 - .06 * Math.sin(column / columns * 6))
-        const near = 1 - Math.abs(row - centre) / (rows * .2)
-        if (Math.random() < near * .3) {
-          lose(column, row, start + Math.random() * 200, 420 + column / columns * 900 + Math.random() * 200)
-        }
-      }
-    }
-  }
-  measure()
-  let width = hero.clientWidth
-  new ResizeObserver(() => {
-    if (hero.clientWidth === width && canvas.height) return
-    width = hero.clientWidth
-    missing.clear()
-    measure()
-  }).observe(hero)
-  addEventListener('themechange', measure)
-  night.addEventListener('change', measure)
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    if (visible && missing.size && !frame) frame = requestAnimationFrame(paint)
-  }).observe(hero)
-
-  let played
-  try { played = sessionStorage.getItem('skiet-hero'); sessionStorage.setItem('skiet-hero', '1') } catch {}
-  if (!played) drop()
-
-  if (matchMedia('(hover: hover)').matches) {
-    let last = ''
-    hero.addEventListener('pointermove', event => {
-      const box = canvas.getBoundingClientRect()
-      const column = Math.floor((event.clientX - box.left) / size)
-      const row = Math.floor((event.clientY - box.top) / size)
-      if (`${column},${row}` === last) return
-      last = `${column},${row}`
-      const now = performance.now()
-      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        if (Math.random() < (x || y ? .12 : .5)) lose(column + x, row + y, now, 300 + Math.random() * 260)
-      }
-    }, { passive: true })
-
-    const photo = hero.querySelector('.photo'), letters = [...hero.querySelectorAll('.name span')]
-    const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 }
-    let middles = [], moving = 0, then = 0
-    const follow = now => {
-      const share = 1 - Math.exp(-Math.min(now - then, 50) / 140)
-      then = now
-      at.x += (aim.x - at.x) * share; at.y += (aim.y - at.y) * share
-      const settled = Math.hypot(aim.x - at.x, aim.y - at.y) < .001
-      photo.style.translate = `${(at.x * -14).toFixed(2)}px ${(at.y * -7).toFixed(2)}px`
-      letters.forEach((letter, i) => {
-        const [x, y, width] = middles[i], away = [x - (at.x + 1) / 2 * innerWidth, y - (at.y + 1) / 2 * innerHeight]
-        const push = aim.on ? Math.max(0, 1 - Math.hypot(...away) / (width * 2.2)) ** 2 : 0
-        letter.style.translate = `${(at.x * 5 + Math.sign(away[0]) * push * 10).toFixed(2)}px ${(at.y * 3 - push * 16).toFixed(2)}px`
-      })
-      moving = settled || !visible ? 0 : requestAnimationFrame(follow)
-    }
-    const steer = (x, y, on) => {
-      Object.assign(aim, { x, y, on })
-      if (moving) return
-      middles = letters.map(letter => {
-        const box = letter.getBoundingClientRect(), [dx = 0, dy = 0] = (letter.style.translate || '0 0').split(' ').map(parseFloat)
-        return [box.left + box.width / 2 - dx, box.top + box.height / 2 - dy, box.width]
-      })
-      then = performance.now()
-      moving = requestAnimationFrame(follow)
-    }
-    hero.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'touch') steer(event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1, true)
-    }, { passive: true })
-    hero.addEventListener('pointerleave', () => steer(0, 0, false))
-  }
+  import('./hero.js').then(({ open }) => open(hero)).catch(() => {})
 }

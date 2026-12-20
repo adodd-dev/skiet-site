@@ -10,8 +10,8 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/first.webp" as="image" media="(prefers-color-scheme: light)">
-  <link rel="preload" href="assets/first-night.webp" as="image" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="assets/first.avif" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="assets/first-night.avif" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -24,12 +24,11 @@
       <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <div class="promo violet">
+        <a class="promo violet" href="index.html#recovery">
           <b>Stop sending the same gigabytes twice</b>
-          <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
           <a href="features.html#pairing"><b>Pairing</b></a>
@@ -41,12 +40,11 @@
       </div>
       <button class="tab" type="button" popovertarget="project-menu">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <div class="promo orange">
+        <a class="promo orange" href="open-source.html">
           <b>Built in public, one small change at a time</b>
-          <a class="link" href="open-source.html">How to take part</a>
-          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
-        </div>
+          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+        </a>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
           <a href="news.html"><b>What's new</b></a>
@@ -61,15 +59,33 @@
         <a class="button" href="download.html">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
-          <div class="menu">
-            <a href="features.html"><b>Features</b></a>
-            <a href="security.html"><b>Security</b></a>
-            <a href="download.html"><b>Download</b></a>
-            <a href="roadmap.html"><b>Roadmap</b></a>
-            <a href="news.html"><b>What's new</b></a>
-            <a href="open-source.html"><b>Open source</b></a>
-            <a href="help.html" aria-current="page"><b>Help</b></a>
-            <a href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
+          <div class="tiles-menu">
+            <a class="violet" href="features.html"><b>Features</b>
+              <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="security.html"><b>Security</b>
+              <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
+              <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+            </a>
+            <a class="orange" href="download.html"><b>Download</b>
+              <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="violet" href="roadmap.html"><b>Roadmap</b>
+              <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="cyan" href="news.html"><b>What's new</b>
+              <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="orange" href="open-source.html"><b>Open source</b>
+              <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+            </a>
+            <a class="plain-tile" href="help.html" aria-current="page"><b>Help</b></a>
+            <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
       </div>
@@ -84,8 +100,8 @@
       <p class="lead">Skiet isn't out yet, so these answers describe how it's meant to work.</p>
       <div class="search"><label for="find">Search the answers</label><svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg><input id="find" type="search" autocomplete="off" spellcheck="false"><p role="status"></p></div>
     </div>
-    <img class="day" src="assets/first.webp" alt="" width="1200" height="900" loading="lazy">
-    <img class="night" src="assets/first-night.webp" alt="" width="1200" height="900" loading="lazy">
+    <img class="day" src="assets/first.avif" alt="" width="1400" height="900" loading="lazy">
+    <img class="night" src="assets/first-night.avif" alt="" width="1400" height="900" loading="lazy">
   </section>
 
   <div class="section wrap side">
@@ -101,7 +117,7 @@
       <section class="group" id="basics">
         <h2>Basics</h2>
         <details open><summary>What is Skiet for?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Moving files between computers on the same network, such as a laptop and a desktop at home or in a studio. It's built for large files, where starting over hurts most.</p></details>
-        <details><summary>Can I use it now?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Not yet. The <a href="roadmap.html">roadmap</a> shows what's being built, and the <a href="download.html">download page</a> explains how to hear about the first test build.</p></details>
+        <details><summary>Can I use it now?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Not yet. The roadmap shows what's being built, and the <a href="download.html">download page</a> explains how to hear about the first test build.</p></details>
         <details><summary>What does it cost?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Nothing. Skiet is free, and the code is open for anyone to read, change and share.</p></details>
         <details><summary>Is there a phone app?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. The first release is for Windows, macOS and Linux computers.</p></details>
         <details><summary>How do you say it?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Like "skeet". Skiet is Afrikaans for "shoot", as in shooting a file across the room.</p></details>
@@ -121,7 +137,7 @@
         <details><summary>Why can't I see my other computer?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><div><p>Usually one of these gets in the way:</p><ul class="prose gap"><li>A firewall is blocking Skiet on one of the computers.</li><li>One of them is on guest Wi-Fi, which often keeps devices apart.</li><li>A VPN is sending its traffic somewhere else.</li></ul><p class="gap">You'll also be able to connect by typing the other computer's address.</p></div></details>
         <details><summary>Do both computers have to be on?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Yes, with Skiet running on both. Files go straight across, so there's nowhere for them to wait.</p></details>
         <details><summary>Does it work over the internet?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>No. Both computers need to be on the same local network.</p></details>
-        <details><summary>What if the pairing words don't match?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Cancel. It can mean another device is posing as your computer. The <a href="security.html#words">security page</a> shows how that looks.</p></details>
+        <details><summary>What if the pairing words don't match?<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></summary><p>Cancel. It can mean another device is posing as your computer. The security page shows how that looks.</p></details>
       </section>
 
       <section class="group" id="privacy">
@@ -139,8 +155,8 @@
       <p class="lead">Ask on GitHub. Search the list first in case someone else had the same question.</p>
       <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/issues">Search the issues</a></div>
     </div>
-    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
-    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
   </section>
 </main>
 

@@ -34,7 +34,7 @@ const keys = rows.flatMap((row, y) => {
 })
 const PAGE = [2048, 1024], KEY = 88
 const part = (x, y, w, h) => [x / PAGE[0], y / PAGE[1], -w / PAGE[0], h / PAGE[1]]
-const LOGO = part(1400, 0, 320, 320), DOTS = part(1760, 0, 128, 640), APP = [part(800, 560, 784, 448), part(0, 560, 784, 448)], DOCK = [part(1600, 800, 440, 104), part(1600, 680, 440, 104)]
+const LOGO = part(1400, 0, 320, 320), DOTS = part(1760, 0, 128, 640), APP = [part(800, 560, 784, 448), part(0, 560, 784, 448)]
 
 // Key letters, the logo, the speaker holes and the app window, drawn once on a sheet.
 export const drawDetails = async () => {
@@ -55,19 +55,13 @@ export const drawDetails = async () => {
   pen.fillStyle = '#05070b'
   for (let y = 0; y < 40; y++) for (let x = 0; x < 8; x++) { pen.beginPath(); pen.arc(1768 + x * 16, 8 + y * 16, 4.6, 0, 7); pen.fill() }
   pen.textAlign = 'left'
-  for (const [x, y, page, bar, text, quiet] of [[0, 680, '#161b25', '#232a39', '#f5f7fa', '#b8c0cc'], [800, 800, '#ffffff', '#e9edf3', '#141820', '#465161']]) {
+  for (const [x, page, bar, text, quiet] of [[0, '#161b25', '#232a39', '#f5f7fa', '#b8c0cc'], [800, '#ffffff', '#e9edf3', '#141820', '#465161']]) {
     pen.fillStyle = page; pen.fillRect(x, 560, 784, 448)
     pen.fillStyle = bar; pen.fillRect(x, 560, 784, 76)
     pen.fillStyle = text; pen.font = '560 36px Geist, system-ui, sans-serif'; pen.fillText('Skiet', x + 96, 600)
     pen.font = '560 60px Geist, system-ui, sans-serif'; pen.fillText('Sending to Desk-PC', x + 48, 728)
     pen.fillStyle = quiet; pen.font = '500 42px Geist, system-ui, sans-serif'; pen.fillText('Alpine.mov', x + 48, 806)
     pen.drawImage(sheet, 1400, 0, 320, 320, x + 36, 576, 44, 44)
-    // A row of apps along the bottom of the screen
-    pen.fillStyle = bar; pen.fillRect(1600, y, 440, 104)
-    for (const [i, tint] of ['#3d8bff', '#ff9d42', '#22b573', page].entries()) {
-      pen.fillStyle = tint; pen.beginPath(); pen.roundRect(1600 + 24 + i * 104, y + 12, 80, 80, 20); pen.fill()
-    }
-    pen.drawImage(sheet, 1400, 0, 320, 320, 1600 + 24 + 312 + 12, y + 24, 56, 56)
   }
   return sheet
 }
@@ -132,9 +126,8 @@ export const computers = {
       onLid([0, LID[1] + .897, .0178], [.007, .007, .001], .007, .001, colour(0x2c4a7a), .02)
       onLid([.05, LID[1] + .897, .0172], [.0045, .0045, .001], .0045, .001, DARK, .4, 0, [.1 * awake, .75 * awake, .4 * awake, 0])
       if (app > .01) {
-        const size = .55 + .45 * app, half = [.74 * size, .423 * size, .004], middle = LID[1] + .07
+        const size = .55 + .45 * app, half = [.74 * size, .423 * size, .004], middle = LID[1]
         onLid([0, middle, .026], half, .045, .002, dark ? colour(0x161b25) : WHITE, .3, APP[+dark], [0, 0, 0, awake * app])
-        onLid([0, LID[1] - .855 + .105 * app - .01, .020], [.36, .085, .003], .035, .002, dark ? colour(0x232a39) : WHITE, .3, DOCK[+dark], [0, 0, 0, awake * app])
         onLid([0, middle - .275 * size, .031], [.648 * size, .028 * size, .002], .028, .001, colour(dark ? 0x39435a : 0xcfd6e0), .6, 0, [0, 0, 0, 0])
         const run = .648 * size * Math.max(.044, done)
         onLid([run - .648 * size, middle - .275 * size, .033], [run, .028 * size, .002], .028, .001, colour(0x7868f5), .6, 0, [.10 * awake, .10 * awake, .42 * awake, 0])

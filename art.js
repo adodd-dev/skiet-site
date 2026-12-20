@@ -164,11 +164,12 @@ const mount = async host => {
     const away = wanted() - at
     at += Math.sign(away) * Math.min(Math.abs(away) * (1 - Math.exp(-gap * 9)), gap * Math.max(1.15, Math.abs(away) * 1.6))
     if (Math.abs(away) < .0005) at += away
-    const aspect = canvas.clientWidth / canvas.clientHeight, wide = canvas.clientWidth > 760, right = beside && wide, tall = !!host.closest('.full')
-    // Large windows show it on the right, beside the text. Phones show it underneath. A stage has it in the middle.
+    const aspect = canvas.clientWidth / canvas.clientHeight, tall = !!host.closest('.full'), wide = canvas.clientWidth > 760 && (!beside || tall || aspect > 1.4), right = beside && wide
+    // Large windows show it on the right, beside the text. Phones and upright tablets show it underneath. A stage has it in the middle.
+    const [fit, low] = tall ? [.84, 1.05] : canvas.clientWidth > 600 ? [1.75, .5] : [1.18, .7]
     const close = CLOSE[name] || 3.1, zoom = !beside ? 3.15 * Math.min(1, aspect * 1.02) : wide ? close : 2.7 * close / 2.9
-    const far = beside && !wide ? 10.4 * Math.max(1, (tall ? .84 : 1.18) / aspect) : 10.4, half = far / zoom
-    const x = right ? -aspect * half * (host.dataset.shift || .47) : 0, y = beside && !wide ? half * (1 - (tall ? 1.05 : .7) * aspect) : 0
+    const far = 10.4 * (beside ? Math.max(1, (wide ? tall ? 0 : 2.35 : fit) / aspect) : 1), half = far / zoom
+    const x = right ? -aspect * half * (host.dataset.shift || .47) : 0, y = beside && !wide ? half * (1 - low * aspect) : 0
     finger.forEach((n, i) => { touch[i] += ((i === 2 ? n : n * half * (i ? -1 : aspect) + (i ? y : x)) - touch[i]) * (1 - Math.exp(-gap * 10)) })
     const state = { time, pointer, wide, scene, at, touch, lift, dark: isDark(), open: clamp((now - begun) / 1500) }
     scene.begin()
