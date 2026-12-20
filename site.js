@@ -12,6 +12,30 @@ const label = () => {
   for (const mode of modes) mode.setAttribute('aria-pressed', mode.dataset.mode === (root.dataset.theme || 'system'))
   document.querySelector('.theme').setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} mode`)
 }
+const clamp = (low, x, high) => Math.min(high, Math.max(low, x))
+// The page as a grid of squares that flip over one after another, nearest to (x, y) first.
+// Returns two sets of outlines: the squares already showing the new mode, and the coloured backs passing over them.
+const flips = (x, y) => {
+  const size = Math.max(48, Math.ceil(Math.sqrt(innerWidth * innerHeight / 200))), steps = 18, share = .34
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  const cells = []
+  for (let top = 0; top < innerHeight + size; top += size) {
+    for (let left = 0; left < innerWidth; left += size) {
+      const away = Math.hypot(left + size / 2 - x, top + size / 2 - y) / far
+      cells.push([left, top, clamp(0, away * .86 + Math.random() * .14, 1) * (1 - share)])
+    }
+  }
+  const outline = (time, width) => `path("${cells.map(([left, top, start]) => {
+    const w = (size + 1) * width(clamp(0, (time - start) / share, 1))
+    return `M${(left + (size - w) / 2).toFixed(1)} ${(top + (size - w) / 2).toFixed(1)}h${w.toFixed(1)}v${w.toFixed(1)}h${(-w).toFixed(1)}z`
+  }).join('')}")`
+  const times = Array.from({ length: steps + 1 }, (_, i) => i / steps)
+  return {
+    page: times.map(time => outline(time, t => clamp(0, (t - .3) / .2, 1))),
+    back: times.map(time => outline(time, t => t < .5 ? clamp(0, t / .4, 1) : clamp(0, (1 - t) / .42, 1))),
+  }
+}
+let change
 const choose = (mode, from) => {
   const apply = () => {
     if (mode === 'system') delete root.dataset.theme
@@ -20,12 +44,36 @@ const choose = (mode, from) => {
     label()
     dispatchEvent(new Event('themechange'))
   }
-  if (!document.startViewTransition || calm.matches) return apply()
+  const before = isDark(), after = mode === 'system' ? night.matches : mode === 'dark'
+  if (before === after || !document.startViewTransition || calm.matches) return apply()
   const box = from.getBoundingClientRect()
-  root.style.setProperty('--from', `${box.left + box.width / 2}px ${box.top + box.height / 2}px`)
+  const { page, back } = flips(box.left + box.width / 2, box.top + box.height / 2)
+  const sheet = document.createElement('div')
+  sheet.className = 'flip'
+  document.querySelector('.flip')?.remove()
   root.classList.add('swapping')
-  document.startViewTransition(apply).finished.finally(() => root.classList.remove('swapping'))
+  const mine = change = document.startViewTransition(() => {
+    apply()
+    document.body.append(sheet)
+  })
+  mine.ready.then(() => {
+    const timing = { duration: 820, fill: 'both' }
+    root.animate({ clipPath: page }, { ...timing, pseudoElement: '::view-transition-new(root)' })
+    root.animate({ clipPath: back }, { ...timing, pseudoElement: '::view-transition-group(flip)' })
+  }).catch(() => {})
+  mine.finished.finally(() => {
+    sheet.remove()
+    if (mine !== change) return
+    change = null
+    root.classList.remove('swapping')
+  })
 }
+// The browser shows pictures of the page during the change, so a click would miss. Finish early and pass it on.
+root.addEventListener('click', event => {
+  if (!change || event.target !== root) return
+  change.finished.then(() => document.elementFromPoint(event.clientX, event.clientY)?.closest('a, button')?.click())
+  change.skipTransition()
+})
 for (const mode of modes) mode.addEventListener('click', () => choose(mode.dataset.mode, mode))
 document.querySelector('.theme').addEventListener('click', event => {
   const next = isDark() ? 'light' : 'dark'
@@ -33,6 +81,42 @@ document.querySelector('.theme').addEventListener('click', event => {
 })
 night.addEventListener('change', label)
 label()
+
+// Buttons lean towards the pointer, and a light follows it across them.
+for (const button of document.querySelectorAll('.button, .round')) {
+  let box
+  button.addEventListener('pointerenter', () => { box = button.getBoundingClientRect() })
+  button.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || calm.matches || !box) return
+    const x = event.clientX - box.left, y = event.clientY - box.top
+    button.style.setProperty('--x', `${x}px`)
+    button.style.setProperty('--y', `${y}px`)
+    button.style.translate = `${clamp(-6, (x - box.width / 2) * .14, 6)}px ${clamp(-4, (y - box.height / 2) * .2, 4)}px`
+  })
+  button.addEventListener('pointerleave', () => { button.style.translate = '' })
+}
+
+// A press knocks a few small pieces loose.
+const scatter = (x, y) => {
+  for (let i = 0; i < 9; i++) {
+    const piece = document.createElement('i'), size = 5 + Math.random() * 6
+    const angle = (i + Math.random()) / 9 * Math.PI * 2, reach = 34 + Math.random() * 40
+    piece.className = 'spark'
+    piece.style.cssText = `width: ${size}px; height: ${size}px; background: var(--color-${['violet', 'cyan', 'coral'][i % 3]})`
+    document.body.append(piece)
+    const at = (dx, dy, spin, scale) => `translate(${x - size / 2 + dx}px, ${y - size / 2 + dy}px) rotate(${spin}deg) scale(${scale})`
+    const dx = Math.cos(angle) * reach, dy = Math.sin(angle) * reach
+    piece.animate([
+      { transform: at(0, 0, 0, 1), opacity: 1, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+      { transform: at(dx, dy, 120, 1), opacity: 1, offset: .55, easing: 'ease-in' },
+      { transform: at(dx * 1.1, dy + 26, 200, .3), opacity: 0 },
+    ], 620).finished.finally(() => piece.remove())
+  }
+}
+addEventListener('pointerdown', event => {
+  if (calm.matches || event.button || !event.target.closest?.(':is(.button, .round:not(.theme), .act button, .show-head .tabs button):not(:disabled)')) return
+  scatter(event.clientX, event.clientY)
+})
 
 // Close an open menu after following a link within the page
 for (const menu of document.querySelectorAll('.mega')) {
