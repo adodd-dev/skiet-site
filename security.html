@@ -78,7 +78,7 @@
 </header>
 
 <main id="main">
-  <section class="top cyan" data-art="sealed">
+  <section class="top cyan" data-art="lock">
     <div class="wrap">
       <h1>What Skiet protects, and what it can't</h1>
       <p class="lead">These are the rules the first release has to meet. Nothing has shipped yet, so please don't rely on them today.</p>
@@ -88,9 +88,24 @@
     <img class="night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
   </section>
 
-  <section class="section wrap cyan" aria-labelledby="rules">
+  <section class="section wrap" aria-labelledby="way">
+    <div class="art wide view cyan" id="seal" data-art="sealed" data-at="0">
+      <div>
+        <h2 id="way">Unreadable on the way</h2>
+        <p aria-live="polite">Your own two computers see the picture.</p>
+        <div class="tabs" role="group" aria-label="Choose who is looking">
+          <button type="button" value="0" aria-pressed="true">Your computers</button>
+          <button type="button" value="1" aria-pressed="false">Anyone else</button>
+        </div>
+      </div>
+      <img class="day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+      <img class="night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
+    </div>
+  </section>
+
+  <section class="section wrap cyan flush" aria-labelledby="rules">
     <h2 id="rules">The rules</h2>
-    <ul class="entries">
+    <ul class="rules">
       <li><h3>Encrypted between computers</h3><p>Files are encrypted on the computer that sends them and opened on the one that receives them.</p></li>
       <li><h3>No server in the middle</h3><p>Files travel over your own network. Skiet doesn't need an account or an internet connection to send them.</p></li>
       <li><h3>Strangers have to ask</h3><p>A computer you haven't paired can never send you a file without your approval.</p></li>
@@ -101,49 +116,50 @@
   </section>
 
   <section class="section band compare cyan" id="words" aria-labelledby="words-title">
-    <div class="wrap split">
-      <div>
+    <div class="wrap" id="compare">
+      <div class="split">
         <h2 id="words-title">Why you compare words</h2>
-        <p class="lead gap">Anyone on a network can pretend to be another computer. The words depend on which two computers are really connected, so an impostor makes them differ.</p>
+        <div>
+          <p class="lead">Anyone on a network can pretend to be another computer. The words depend on which two computers are really connected, so an impostor makes them differ.</p>
+          <div class="tabs gap" role="group" aria-label="Choose an example">
+            <button type="button" value="safe" aria-pressed="true">Direct</button>
+            <button type="button" value="caught" aria-pressed="false">Someone in between</button>
+          </div>
+        </div>
       </div>
-      <div id="compare">
-        <div class="tabs" role="group" aria-label="Choose an example">
-          <button type="button" value="safe" aria-pressed="true">Connected directly</button>
-          <button type="button" value="caught" aria-pressed="false">Someone in between</button>
-        </div>
-        <div class="cols">
-          <div class="box"><h3>Laptop</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
-          <div class="box"><h3>Desk-PC</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
-        </div>
-        <p class="verdict" aria-live="polite">The words match. You're connected to the right computer.</p>
+      <div class="between">
+        <div class="box"><h3>Laptop</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
+        <div class="wire" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Someone else</b></div>
+        <div class="box"><h3>Desk-PC</h3><div class="words"><span>lantern</span><span>river</span><span>copper</span></div></div>
+      </div>
+      <p class="verdict" aria-live="polite">The words match. You're connected to the right computer.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="limits">
+    <div class="art wide limits orange">
+      <h2 id="limits">What it can't protect you from</h2>
+      <div>
+        <ul class="prose lead">
+        <li>Someone using your computer while it's unlocked.</li>
+        <li>A paired computer that has been taken over. Remove it if you no longer trust it.</li>
+        <li>A harmful file you chose to accept. Skiet checks that it arrived intact. It doesn't scan it.</li>
+        <li>People on your network seeing that two computers are talking, or how much they send.</li>
+        <li>GitHub seeing your address when the app checks for an update.</li>
+        </ul>
+        <p>A full list of threats, and how each one is handled, comes with <a class="link" href="roadmap.html#recovery">the second alpha</a>.</p>
       </div>
     </div>
   </section>
 
-  <section class="section wrap split orange" aria-labelledby="limits">
-    <h2 id="limits">What it can't protect you from</h2>
-    <ul class="prose lead">
-      <li>Someone using your computer while it's unlocked.</li>
-      <li>A paired computer that has been taken over. Remove it if you no longer trust it.</li>
-      <li>A harmful file you chose to accept. Skiet checks that it arrived intact. It doesn't scan it.</li>
-      <li>People on your network seeing that two computers are talking, or how much they send.</li>
-      <li>GitHub seeing your address when the app checks for an update.</li>
-    </ul>
-  </section>
-
-  <section class="wrap section flush">
-    <div class="cols">
-      <div class="box">
-        <h2>Report a problem in private</h2>
-        <p>If something could expose a person's files, please use the private form on GitHub and keep it out of public issues.</p>
-        <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/security/advisories/new">Open the private form</a></div>
-      </div>
-      <div class="box">
-        <h2>Still to be written</h2>
-        <p>A full list of threats, and how each one is handled, comes with the second alpha.</p>
-        <div class="buttons"><a class="button line" href="roadmap.html">See the roadmap</a></div>
-      </div>
+  <section class="top finale cyan" data-art="logo" aria-labelledby="end">
+    <div class="wrap">
+      <h2 id="end">Report a problem in private</h2>
+      <p class="lead">If something could expose a person's files, please use the private form on GitHub and keep it out of public issues.</p>
+      <div class="buttons"><a class="button" href="https://github.com/adodd-dev/skiet/security/advisories/new">Open the private form</a></div>
     </div>
+    <img class="upright day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+    <img class="upright night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
   </section>
 </main>
 

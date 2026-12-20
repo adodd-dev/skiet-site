@@ -303,7 +303,7 @@ preview('request', (app, title, detail, [accept, decline]) => {
 
 // Art and app windows lean towards the pointer, and a light follows it across every card
 if (matchMedia('(hover: hover)').matches) {
-  for (const item of document.querySelectorAll('[data-lean], .box, .banner')) {
+  for (const item of document.querySelectorAll('[data-lean], .box, .needs li')) {
     const lean = (x, y) => { item.style.setProperty('--x', x); item.style.setProperty('--y', y) }
     item.addEventListener('pointermove', event => {
       const box = item.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top
@@ -327,7 +327,7 @@ for (const line of document.querySelectorAll('.statement, .section > h2, .sectio
 }
 
 // Section index beside long pages
-const index = [...document.querySelectorAll('.index a')]
+const index = [...document.querySelectorAll('.index a')], stage = document.querySelector('.stage')
 if (index.length) {
   const seen = new Set()
   const spy = new IntersectionObserver(entries => {
@@ -337,7 +337,15 @@ if (index.length) {
       if (link === current) link.setAttribute('aria-current', 'true')
       else link.removeAttribute('aria-current')
     }
-  }, { rootMargin: '0px 0px -60%' })
+    // The art next to a tour takes on the colour of the part that is being read.
+    if (stage && current) {
+      const tint = document.querySelector(current.hash).classList[1]
+      stage.classList.remove('violet', 'cyan', 'orange')
+      stage.classList.add(tint)
+      const list = current.closest('ul')
+      list.scrollTo({ left: current.offsetLeft - list.clientWidth / 2 + current.offsetWidth / 2, behavior: 'smooth' })
+    }
+  }, { rootMargin: `0px 0px -${stage ? innerWidth > 760 ? 50 : 32 : 60}%` })
   for (const link of index) spy.observe(document.querySelector(link.hash))
 }
 
@@ -349,12 +357,12 @@ if (filter) {
     if (!pick) return
     for (const button of filter.children) button.setAttribute('aria-pressed', button === pick)
     let order = 0
-    for (const entry of document.querySelectorAll('.entries [data-need]')) {
+    for (const entry of document.querySelectorAll('.needs [data-need]')) {
       entry.hidden = pick.value !== 'all' && entry.dataset.need !== pick.value
       if (!entry.hidden) rise(entry, Math.min(order++, 12) * 35, 420)
     }
     for (const group of document.querySelectorAll('.group')) {
-      group.hidden = !group.querySelector('.entries [data-need]:not([hidden])')
+      group.hidden = !group.querySelector('.needs [data-need]:not([hidden])')
     }
   })
 }
@@ -380,9 +388,52 @@ if (compare) {
       }).catch(() => {})
     })
     other.classList.toggle('wrong', caught)
+    compare.classList.toggle('caught', caught)
     say(compare.querySelector('.verdict'), caught
       ? "The words differ. Cancel, because someone may be posing as Desk-PC."
       : "The words match. You're connected to the right computer.")
+  })
+}
+
+// What other people on the network can see, on the security page. It turns over by itself the first time.
+const seal = document.querySelector('#seal')
+if (seal) {
+  const picks = [...seal.querySelectorAll('.tabs button')]
+  let shown = false
+  const pick = value => {
+    shown = true
+    seal.dataset.at = value
+    for (const button of picks) button.setAttribute('aria-pressed', button.value === value)
+    say(seal.querySelector('p'), value === '1' ? "Anyone else on the network sees pieces that mean nothing." : 'Your own two computers see the picture.')
+  }
+  for (const button of picks) button.addEventListener('click', () => pick(button.value))
+  new IntersectionObserver(([entry], watch) => {
+    if (!entry.isIntersecting) return
+    watch.disconnect()
+    setTimeout(() => shown || pick('1'), 1900)
+  }, { threshold: .7 }).observe(seal)
+}
+
+// Search on the help page
+const find = document.querySelector('#find')
+if (find) {
+  const answers = [...document.querySelectorAll('.faq details')], words = answers.map(answer => answer.textContent.toLowerCase())
+  const status = document.querySelector('.search [role="status"]')
+  find.addEventListener('input', () => {
+    const asked = find.value.toLowerCase().split(/\s+/).filter(Boolean)
+    let found = 0
+    answers.forEach((answer, i) => {
+      answer.hidden = !asked.every(word => words[i].includes(word))
+      if (!answer.hidden) found++
+    })
+    for (const group of document.querySelectorAll('.faq .group')) {
+      group.hidden = !group.querySelector('details:not([hidden])')
+      index.find(link => link.hash === `#${group.id}`).parentElement.hidden = group.hidden
+    }
+    status.textContent = !asked.length ? '' : found ? `${found} ${found === 1 ? 'answer' : 'answers'}` : 'Nothing found. Try another word, or ask on GitHub.'
+  })
+  find.addEventListener('keydown', event => {
+    if (event.key === 'Enter') glide(document.querySelector('.faq').getBoundingClientRect().top + scrollY - 88)
   })
 }
 
@@ -391,6 +442,7 @@ const systems = document.querySelector('#systems')
 if (systems) {
   const pick = name => {
     for (const button of systems.children) button.setAttribute('aria-pressed', button.value === name)
+    systems.closest('[data-art]').dataset.at = [...systems.children].findIndex(button => button.value === name)
     for (const panel of document.querySelectorAll('[data-system]')) {
       panel.hidden = panel.dataset.system !== name
       if (!panel.hidden) rise(panel)

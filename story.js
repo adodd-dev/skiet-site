@@ -114,8 +114,8 @@ const arrange = () => {
   }
   const under = (place, spin, x, z) => [place[0] + x * Math.cos(spin) + z * Math.sin(spin), place[2] - x * Math.sin(spin) + z * Math.cos(spin), spin, 0]
   const [a, b] = tall ? [.2, -.12] : [.34, -.27]
-  desk.feet.set([under(laptop.place, a, 0, 0), under(monitor.place, b, 0, 0), under(monitor.place, b, 0, -.1), under(monitor.place, b, 1.72, .05), under(monitor.place, b, -.35, 1.42)].flat())
-  desk.forms.set([1.6, 1.08, .42, .86, .84, .55, .3, .8, 2.3, .5, 1.5, .42, .46, .46, .24, .8, 1.02, .4, .16, .7])
+  desk.feet.set([under(laptop.place, a, 0, -.08), under(monitor.place, b, 0, 0), under(monitor.place, b, 0, -.1), under(monitor.place, b, 1.72, .05), under(monitor.place, b, -.35, 1.42)].flat())
+  desk.forms.set([1.6, .98, .3, .7, .84, .55, .3, .8, 2.3, .5, 1.5, .42, .46, .46, .24, .8, 1.02, .4, .16, .7])
   computers.settle()
 }
 // A curve through the shots that never overshoots one.
@@ -227,7 +227,7 @@ const draw = (q, time) => {
   const high = path(.5)
   scene.draw({
     eye: [x + Math.sin(a) * Math.cos(b) * far, Math.max(.2, y + Math.sin(b) * far), z + Math.cos(a) * Math.cos(b) * far], target: [x, y, z], roll: bank,
-    zoom, day: dark ? 0 : 1, ratio, time, feet: desk.feet, forms: desk.forms,
+    zoom, day: dark ? 0 : 1, ratio, time, feet: desk.feet, forms: desk.forms, middle: [0, .9, .4], wide: 6.2,
     lamps: [...lid(q, [0, LID[1], .6])[0], awake * 1.1, ...on(monitor, [0, -.2, .9]), .2 + 1.5 * savedAt(q), ...high, .9 * link],
     lampColours: [...(dark ? [.34, .42, .95, .34, .42, .95] : [.5, .62, .72, .5, .62, .72]), ...(broken ? mix([.35, .6, 1], CORAL, 1 - snap) : [.35, .6, 1])],
     ripple: ring ? [ring[2][0], ring[2][2], .6 + spread * 6.5, (1 - spread) ** 1.6 * Math.min(1, spread * 12) * ring[4]] : [0, 0, 1, 0], rippleColour: ring ? [...ring[3], 1] : [0, 0, 0, 1],
