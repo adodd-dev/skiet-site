@@ -20,9 +20,12 @@
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist-pixel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/dawn.webp" as="image" media="(prefers-color-scheme: light)" fetchpriority="high">
-  <link rel="preload" href="assets/dusk.webp" as="image" media="(prefers-color-scheme: dark)" fetchpriority="high">
+  <link rel="preload" href="assets/dawn.webp" as="image" media="(prefers-color-scheme: light) and (min-width: 560px)" fetchpriority="high">
+  <link rel="preload" href="assets/dawn-tall.webp" as="image" media="(prefers-color-scheme: light) and (max-width: 559px)" fetchpriority="high">
+  <link rel="preload" href="assets/dusk.webp" as="image" media="(prefers-color-scheme: dark) and (min-width: 560px)" fetchpriority="high">
+  <link rel="preload" href="assets/dusk-tall.webp" as="image" media="(prefers-color-scheme: dark) and (max-width: 559px)" fetchpriority="high">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="phone.css" media="(max-width: 760px)">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
   <script type="module" src="story.js"></script>
@@ -346,10 +349,25 @@
 
   <section class="section wrap" aria-labelledby="systems-title">
     <h2 id="systems-title">The same app on all three</h2>
-    <ul class="systems">
-      <li class="violet"><svg class="icon" aria-hidden="true"><use href="icons.svg#desktop"/></svg><h3>Windows</h3><p>10 and 11, 64-bit</p></li>
-      <li class="cyan"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg><h3>macOS</h3><p>13 or later, Apple silicon and Intel</p></li>
-      <li class="orange"><svg class="icon" aria-hidden="true"><use href="icons.svg#terminal"/></svg><h3>Linux</h3><p>Ubuntu LTS and Fedora, 64-bit</p></li>
+    <ul class="systems rail">
+      <li class="violet" data-lean>
+        <h3>Windows</h3>
+        <p>10 and 11, 64-bit</p>
+        <img class="drift day" src="assets/system-windows.avif" alt="" width="1080" height="864" loading="lazy">
+        <img class="drift night" src="assets/system-windows-night.avif" alt="" width="1080" height="864" loading="lazy">
+      </li>
+      <li class="cyan" data-lean>
+        <h3>macOS</h3>
+        <p>13 or later, Apple silicon and Intel</p>
+        <img class="drift day" src="assets/system-mac.avif" alt="" width="1080" height="864" loading="lazy">
+        <img class="drift night" src="assets/system-mac-night.avif" alt="" width="1080" height="864" loading="lazy">
+      </li>
+      <li class="orange" data-lean>
+        <h3>Linux</h3>
+        <p>Ubuntu LTS and Fedora, 64-bit</p>
+        <img class="drift day" src="assets/system-linux.avif" alt="" width="1080" height="864" loading="lazy">
+        <img class="drift night" src="assets/system-linux-night.avif" alt="" width="1080" height="864" loading="lazy">
+      </li>
     </ul>
     <a class="button line" href="download">Check your system</a>
   </section>

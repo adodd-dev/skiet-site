@@ -400,11 +400,10 @@ p { text-wrap: pretty; }
 /* Systems, milestones and next pages */
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-32) clamp(32px, 5vw, 80px); align-items: start; }
 .systems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-block: var(--space-48) var(--space-24); }
-.systems li { position: relative; overflow: hidden; min-height: 300px; padding: var(--space-32); border-radius: 32px; background: var(--tint); }
-.systems .icon { position: absolute; right: -14px; bottom: -22px; width: 190px; height: 190px; stroke-width: 1; color: var(--glare); transition: transform 900ms var(--spring); }
+.systems li { position: relative; isolation: isolate; overflow: hidden; padding: var(--space-32) var(--space-32) 76%; border-radius: 32px; background: var(--tint); }
+.systems img { position: absolute; z-index: -1; left: -7%; bottom: -3%; width: 114%; max-width: none; }
 .systems h3 { font-size: clamp(1.75rem, 2.8vw, 2.625rem); letter-spacing: -.034em; }
-.systems p { max-width: 12em; margin-top: var(--space-8); font-size: var(--font-size-lg); line-height: 1.35; }
-@media (hover: hover) { .systems li:hover .icon { transform: translate(-12px, -14px) rotate(-7deg) scale(1.08); } }
+.systems p { min-height: 2.7em; margin-top: var(--space-8); font-size: var(--font-size-lg); line-height: 1.35; text-wrap: balance; }
 .road { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-block: var(--space-48) var(--space-32); border-top: 3px solid var(--color-border-strong); }
 /* How far along each step is. progress.js reads it from GitHub. */
 .road li::after { content: ""; position: absolute; top: -3px; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--color-violet), var(--color-cyan)); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 1400ms var(--ease-out); }
@@ -643,111 +642,6 @@ footer .about p { max-width: 20em; margin-top: var(--space-12); color: var(--col
   .side .index li { flex: 1 0 auto; }
   .side .index a { justify-content: center; min-height: 44px; padding-inline: clamp(5px, 1.8vw, 20px); border-radius: 22px; font-size: clamp(.9375rem, 4.1vw, 1.125rem); }
 }
-@media (max-width: 760px) {
-  .tab, .tools .button { display: none; }
-  .drawer-button { display: grid; }
-  .mega { width: 100%; height: calc(100dvh - var(--mast)); border-radius: 0; }
-  .mega:popover-open { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .mega { background: var(--color-background); }
-  .notice a { padding-inline: 48px; }
-  .notice span { display: none; }
-  .hero, .top { width: calc(100% - 16px); margin-top: var(--space-8); }
-  .hero { min-height: clamp(540px, 100svh - 84px, 820px); }
-  .hero-copy { padding-top: clamp(24px, 4.4svh, 44px); }
-  .hero-copy { padding-inline: var(--space-12); }
-  .name { font-size: min(37.5vw, 15rem); white-space: nowrap; }
-  .hero .lead { max-width: 17em; text-wrap: balance; }
-  .hero h1 { font-size: clamp(1.875rem, 8.6vw, 2.75rem); line-height: 1.02; letter-spacing: -.04em; }
-  /* Phones get one whole computer from the photo instead of two halves. */
-  .photo { left: auto; right: 0; width: 232%; margin: 0; }
-  .tabs button { flex: 1 0 auto; padding-inline: clamp(8px, 2.7vw, 14px); font-size: clamp(1rem, 4.4vw, 1.125rem); }
-  .show-head .tabs { max-width: calc(100% + var(--gutter)); margin-right: calc(-1 * var(--gutter)); border-radius: 26px 0 0 26px; }
-  .track { gap: var(--space-12); }
-  .card { grid-template-rows: auto minmax(0, 1fr); padding: var(--space-24) 12px 12px; gap: var(--space-24); }
-  .card > div:first-child { max-width: none; padding-inline: var(--space-12); }
-  .card > :is(img, video) { display: none; }
-  .win { align-self: stretch; min-height: 432px; }
-  .win-main { padding: var(--space-16); }
-  .win-title { font-size: 1.3125rem; }
-  .mosaic { flex: 1 1 164px; width: calc(100% + 2 * var(--space-16)); height: 164px; margin: calc(-1 * var(--space-16)) calc(-1 * var(--space-16)) 0; }
-  .figures { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4) 10px; }
-  .figures > div { display: contents; }
-  .figures .win-title { grid-column: 1 / -1; }
-  .figures small { align-self: end; margin: 0; }
-  .share { font-size: 2.75rem; }
-  .win .words { flex: 1; display: grid; }
-  .win .words span { display: grid; align-content: center; }
-  .row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-block: 9px; }
-  .row small:not(.num) { grid-row: 2; }
-  .row .num { grid-area: 1 / 2 / 3; }
-  .act button { flex: 1 1 auto; min-height: 44px; }
-  .solid .story-view { padding-block: calc(var(--mast) + var(--space-16)) var(--space-16); }
-  .pairs, .road, .cols, .split, .rules li, .watch, .between, .dated > li { grid-template-columns: minmax(0, 1fr); }
-  .tour, .tour.full { width: calc(100% - 16px); margin-top: var(--space-8); }
-  .tour { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
-  .stage { z-index: 2; grid-area: auto; top: calc(var(--mast) + var(--space-8)); height: 40svh; }
-  .tour-text { grid-area: auto; padding-inline: calc(var(--gutter) - 8px); }
-  .tour .group { scroll-margin-top: calc(40svh + var(--space-24)); }
-  .tour .group + .group { margin-top: var(--space-80); }
-  .stage { box-shadow: 0 -8px var(--color-background), 0 0 0 8px var(--color-background); }
-  .stage .index ul { flex-wrap: nowrap; gap: 0; }
-  .tour.full { --head: calc(var(--mast) + var(--space-8)); --tall: calc(100svh - var(--mast) - var(--space-16)); --rest: max(22svh, 176px); }
-  .full .stage { z-index: auto; height: var(--tall); }
-  .full .stage > img { top: auto; bottom: -3%; right: -8%; width: 104%; transform: none; }
-  .full .tour-text { width: 100%; padding-inline: var(--space-24); }
-  .full h2 { max-width: none; padding-top: var(--space-24); font-size: 1.5rem; }
-  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24); }
-  .full li > div { max-width: none; }
-  .split.faq > h2 { position: static; }
-  .art.view { justify-content: start; padding-bottom: 78vw; }
-  .art.wide.view > div { max-width: none; }
-  .wire { height: 120px; }
-  .wire::before { inset: 0 calc(50% - 2px); }
-  .wire i { left: calc(50% - 11px); top: -22px; animation-name: ride-down; }
-  @keyframes ride-down { to { transform: translateY(142px) rotate(360deg); } }
-  .dated > li { padding-left: var(--space-24); }
-  .dated .art.wide { min-height: 560px; }
-  .dated .art.wide > :is(img, video) { width: 110%; right: -5%; }
-  .dated .when { padding-top: 0; }
-  .art.left, .art.right, .art.wide { grid-column: auto; min-height: 520px; }
-  .art.wide { justify-content: start; min-height: 600px; }
-  .hud { padding: var(--space-12) var(--space-16) var(--space-16); }
-  .hud #percent { font-size: 2.25rem; }
-  .art.wide > div { max-width: none; }
-  .art.wide > :is(img, video) { width: 118%; max-width: none; right: -9%; top: auto; bottom: 0; translate: none; }
-  .art.left > :is(img, video), .art.right > :is(img, video) { width: 118%; right: -9%; bottom: 0; }
-  .art, .card, .box, .panel, .systems li { border-radius: 26px; }
-  .go { right: var(--space-16); bottom: var(--space-16); width: 56px; height: 56px; }
-  /* The cards come to rest on top of each other, like pieces that have arrived. */
-  .pairs .art { position: sticky; top: calc(var(--mast) + 10px + var(--pile, 0) * 12px); box-shadow: 0 -18px 40px -22px light-dark(#1418204d, #000000b3); }
-  .pairs .art:nth-child(2) { --pile: 1; } .pairs .art:nth-child(3) { --pile: 2; } .pairs .art:nth-child(4) { --pile: 3; }
-  .pairs .art:focus-within { z-index: 1; }
-  .systems { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin-top: var(--space-32); }
-  .systems li { min-height: 148px; padding: var(--space-24); }
-  .systems p { max-width: 11em; }
-  .systems .icon { right: 0; bottom: -14px; width: 132px; height: 132px; }
-  .road { margin-top: var(--space-32); margin-left: 7px; border-top: 0; border-left: 3px solid var(--color-border-strong); }
-  .road li::after { top: 0; left: -3px; width: 3px; height: 100%; transform: scaleY(var(--done, 0)); transform-origin: top; }
-  .road li { padding: 0 0 var(--space-32) var(--space-32); }
-  .road li:last-child { padding-bottom: 0; }
-  .road li::before { top: 4px; left: -10px; }
-  .top .wrap, .top:not(.finale) .wrap { justify-content: start; width: calc(100% - 40px); min-height: 440px; padding-block: var(--space-32) 78vw; }
-  .top > img, .top > .upright { top: auto; bottom: -3%; right: -8%; width: 104%; max-width: none; transform: none; }
-  .top > .upright { width: 104%; right: -8%; }
-  .picks { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
-  .picks a { grid-template-columns: 1fr auto; align-items: center; min-height: 60px; padding-inline: var(--space-16); }
-  .picks b { font-size: 1.1875rem; }
-  .panel { grid-template-columns: minmax(0, 1fr); align-items: start; padding: var(--space-32) var(--space-24) 66%; }
-  .panel > img { top: auto; right: 0; bottom: 0; width: 100%; margin: 0; }
-  .dated .when { position: static; }
-  footer .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  footer .about, footer .wrap > div:nth-child(4) { grid-column: 1 / -1; }
-}
-@media (max-width: 420px) {
-  .hero .buttons { gap: var(--space-8); }
-  .hero .button { padding-inline: 20px; }
-  .modes button { padding-inline: var(--space-12); }
-}
 
 /* Movement */
 @media screen {
@@ -850,7 +744,6 @@ footer .about p { max-width: 20em; margin-top: var(--space-12); color: var(--col
     .full li > div { animation: visit 1ms linear both; animation-timeline: --step; animation-range: cover 23% cover 71%; }
     @keyframes visit { 0% { opacity: 0; transform: translateY(40px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
     .full li:last-child > div { animation-name: gather; animation-range: cover 23% cover 33%; }
-    @media (max-width: 760px) { .full li > div { animation-range: cover 34% cover 82%; } .full li:last-child > div { animation-range: cover 34% cover 43%; } }
 
     /* How far down the page you are */
     .bar::after { content: ""; position: absolute; inset: auto 0 -2px; height: 2px; background: linear-gradient(90deg, var(--color-violet), var(--color-cyan) 60%, var(--color-coral)); transform-origin: left; animation: read 1ms linear both; animation-timeline: scroll(root); pointer-events: none; }

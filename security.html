@@ -15,6 +15,7 @@
   <link rel="preload" href="assets/sealed.avif" as="image" media="(prefers-color-scheme: light)">
   <link rel="preload" href="assets/sealed-night.avif" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="phone.css" media="(max-width: 760px)">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
 </head>
@@ -123,7 +124,7 @@
 
   <section class="section wrap cyan flush" aria-labelledby="rules">
     <h2 id="rules">The rules</h2>
-    <ul class="rules">
+    <ul class="rules rail">
       <li><h3>Encrypted between computers</h3><p>Files are encrypted on the computer that sends them and opened on the one that receives them.</p></li>
       <li><h3>No server in the middle</h3><p>Files travel over your own network. Skiet doesn't need an account or an internet connection to send them.</p></li>
       <li><h3>Strangers have to ask</h3><p>A computer you haven't paired can never send you a file without your approval.</p></li>

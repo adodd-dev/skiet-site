@@ -27,7 +27,7 @@ const small = matchMedia('(max-width: 760px)')
 const shown = dark => [...document.querySelectorAll(dark ? 'img.night' : 'img.day')].filter(image => !small.matches || !image.closest('.card'))
 const warm = dark => {
   const art = small.matches ? shown(dark).map(image => image.src) : ART.map(name => `assets/${name}${dark ? '-night' : ''}.avif`)
-  if (document.querySelector('.hero')) art.push(`assets/${dark ? 'dusk' : 'dawn'}.webp`)
+  if (document.querySelector('.hero')) art.push(`assets/${dark ? 'dusk' : 'dawn'}${matchMedia('(max-width: 559px)').matches ? '-tall' : ''}.webp`)
   for (const path of art) {
     const { href } = new URL(path, import.meta.url)
     if (!fetched.has(href)) new Image().src = href
@@ -447,6 +447,11 @@ if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
     near.observe(film)
   }
 }
+
+// On phones some lists are swiped sideways, so a keyboard has to reach them too.
+const rails = () => { for (const rail of document.querySelectorAll('.rail')) small.matches ? rail.tabIndex = 0 : rail.removeAttribute('tabindex') }
+rails()
+small.addEventListener('change', rails)
 
 // Art and app windows lean towards the pointer, and a light follows it across every card
 if (matchMedia('(hover: hover)').matches) {
