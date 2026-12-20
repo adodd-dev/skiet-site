@@ -67,7 +67,7 @@ nav, #links, .actions, .transfer, .bar, .command, .flow, .choices button, .desk 
   align-items: center;
 }
 nav { gap: 16px; height: var(--nav); }
-nav a, .wordmark, .actions a, .command button, .grid a, .announcement a {
+nav a, .wordmark, .actions a, .command button, .grid a, .announcement a, #skip-demo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,6 +165,17 @@ h1 { font-size: clamp(2.1rem, 3.65vw, 4.5rem); font-weight: 480; text-wrap: bala
 
 /* Product preview */
 #showcase { background: #08090d; padding: 28px 0 60px; }
+/* Only the transfer tab spends extra scroll distance in view. */
+#showcase.pinned { padding: 0; }
+.pinned .pin {
+  position: sticky;
+  top: var(--nav);
+  min-height: calc(100svh - var(--nav));
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+#showcase.pinned::after { content: ""; display: block; height: 160svh; }
 .choices { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 0 auto 32px; max-width: 768px; }
 .choices button {
   flex-wrap: wrap;
@@ -205,7 +216,62 @@ h1 { font-size: clamp(2.1rem, 3.65vw, 4.5rem); font-weight: 480; text-wrap: bala
 .explain p { font-size: 1.0625rem; }
 .desk { padding: 24px; background: light-dark(white, #292a31); border-radius: 12px; border: 1px solid var(--edge); min-height: 252px; display: grid; align-content: center; gap: 20px; }
 .flow, .transfer, .command, .desk label { gap: 12px; }
-.flow { color: var(--muted); font-size: .95rem; }
+.flow { font-size: .875rem; font-weight: 520; }
+.endpoint { display: grid; justify-items: center; gap: 4px; }
+.endpoint svg { width: 32px; height: 26px; stroke-width: 1.6; }
+.cable {
+  --wire: light-dark(#354dc3, #8fbaff);
+  display: flex;
+  position: relative;
+  align-items: center;
+  flex: 1;
+  margin: 0 0 20px;
+  height: 32px;
+}
+.wire { width: 50%; height: 3px; background: var(--wire); position: relative; }
+.wire.left { transform-origin: left; }
+.wire.right { transform-origin: right; }
+.wire::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -5px;
+  width: 12px;
+  height: 13px;
+  background: var(--wire);
+  border-radius: 4px 1px 1px 4px;
+}
+.wire.right::after { left: 0; transform: rotate(180deg); }
+.wire.left::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  width: 8px;
+  height: 7px;
+  border-block: 2px solid var(--wire);
+  opacity: 0;
+}
+[data-phase="broken"] .wire.left::before { opacity: 1; }
+.loss { position: absolute; left: 50%; top: 50%; margin: -10px; width: 20px; height: 20px; color: var(--wire); opacity: 0; }
+.packet { position: absolute; inset-inline: 0 10px; }
+.packet::after { content: ""; display: block; width: 10px; height: 10px; border-radius: 2px; background: var(--ink); }
+[data-phase="broken"] .cable { --wire: light-dark(#bf341b, #ff956f); }
+[data-phase="broken"] .wire { transform: rotate(var(--tilt, 7deg)) scaleX(var(--reach, .58)); }
+[data-phase="broken"] .loss { opacity: 1; }
+[data-phase="complete"] .cable { --wire: light-dark(#037456, #4fd7ae); }
+.demo:not([data-phase]) .packet, [data-phase="broken"] .packet, [data-phase="complete"] .packet { opacity: 0; }
+.pinned .wire, .pinned .loss { transition: transform 180ms var(--ease), opacity 140ms; }
+.pinned .packet { transition: opacity 120ms; }
+.demo .explain h3 { text-wrap: balance; }
+.demo .explain p { min-height: 2lh; }
+@media (max-width: 500px) {
+  .demo .explain p { min-height: 3lh; }
+}
+#skip-demo { color: var(--link); font-size: .9rem; white-space: nowrap; padding-inline: 4px; }
+#skip-demo svg { transform: rotate(90deg); }
+#skip-demo:hover { text-decoration: underline; }
+.command button:focus-visible, #skip-demo:focus-visible { outline-offset: 2px; }
 .thumbnail { background: url("assets/alpine.webp") center / cover; width: 64px; height: 48px; border-radius: 6px; }
 .file { display: grid; }
 .file b, .comparison b { font-weight: 530; }
@@ -214,14 +280,9 @@ h1 { font-size: clamp(2.1rem, 3.65vw, 4.5rem); font-weight: 480; text-wrap: bala
 .packets { display: flex; justify-content: space-between; gap: 3px; height: 10px; }
 .packets i { flex: 1; background: light-dark(#d1d4e0, #50515f); border-radius: 1px; }
 .packets i.saved { background: light-dark(#4656d5, #78b2ff); }
-.active .packets .saved + :not(.saved) { animation: arrive 315ms var(--ease); }
-@keyframes arrive { from { opacity: 0; transform: translateX(-100%); } to { background: light-dark(#4656d5, #78b2ff); } }
 .command { justify-content: space-between; }
 .command button { border-radius: 6px; background: light-dark(#3744bb, #b5ccff); color: light-dark(white, #102345); padding: 0 16px; white-space: nowrap; font-size: .94rem; }
 .command button:hover { background: #d1e0ff; color: #102345; }
-#resume { min-width: 144px; }
-#resume svg { fill: currentColor; }
-#resume.replay svg { fill: none; }
 .comparison { display: grid; grid-template-columns: 1.05fr repeat(3,1fr); gap: 8px; align-items: center; }
 .comparison span { background: light-dark(#eff0f5, #3e3f49); text-align: center; padding-block: 8px; border-radius: 4px; }
 .desk label { min-height: 44px; cursor: pointer; }
@@ -418,6 +479,9 @@ footer p svg { transform: rotate(-90deg); }
   .window-buttons { display: none; }
   .machine { margin-right: 0; font-size: .8rem; }
   .desk { padding: 16px; gap: 16px; }
+  .demo .desk { gap: 12px; }
+  .flow { font-size: .79rem; gap: 8px; }
+  .endpoint svg { width: 26px; height: 22px; }
   .command { flex-direction: column; align-items: stretch; text-align: center; }
   .thumbnail { width: 48px; height: 40px; }
   #amount, .command p { font-size: .83rem; }
