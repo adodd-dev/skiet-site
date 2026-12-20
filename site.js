@@ -188,7 +188,7 @@ if (track) {
 // The app previews. Nothing is sent, and every one can be played again.
 const preview = (name, setup) => {
   const app = document.querySelector(`[data-app="${name}"]`)
-  if (app) setup(app, app.querySelector('.win-title'), app.querySelector('small'), [...app.querySelectorAll('.act button')])
+  if (app) setup(app, app.querySelector('.win-title'), app.querySelector('small'), [app.querySelector('.act .main'), app.querySelector('.act button:not(.main)')])
 }
 
 const say = (element, text) => {
@@ -197,11 +197,20 @@ const say = (element, text) => {
   rise(element)
 }
 
-// A picture that fills in tile by tile as pieces are saved. Each tile flies in from the left and settles.
+// A picture that fills in square by square as pieces are saved. Each square flies in from the left and settles.
 const mosaic = canvas => {
-  const pen = canvas.getContext('2d'), WIDE = 16, HIGH = 6, COUNT = WIDE * HIGH, at = new Float32Array(COUNT)
+  const pen = canvas.getContext('2d'), HIGH = 6
   const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
-  const order = Array.from({ length: COUNT }, (_, i) => i).sort((a, b) => a % WIDE + random(a + 1) * 5 - b % WIDE - random(b + 1) * 5)
+  let WIDE = 0, at, order, shown = 0
+  // As many columns as make the pieces square
+  const lay = () => {
+    const wide = Math.max(1, Math.round(width / height * HIGH))
+    if (wide === WIDE) return
+    WIDE = wide
+    order = Array.from({ length: WIDE * HIGH }, (_, i) => i).sort((a, b) => a % WIDE + random(a + 1) * 5 - b % WIDE - random(b + 1) * 5)
+    goal = Math.round(shown * order.length)
+    at = Float32Array.from(order, (_, k) => k < goal ? 1 : 0)
+  }
   let picture, goal = 0, frame = 0, last = 0, width, height
   const draw = now => {
     frame = 0
@@ -212,7 +221,7 @@ const mosaic = canvas => {
     pen.clearRect(0, 0, width, height)
     pen.fillStyle = getComputedStyle(canvas).color
     const tiles = order.map((i, k) => [i, k, at[k]])
-    for (const [i, , t] of tiles) if (t < 1) { pen.globalAlpha = .13; pen.beginPath(); pen.roundRect(i % WIDE * w + 2, Math.floor(i / WIDE) * h + 2, w - 4, h - 4, 5); pen.fill() }
+    for (const [i, , t] of tiles) if (t < 1) { const x = Math.round((i % WIDE + 1) * w), y = Math.round((Math.floor(i / WIDE) + 1) * h); pen.fillRect(x - 1, y - h, 1, h); pen.fillRect(x - w, y - 1, w, 1) }
     for (const [i, k, t] of tiles) {
       const aim = k < goal ? 1 : 0
       if (t !== aim) { at[k] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3); busy = true }
@@ -220,10 +229,8 @@ const mosaic = canvas => {
       const e = 1 - (1 - t) ** 3, away = 1 - e, size = .35 + .65 * e + Math.sin(t * Math.PI) * .22, x = (i % WIDE + .5) * w - away * width * .45, y = (Math.floor(i / WIDE) + .5) * h - Math.sin(t * Math.PI) * 26
       pen.save()
       pen.globalAlpha = Math.min(1, t * 4)
-      pen.translate(x, y); pen.rotate(away * (random(k + 7) - .5) * 5); pen.scale(size, size)
-      if (t < 1) { pen.beginPath(); pen.roundRect(-w / 2, -h / 2, w, h, 6 * away); pen.clip() }
+      pen.translate(x, y); pen.rotate(away * (random(k + 7) - .5) * 3); pen.scale(size, size)
       pen.drawImage(picture, left + i % WIDE * w / scale, top + Math.floor(i / WIDE) * h / scale, w / scale, h / scale, -w / 2 - .4, -h / 2 - .4, w + .8, h + .8)
-      if (t < 1) { pen.globalAlpha = away * .7; pen.fillStyle = ['#7868f5', '#32cbdd', '#ff795c'][k % 3]; pen.fillRect(-w / 2, -h / 2, w, h); }
       pen.restore()
     }
     if (busy) wake()
@@ -241,10 +248,11 @@ const mosaic = canvas => {
     width = canvas.clientWidth; height = canvas.clientHeight
     canvas.width = width * ratio; canvas.height = height * ratio
     pen.setTransform(ratio, 0, 0, ratio, 0, 0)
+    if (width) lay()
     wake()
   }).observe(canvas)
   addEventListener('themechange', load)
-  return { load, show: share => { const next = Math.round(share * COUNT); if (next !== goal) { goal = next; wake() } } }
+  return { load, show: share => { shown = share; const next = order ? Math.round(share * order.length) : 0; if (next !== goal) { goal = next; wake() } } }
 }
 
 preview('transfer', (app, title, detail, [pause, cancel]) => {
@@ -285,7 +293,7 @@ preview('transfer', (app, title, detail, [pause, cancel]) => {
 })
 
 preview('pair', (app, title, detail, [yes, no]) => {
-  const code = app.querySelector('.code'), words = app.querySelector('.words')
+  const code = app.querySelector('.code'), words = app.querySelector('.words'), list = app.querySelector('.rows')
   const steps = {
     code: ['Type this code on Desk-PC', 'It links the two computers for the first time.', 'Code entered', 'Cancel'],
     words: ['Do these words match on both computers?', 'Pairing with Desk-PC', 'They match', 'They differ'],
@@ -304,6 +312,8 @@ preview('pair', (app, title, detail, [yes, no]) => {
     no.textContent = other || ''
     code.hidden = step !== 'code'
     words.hidden = step !== 'words'
+    list.hidden = !code.hidden || !words.hidden
+    list.querySelector('li:last-child small').textContent = step === 'paired' ? 'Paired' : 'Not paired'
   }
   words.querySelectorAll('span').forEach((word, i) => word.style.setProperty('--i', i))
   yes.addEventListener('click', () => {

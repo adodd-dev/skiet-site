@@ -139,11 +139,13 @@
             <p>The picture fills in as pieces are saved on the other computer.</p>
           </div>
           <div class="win" role="group" aria-label="Example transfer">
-            <div class="win-side">
-              <img src="logo.svg" alt="">
-              <button type="button" data-to="0" aria-label="Transfers" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
-              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
-              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
+            <div class="win-bar">
+              <img src="logo.svg" alt="" width="22" height="22"><b>Skiet</b>
+              <button type="button" data-to="0" aria-current="true">Transfers</button>
+              <button type="button" data-to="1">Devices</button>
+              <button type="button" data-to="2">Requests</button>
+              <button type="button" data-to="3">History</button>
+              <svg class="icon keys" aria-hidden="true"><use href="icons.svg#keys"/></svg>
             </div>
             <div class="win-main" data-app="transfer">
               <canvas class="mosaic" aria-hidden="true"></canvas>
@@ -155,7 +157,7 @@
                 <p class="share num" aria-hidden="true">64%</p>
               </div>
               <div class="meter"><i></i></div>
-              <div class="act"><button class="main" type="button" value="pause">Pause</button><button type="button" value="cancel">Cancel</button></div>
+              <div class="act"><button type="button" value="cancel">Cancel</button><button class="main" type="button" value="pause">Pause</button></div>
             </div>
           </div>
           <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
@@ -169,21 +171,26 @@
             <p>Both show the same three words. If they match, the computers remember each other.</p>
           </div>
           <div class="win" role="group" aria-label="Example pairing">
-            <div class="win-side">
-              <img src="logo.svg" alt="">
-              <button type="button" data-to="0" aria-label="Transfers"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
-              <button type="button" data-to="1" aria-label="Devices" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
-              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
+            <div class="win-bar">
+              <img src="logo.svg" alt="" width="22" height="22"><b>Skiet</b>
+              <button type="button" data-to="0">Transfers</button>
+              <button type="button" data-to="1" aria-current="true">Devices</button>
+              <button type="button" data-to="2">Requests</button>
+              <button type="button" data-to="3">History</button>
+              <svg class="icon keys" aria-hidden="true"><use href="icons.svg#keys"/></svg>
             </div>
             <div class="win-main" data-app="pair">
-              <div class="link-up" aria-hidden="true"><span class="kind violet"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></span><i></i><i></i><i></i><i></i><i></i><span class="kind cyan"><svg class="icon" aria-hidden="true"><use href="icons.svg#desktop"/></svg></span></div>
               <div aria-live="polite">
                 <p class="win-title">Do these words match on both computers?</p>
                 <small>Pairing with Desk-PC</small>
               </div>
               <p class="code" hidden>482 913</p>
-              <div class="words"><span class="violet">lantern</span><span class="cyan">river</span><span class="orange">copper</span></div>
-              <div class="act"><button class="main" type="button" value="yes">They match</button><button type="button" value="no">They differ</button></div>
+              <div class="words"><span>lantern</span><span>river</span><span>copper</span></div>
+              <ul class="rows" hidden>
+                <li class="row"><b>Studio</b><small>Paired</small></li>
+                <li class="row"><b>Desk-PC</b><small>Not paired</small></li>
+              </ul>
+              <div class="act"><button type="button" value="no">They differ</button><button class="main" type="button" value="yes">They match</button></div>
             </div>
           </div>
           <img class="day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
@@ -197,11 +204,13 @@
             <p>You see who is sending and every file name before anything is saved.</p>
           </div>
           <div class="win" role="group" aria-label="Example request">
-            <div class="win-side">
-              <img src="logo.svg" alt="">
-              <button type="button" data-to="0" aria-label="Transfers" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
-              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
-              <button type="button" data-to="3" aria-label="History"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
+            <div class="win-bar">
+              <img src="logo.svg" alt="" width="22" height="22"><b>Skiet</b>
+              <button type="button" data-to="0">Transfers</button>
+              <button type="button" data-to="1">Devices</button>
+              <button type="button" data-to="2" aria-current="true">Requests</button>
+              <button type="button" data-to="3">History</button>
+              <svg class="icon keys" aria-hidden="true"><use href="icons.svg#keys"/></svg>
             </div>
             <form class="win-main" data-app="request">
               <div aria-live="polite">
@@ -209,12 +218,12 @@
                 <small class="num">3 of 3 selected, 4.2 GB</small>
               </div>
               <div class="rows">
-                <label class="pick all"><b>All files</b><input type="checkbox" name="all" checked></label>
-                <label class="pick violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#film"/></svg></span><span><b>Interview.mov</b><small class="num">3.4 GB</small></span><input type="checkbox" value="3.4" checked></label>
-                <label class="pick cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#sound"/></svg></span><span><b>Audio.wav</b><small class="num">0.6 GB</small></span><input type="checkbox" value="0.6" checked></label>
-                <label class="pick orange"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#file"/></svg></span><span><b>Notes.zip</b><small class="num">0.2 GB</small></span><input type="checkbox" value="0.2" checked></label>
+                <label class="pick"><input type="checkbox" name="all" checked><span>Select all</span></label>
+                <label class="pick"><input type="checkbox" value="3.4" checked><b>Interview.mov</b><small class="num">3.4 GB</small></label>
+                <label class="pick"><input type="checkbox" value="0.6" checked><b>Audio.wav</b><small class="num">0.6 GB</small></label>
+                <label class="pick"><input type="checkbox" value="0.2" checked><b>Notes.zip</b><small class="num">0.2 GB</small></label>
               </div>
-              <div class="act"><button class="main" value="accept">Accept selected</button><button type="button" value="decline">Decline</button></div>
+              <div class="act"><button type="button" value="decline">Decline</button><button class="main" value="accept">Accept selected</button></div>
             </form>
           </div>
           <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
@@ -228,20 +237,28 @@
             <p>Everything you sent and received, with a way back to the file.</p>
           </div>
           <div class="win" role="group" aria-label="Example history">
-            <div class="win-side">
-              <img src="logo.svg" alt="">
-              <button type="button" data-to="0" aria-label="Transfers"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></button>
-              <button type="button" data-to="1" aria-label="Devices"><svg class="icon" aria-hidden="true"><use href="icons.svg#laptop"/></svg></button>
-              <button type="button" data-to="3" aria-label="History" aria-current="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#clock"/></svg></button>
+            <div class="win-bar">
+              <img src="logo.svg" alt="" width="22" height="22"><b>Skiet</b>
+              <button type="button" data-to="0">Transfers</button>
+              <button type="button" data-to="1">Devices</button>
+              <button type="button" data-to="2">Requests</button>
+              <button type="button" data-to="3" aria-current="true">History</button>
+              <svg class="icon keys" aria-hidden="true"><use href="icons.svg#keys"/></svg>
             </div>
             <div class="win-main">
               <p class="win-title">History</p>
-              <ul class="rows">
-                <li class="row violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></span><span><b>Alpine.mov</b><small>To Desk-PC</small></span><small class="num">30 GB</small></li>
-                <li class="row cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg></span><span><b>Interview.mov</b><small>From Studio</small></span><small class="num">3.4 GB</small></li>
-                <li class="row cyan"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#inbox"/></svg></span><span><b>Photos.zip</b><small>From Studio</small></span><small class="num">2.1 GB</small></li>
-                <li class="row violet"><span class="kind"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"/></svg></span><span><b>Plans.pdf</b><small>To Laptop</small></span><small class="num">48 MB</small></li>
-              </ul>
+              <div>
+                <p class="when">Today</p>
+                <ul class="rows">
+                  <li class="row"><b>Alpine.mov</b><small>Sent to Desk-PC</small><small class="num">30 GB</small></li>
+                  <li class="row"><b>Interview.mov</b><small>Received from Studio</small><small class="num">3.4 GB</small></li>
+                </ul>
+                <p class="when">Yesterday</p>
+                <ul class="rows">
+                  <li class="row"><b>Photos.zip</b><small>Received from Studio</small><small class="num">2.1 GB</small></li>
+                  <li class="row"><b>Plans.pdf</b><small>Sent to Laptop</small><small class="num">48 MB</small></li>
+                </ul>
+              </div>
             </div>
           </div>
           <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
