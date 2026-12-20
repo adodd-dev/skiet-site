@@ -1,5 +1,4 @@
 const root = document.documentElement
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const night = matchMedia('(prefers-color-scheme: dark)')
 const store = (key, value) => {
   try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value) } catch {}
@@ -12,6 +11,7 @@ const label = () => {
   for (const mode of modes) mode.setAttribute('aria-pressed', mode.dataset.mode === (root.dataset.theme || 'system'))
   document.querySelector('.theme').setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'} mode`)
 }
+
 const clamp = (low, x, high) => Math.min(high, Math.max(low, x))
 // The page as a grid of squares that flip over one after another, nearest to (x, y) first.
 // Returns two sets of outlines: the squares already showing the new mode, and the coloured backs passing over them.
@@ -45,7 +45,7 @@ const choose = (mode, from) => {
     dispatchEvent(new Event('themechange'))
   }
   const before = isDark(), after = mode === 'system' ? night.matches : mode === 'dark'
-  if (before === after || !document.startViewTransition || calm.matches) return apply()
+  if (before === after || !document.startViewTransition) return apply()
   const box = from.getBoundingClientRect()
   const { page, back } = flips(box.left + box.width / 2, box.top + box.height / 2)
   const sheet = document.createElement('div')
@@ -87,7 +87,7 @@ for (const button of document.querySelectorAll('.button, .round')) {
   let box
   button.addEventListener('pointerenter', () => { box = button.getBoundingClientRect() })
   button.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch' || calm.matches || !box) return
+    if (event.pointerType === 'touch' || !box) return
     const x = event.clientX - box.left, y = event.clientY - box.top
     button.style.setProperty('--x', `${x}px`)
     button.style.setProperty('--y', `${y}px`)
@@ -114,7 +114,7 @@ const scatter = (x, y) => {
   }
 }
 addEventListener('pointerdown', event => {
-  if (calm.matches || event.button || !event.target.closest?.(':is(.button, .round:not(.theme), .act button, .show-head .tabs button):not(:disabled)')) return
+  if (event.button || !event.target.closest?.(':is(.button, .round:not(.theme), .act button, .show-head .tabs button):not(:disabled)')) return
   scatter(event.clientX, event.clientY)
 })
 
@@ -146,7 +146,7 @@ if (track) {
   const run = document.querySelector('.plan-run')
   const pinned = () => run && getComputedStyle(track).overflowX === 'clip'
   let at = 0
-  const show = (index, behavior = calm.matches ? 'instant' : 'smooth') => {
+  const show = (index, behavior = 'smooth') => {
     if (!pinned()) return track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior })
     const box = run.getBoundingClientRect()
     scrollTo({ top: scrollY + box.top + index / (slides.length - 1) * (box.height - innerHeight), behavior })
@@ -287,7 +287,7 @@ preview('request', (app, title, detail, [accept, decline]) => {
 })
 
 // Art and app windows lean towards the pointer
-if (matchMedia('(hover: hover)').matches && !calm.matches) {
+if (matchMedia('(hover: hover)').matches) {
   for (const item of document.querySelectorAll('[data-lean]')) {
     const lean = (x, y) => { item.style.setProperty('--x', x); item.style.setProperty('--y', y) }
     item.addEventListener('pointermove', event => {
@@ -298,10 +298,9 @@ if (matchMedia('(hover: hover)').matches && !calm.matches) {
   }
 }
 
-// Words in the large statement brighten in reading order
-const statement = document.querySelector('.statement')
-if (statement) {
-  statement.replaceChildren(...statement.textContent.split(/(\s+)/).map((word, i) => {
+// Words in the large statement brighten in reading order, and words in headings rise one by one
+for (const line of document.querySelectorAll('.statement, .section > h2, .section > .split h2, .show-head h2, #road-title')) {
+  line.replaceChildren(...line.textContent.split(/(\s+)/).map((word, i) => {
     if (i % 2) return word
     const span = document.createElement('span')
     span.textContent = word
@@ -371,10 +370,10 @@ if (systems) {
   pick(/Mac|iPhone|iPad/.test(agent) ? 'macos' : /Linux|Android/.test(agent) ? 'linux' : 'windows')
 }
 
-// The hero photo is made of pieces. A few go missing and are sent again,
-// left to right, the way a transfer recovers. Pointers can knock more loose.
+// The hero photo is made of pieces. A few go missing and are sent again, left to right,
+// the way a transfer recovers. The photo and the title also follow the pointer a little.
 const hero = document.querySelector('.hero')
-if (hero && !calm.matches) {
+if (hero) {
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   hero.append(canvas)
@@ -388,7 +387,7 @@ if (hero && !calm.matches) {
     canvas.width = hero.clientWidth * ratio
     canvas.height = hero.clientHeight * ratio
     draw.setTransform(ratio, 0, 0, ratio, 0, 0)
-    size = hero.clientWidth < 700 ? 22 : 34
+    size = hero.clientWidth < 700 ? 16 : 24
     columns = Math.ceil(hero.clientWidth / size)
     sky = getComputedStyle(hero).backgroundColor
   }
@@ -417,13 +416,13 @@ if (hero && !calm.matches) {
   }
   const drop = () => {
     const rows = Math.ceil(hero.clientHeight / size)
-    const start = performance.now() + 500
+    const start = performance.now() + 700
     for (let column = 0; column < columns; column++) {
       for (let row = Math.floor(rows * .56); row < rows; row++) {
         const centre = rows * (.78 - .06 * Math.sin(column / columns * 6))
         const near = 1 - Math.abs(row - centre) / (rows * .2)
-        if (Math.random() < near * .9) {
-          lose(column, row, start + Math.random() * 260, 900 + column / columns * 1100 + Math.random() * 240)
+        if (Math.random() < near * .3) {
+          lose(column, row, start + Math.random() * 200, 420 + column / columns * 900 + Math.random() * 200)
         }
       }
     }
@@ -457,8 +456,39 @@ if (hero && !calm.matches) {
       last = `${column},${row}`
       const now = performance.now()
       for (const [x, y] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        if (!x && !y || Math.random() < .45) lose(column + x, row + y, now, 420 + Math.random() * 260)
+        if (Math.random() < (x || y ? .12 : .5)) lose(column + x, row + y, now, 300 + Math.random() * 260)
       }
     }, { passive: true })
+
+    const photo = hero.querySelector('.photo'), letters = [...hero.querySelectorAll('.name span')]
+    const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 }
+    let middles = [], moving = 0, then = 0
+    const follow = now => {
+      const share = 1 - Math.exp(-Math.min(now - then, 50) / 140)
+      then = now
+      at.x += (aim.x - at.x) * share; at.y += (aim.y - at.y) * share
+      const settled = Math.hypot(aim.x - at.x, aim.y - at.y) < .001
+      photo.style.translate = `${(at.x * -14).toFixed(2)}px ${(at.y * -7).toFixed(2)}px`
+      letters.forEach((letter, i) => {
+        const [x, y, width] = middles[i], away = [x - (at.x + 1) / 2 * innerWidth, y - (at.y + 1) / 2 * innerHeight]
+        const push = aim.on ? Math.max(0, 1 - Math.hypot(...away) / (width * 2.2)) ** 2 : 0
+        letter.style.translate = `${(at.x * 5 + Math.sign(away[0]) * push * 10).toFixed(2)}px ${(at.y * 3 - push * 16).toFixed(2)}px`
+      })
+      moving = settled || !visible ? 0 : requestAnimationFrame(follow)
+    }
+    const steer = (x, y, on) => {
+      Object.assign(aim, { x, y, on })
+      if (moving) return
+      middles = letters.map(letter => {
+        const box = letter.getBoundingClientRect(), [dx = 0, dy = 0] = (letter.style.translate || '0 0').split(' ').map(parseFloat)
+        return [box.left + box.width / 2 - dx, box.top + box.height / 2 - dy, box.width]
+      })
+      then = performance.now()
+      moving = requestAnimationFrame(follow)
+    }
+    hero.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch') steer(event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1, true)
+    }, { passive: true })
+    hero.addEventListener('pointerleave', () => steer(0, 0, false))
   }
 }

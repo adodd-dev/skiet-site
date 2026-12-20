@@ -18,6 +18,8 @@
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/geist-pixel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/dawn.webp" as="image" media="(prefers-color-scheme: light)" fetchpriority="high">
+  <link rel="preload" href="assets/dusk.webp" as="image" media="(prefers-color-scheme: dark)" fetchpriority="high">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -93,11 +95,12 @@
     <div class="hero-copy">
       <p class="name" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">k</span><span style="--i:2">i</span><span style="--i:3">e</span><span style="--i:4">t</span></p>
       <h1 id="title">Send big files between your own computers</h1>
-      <p class="lead">If the connection drops, Skiet keeps what arrived and sends only the rest. In development for Windows, macOS and Linux.</p>
+      <p class="lead">If the connection drops, Skiet keeps what arrived and sends only the rest.</p>
       <div class="buttons">
         <a class="button" href="#recovery">Watch it recover</a>
         <a class="button line" href="roadmap.html">See the roadmap</a>
       </div>
+      <p class="hero-note">In development for Windows, macOS and Linux</p>
     </div>
   </section>
 
@@ -262,9 +265,9 @@
           </ol>
         </div>
         <img class="story-art" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
-        <div class="wrap hud">
-          <p class="num"><span id="amount">15.0</span> GB of 30 GB saved</p>
+        <div class="hud">
           <p id="percent">50%</p>
+          <p class="num"><span id="amount">15.0</span> GB of 30 GB saved</p>
           <div class="meter" aria-hidden="true"><i></i><i></i></div>
         </div>
       </div>
