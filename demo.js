@@ -1,107 +1,150 @@
-// A local illustration of resume. No file access or network requests.
+// This illustration never reads files or opens a network connection.
+const showcase = document.getElementById("showcase");
+const pin = showcase.querySelector(".pin");
+const stage = pin.querySelector(".wrap");
+const header = document.querySelector("header");
 const demo = document.getElementById("demo");
-const packets = demo.querySelector(".packets");
-const percent = document.getElementById("percent");
 const progress = demo.querySelector("progress");
-const amount = document.getElementById("amount");
+const packets = demo.querySelector(".packets");
+const packet = demo.querySelector(".packet");
+const cable = demo.querySelector(".cable");
+const heading = document.getElementById("transfer-heading");
+const explanation = demo.querySelector(".explain p");
 const message = document.getElementById("outcome");
-const control = document.getElementById("resume");
-const action = document.getElementById("simulate");
-const start = document.getElementById("try");
+const advance = document.getElementById("advance");
+const replay = document.getElementById("replay");
+const skip = document.getElementById("skip-demo");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const icons = {
-  Reconnect: "M7 4v16l12-8Z",
-  Disconnect: "M6 5h4v14H6zM14 5h4v14h-4z",
-  Replay: "M20 10a8 8 0 1 0 0 5M20 4v6h-6"
-};
 
 for (let i = 0; i < progress.max; i++) {
   packets.append(document.createElement("i"));
 }
 
-let running = false;
-let visible = false;
-let timer;
+// Hold the same checked bytes during both the break and the reconnection.
+const phases = [
+  { at: 0, name: "sending", title: "Sending Alpine.mov",
+    text: "The desktop checks each piece of the video as it arrives.",
+    cue: "Scroll to send the file", control: "Show interruption" },
+  { at: .34, name: "broken", title: "Connection lost",
+    text: "The laptop went to sleep. The desktop kept all 15 GB.",
+    cue: "Keep scrolling to reconnect", control: "Show recovery" },
+  { at: .6, name: "resumed", title: "Back online",
+    text: "Skiet resumes at 15 GB and sends only the missing pieces.",
+    cue: "Resuming from 15 GB", control: "Show result" },
+  { at: .93, name: "complete", title: "Transfer complete",
+    text: "All 30 GB arrived. The first half never had to be sent again.",
+    cue: "30 GB saved", control: "Replay" }
+];
+let pinned = false;
+let position = 0;
+let currentPhase;
+let frame = 0;
 
-function setState(label, text) {
-  message.textContent = text;
-  const complete = label === "Replay";
-  document.getElementById("transfer-heading").textContent = complete
-    ? "Transfer complete" : label === "Disconnect" ? "Sending Alpine.mov"
-    : progress.value === 15 ? "Your laptop went to sleep" : "Connection lost";
-  demo.querySelector(".explain p").textContent = complete
-    ? "The desktop saved all 30 GB. Replay the demo to try a different interruption."
-    : "Disconnect and reconnect as often as you like. The desktop keeps each piece it has checked.";
-  control.querySelector("path").setAttribute("d", icons[label]);
-  control.classList.toggle("replay", label === "Replay");
-  action.textContent = label;
-  running = label === "Disconnect";
-  schedule();
-}
-
-function showProgress(saved) {
-  progress.value = saved;
-  percent.textContent = Math.round(saved / progress.max * 100) + "%";
-  for (let i = 0; i < packets.children.length; i++) {
-    packets.children[i].classList.toggle("saved", i < saved);
-  }
-  amount.textContent = saved + " of 30 GB saved";
-}
-
-function schedule() {
-  clearInterval(timer);
-  const active = running && visible && !demo.hidden && !document.hidden;
-  demo.classList.toggle("active", active && !motion.matches);
-  if (!active) return;
-  timer = setInterval(() => {
-    showProgress(progress.value + 1);
-    if (progress.value === progress.max) {
-      setState("Replay", "All 30 GB saved.");
+function render(next) {
+  // A small reverse scroll should never take verified pieces away.
+  const value = Math.max(position, Math.min(1, next));
+  if (currentPhase && value === position) return;
+  position = value;
+  const phase = phases.findLast(item => position >= item.at);
+  const halfway = progress.max / 2;
+  const first = Math.min(1, position / .32);
+  const rest = Math.max(0, Math.min(1, (position - .67) / .26));
+  const saved = Math.floor(halfway * (first + rest));
+  if (saved !== progress.value || !currentPhase) {
+    progress.value = saved;
+    document.getElementById("amount").textContent = saved + " of 30 GB saved";
+    document.getElementById("percent").textContent = Math.round(saved / progress.max * 100) + "%";
+    for (let i = 0; i < packets.children.length; i++) {
+      packets.children[i].classList.toggle("saved", i < saved);
     }
-  }, 315);
-}
-
-function toggle() {
-  if (running) {
-    setState("Reconnect", "Interrupted at " + progress.value + " GB.");
-  } else if (progress.value === progress.max) {
-    showProgress(15);
-    setState("Reconnect", "Interrupted at 15 GB.");
-  } else {
-    setState("Disconnect", "Continuing from " + progress.value + " GB.");
+  }
+  if (phase !== currentPhase) {
+    currentPhase = phase;
+    demo.dataset.phase = phase.name;
+    heading.textContent = phase.title;
+    explanation.textContent = phase.text;
+    const status = document.createElement("span");
+    status.className = "sr-only";
+    status.textContent = phase.title + ". " + phase.text + " ";
+    const cue = pinned ? phase.cue : "Step " + (phases.indexOf(phase) + 1) + " of " + phases.length;
+    message.replaceChildren(status, cue);
+    advance.hidden = pinned;
+    advance.textContent = phase.control;
+    replay.hidden = !pinned || phase.name !== "complete";
+    skip.hidden = !pinned || !replay.hidden;
+  }
+  if (phase.name === "broken") {
+    // Snap apart first, then draw the ends back together with continued scrolling.
+    const pull = pinned ? Math.max(0, (position - .45) / .15) : 0;
+    cable.style.setProperty("--reach", String(.58 + .34 * pull));
+    cable.style.setProperty("--tilt", (7 - 6 * pull) + "deg");
+  }
+  if (pinned) {
+    const fraction = first < 1 ? first : rest;
+    packet.style.transform = "translateX(" + Math.round(fraction * 100) + "%)";
   }
 }
 
-showProgress(progress.value);
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-  schedule();
-}).observe(demo);
-document.addEventListener("visibilitychange", schedule);
-motion.addEventListener("change", schedule);
-control.hidden = false;
-control.addEventListener("click", toggle);
-start.firstChild.textContent = "Try the demo";
+function updateScroll() {
+  frame = 0;
+  if (!pinned) return;
+  const range = showcase.offsetHeight - pin.offsetHeight;
+  if (range > 0) render((header.offsetHeight - showcase.getBoundingClientRect().top) / range);
+}
+function scheduleScroll() {
+  if (pinned && !frame) frame = requestAnimationFrame(updateScroll);
+}
+
+function fitPreview() {
+  const fits = stage.offsetHeight + header.offsetHeight + 12 <= innerHeight;
+  const enable = fits && !motion.matches && !demo.hidden;
+  if (enable !== pinned) {
+    pinned = enable;
+    showcase.classList.toggle("pinned", enable);
+    currentPhase = null;
+  }
+  if (demo.hidden) return;
+  if (!currentPhase) render(position);
+  scheduleScroll();
+}
+
+function restart() {
+  position = 0;
+  currentPhase = null;
+  render(0);
+}
+
+advance.addEventListener("click", () => {
+  const next = phases[phases.indexOf(currentPhase) + 1];
+  if (next) render(next.at);
+  else restart();
+});
+replay.addEventListener("click", () => {
+  showcase.scrollIntoView({ behavior: "instant", block: "start" });
+  restart();
+  tabs[0].focus({ preventScroll: true });
+});
+
+const start = document.getElementById("try");
+start.textContent = "Try the demo";
 start.addEventListener("click", event => {
   event.preventDefault();
   selectTab(tabs[0]);
-  if (!running) {
-    if (progress.value === progress.max) showProgress(15);
-    toggle();
-  }
-  const content = showcase.querySelector(".wrap");
-  const room = innerHeight - document.querySelector("header").offsetHeight;
-  const target = content.offsetHeight <= room ? content : control;
-  target.scrollIntoView({ block: "center" });
-  control.focus({ preventScroll: true });
+  restart();
+  tabs[0].focus({ preventScroll: true });
+  showcase.scrollIntoView({ block: "start" });
 });
-setState("Reconnect", "Interrupted at 15 GB.");
+
+window.addEventListener("scroll", scheduleScroll, { passive: true });
+window.addEventListener("resize", fitPreview);
+motion.addEventListener("change", fitPreview);
+new ResizeObserver(fitPreview).observe(stage);
 
 // Keyboard and touch users can explore the same three examples.
-const showcase = document.getElementById("showcase");
 const choices = showcase.querySelector(".choices");
 const tabs = [...choices.children];
 function selectTab(selected) {
+  const leavingStory = pinned && selected !== tabs[0] && showcase.getBoundingClientRect().top < 0;
   for (const tab of tabs) {
     const panel = document.getElementById(tab.getAttribute("aria-controls"));
     const active = tab === selected;
@@ -109,7 +152,8 @@ function selectTab(selected) {
     tab.setAttribute("aria-selected", String(active));
     tab.tabIndex = active ? 0 : -1;
   }
-  schedule();
+  fitPreview();
+  if (leavingStory) showcase.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 choices.setAttribute("role", "tablist");

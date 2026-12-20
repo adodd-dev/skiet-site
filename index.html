@@ -84,75 +84,91 @@
 
     <section id="showcase" aria-labelledby="preview-heading">
       <h2 class="sr-only" id="preview-heading">Interactive desktop preview</h2>
-      <div class="wrap">
-        <div class="choices" hidden>
-          <button type="button" id="transfers" aria-controls="demo"><svg aria-hidden="true"><use href="#send"/></svg>Transfers<span>Resume a file</span></button>
-          <button type="button" id="devices" aria-controls="pairing"><svg aria-hidden="true"><use href="#pair"/></svg>Pairing<span>Compare the words</span></button>
-          <button type="button" id="inbox" aria-controls="receive"><svg aria-hidden="true"><use href="#incoming"/></svg>Incoming files<span>Choose what to save</span></button>
+      <div class="pin">
+        <div class="wrap">
+          <div class="choices" hidden>
+            <button type="button" id="transfers" aria-controls="demo"><svg aria-hidden="true"><use href="#send"/></svg>Transfers<span>Resume a file</span></button>
+            <button type="button" id="devices" aria-controls="pairing"><svg aria-hidden="true"><use href="#pair"/></svg>Pairing<span>Compare the words</span></button>
+            <button type="button" id="inbox" aria-controls="receive"><svg aria-hidden="true"><use href="#incoming"/></svg>Incoming files<span>Choose what to save</span></button>
+          </div>
+          <div class="app">
+            <div class="bar" aria-hidden="true">
+              <span class="mark"></span>Skiet
+              <span class="machine">This computer &nbsp; / &nbsp; Desktop</span>
+              <span class="window-buttons"></span>
+            </div>
+            <div class="scene demo" id="demo" aria-labelledby="transfer-heading">
+              <div class="explain">
+                <h3 id="transfer-heading">A 30 GB transfer</h3>
+                <p>If the connection drops halfway through, the desktop keeps the 15 GB it has checked.</p>
+              </div>
+              <div class="desk">
+                <div class="flow" aria-hidden="true">
+                  <span class="endpoint">
+                    <svg viewBox="0 0 28 22"><rect x="4" y="2" width="20" height="15" rx="2"/><path d="M1 18h26l-2 2H3z"/></svg>
+                    Laptop
+                  </span>
+                  <span class="cable">
+                    <span class="wire left"></span>
+                    <span class="wire right"></span>
+                    <svg class="loss" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+                    <span class="packet"></span>
+                  </span>
+                  <span class="endpoint">
+                    <svg viewBox="0 0 28 22"><rect x="2" y="1" width="24" height="16" rx="2"/><path d="M14 17v4m-6 0h12"/></svg>
+                    Desktop
+                  </span>
+                </div>
+                <div class="transfer">
+                  <span class="thumbnail"></span>
+                  <div class="file"><b>Alpine.mov</b><span id="amount">15 of 30 GB saved</span></div>
+                  <span id="percent">50%</span>
+                </div>
+                <div class="packets" aria-hidden="true"></div>
+                <progress class="sr-only" aria-label="Example transfer" value="15" max="30"></progress>
+                <div class="command">
+                  <p id="outcome" role="status">The transfer resumes from 15 GB.</p>
+                  <button id="advance" type="button" hidden>Next step</button>
+                  <button id="replay" type="button" hidden>Replay</button>
+                  <a href="#how" id="skip-demo" hidden>Skip demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                </div>
+              </div>
+            </div>
+            <div class="scene" id="pairing" aria-labelledby="pair-heading">
+              <div class="explain">
+                <h3 id="pair-heading">Is this your laptop?</h3>
+                <p>After entering a pairing code, compare the words on both screens. Confirm only if they match.</p>
+              </div>
+              <div class="desk">
+                <div class="comparison"><b>Laptop</b><span>coast</span><span>meadow</span><span>rain</span></div>
+                <div class="comparison"><b>Desktop</b><span>coast</span><span>meadow</span><span>rain</span></div>
+                <div class="command">
+                  <p role="status">Do all three words match?</p>
+                  <button id="confirm" type="button" hidden>Words match</button>
+                </div>
+              </div>
+            </div>
+            <div class="scene" id="receive" aria-labelledby="receive-heading">
+              <div class="explain">
+                <h3 id="receive-heading">A friend sends two files</h3>
+                <p>Try selecting just the photo. You can choose which files to accept on a one-off transfer.</p>
+              </div>
+              <div class="desk">
+                <label><input type="checkbox" checked> Summit.jpg<span>8 MB</span></label>
+                <label><input type="checkbox" checked> Route.pdf<span>2 MB</span></label>
+                <div class="command">
+                  <p role="status">2 files selected</p>
+                  <button id="accept" type="button" hidden>Accept files</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">Interactive preview. No files are sent.</p>
         </div>
-        <div class="app">
-          <div class="bar" aria-hidden="true">
-            <span class="mark"></span>Skiet
-            <span class="machine">This computer &nbsp; / &nbsp; Desktop</span>
-            <span class="window-buttons"></span>
-          </div>
-          <div class="scene demo" id="demo" aria-labelledby="transfer-heading">
-            <div class="explain">
-              <h3 id="transfer-heading">Your laptop went to sleep</h3>
-              <p>Reconnect to finish the transfer. Try disconnecting again to see how much the desktop keeps.</p>
-            </div>
-            <div class="desk">
-              <div class="flow">Laptop <svg aria-hidden="true"><use href="#arrow"/></svg> Desktop</div>
-              <div class="transfer">
-                <span class="thumbnail"></span>
-                <div class="file"><b>Alpine.mov</b><span id="amount">15 of 30 GB saved</span></div>
-                <span id="percent">50%</span>
-              </div>
-              <div class="packets" aria-hidden="true"></div>
-              <progress class="sr-only" aria-label="Example transfer" value="15" max="30"></progress>
-              <div class="command">
-                <p id="outcome" role="status">Example transfer interrupted at 15 GB.</p>
-                <button id="resume" type="button" hidden>
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></svg>
-                  <span id="simulate">Reconnect</span>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="scene" id="pairing" aria-labelledby="pair-heading">
-            <div class="explain">
-              <h3 id="pair-heading">Is this your laptop?</h3>
-              <p>After entering a pairing code, compare the words on both screens. Confirm only if they match.</p>
-            </div>
-            <div class="desk">
-              <div class="comparison"><b>Laptop</b><span>coast</span><span>meadow</span><span>rain</span></div>
-              <div class="comparison"><b>Desktop</b><span>coast</span><span>meadow</span><span>rain</span></div>
-              <div class="command">
-                <p role="status">Do all three words match?</p>
-                <button id="confirm" type="button" hidden>Words match</button>
-              </div>
-            </div>
-          </div>
-          <div class="scene" id="receive" aria-labelledby="receive-heading">
-            <div class="explain">
-              <h3 id="receive-heading">A friend sends two files</h3>
-              <p>Try selecting just the photo. You can choose which files to accept on a one-off transfer.</p>
-            </div>
-            <div class="desk">
-              <label><input type="checkbox" checked> Summit.jpg<span>8 MB</span></label>
-              <label><input type="checkbox" checked> Route.pdf<span>2 MB</span></label>
-              <div class="command">
-                <p role="status">2 files selected</p>
-                <button id="accept" type="button" hidden>Accept files</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="caption">Interactive preview. This demo doesn’t access your files or connect to other devices.</p>
       </div>
     </section>
 
-    <section class="features wrap" id="how" aria-labelledby="how-heading">
+    <section class="features wrap" id="how" tabindex="-1" aria-labelledby="how-heading">
       <h2 id="how-heading">How Skiet works</h2>
       <div class="grid">
         <article>
