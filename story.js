@@ -9,20 +9,21 @@ const title = story.querySelector('h2')
 const steps = [...story.querySelectorAll('.steps li')]
 const hud = story.querySelector('.hud')
 const amount = story.querySelector('#amount'), percent = story.querySelector('#percent')
+const state = story.querySelector('#state')
 const [sent, saved] = story.querySelectorAll('.meter i')
 const night = matchMedia('(prefers-color-scheme: dark)')
 
 const COLUMNS = 16, ROWS = 9, COUNT = COLUMNS * ROWS, HALF = COUNT / 2
 const FLIGHT = .34
 const START = .26           // the first piece leaves the laptop
-const BREAK = 1.5           // the lid closes and the connection goes
+const BREAK = 1.5           // someone closes the lid, so the laptop sleeps and the connection drops
 const BACK = [2.04, 2.24]   // the connection grows back
 const RESUME = 2.44         // the first missing piece lands
 const LAST = RESUME + BREAK - START - FLIGHT // the last piece lands, but fails its check
 const REPAIR = [LAST + .04, LAST + .36] // it is sent again
-const DIVE = LAST + .34     // the camera heads into the finished picture
+const DIVE = LAST + .46     // the camera heads into the finished picture
 const END = DIVE + .66
-const TEXT = [.5, 1.46, 2.1, LAST - .06, DIVE + .34] // when each step appears, and when the last one leaves
+const TEXT = [.5, 1.46, 2.1, LAST - .06, LAST + .36] // when each step appears, and when the last one leaves
 
 const clamp = x => Math.min(1, Math.max(0, x))
 const ramp = (from, to, x) => clamp((x - from) / (to - from))
@@ -32,11 +33,10 @@ const add = (a, b) => a.map((n, i) => n + b[i])
 const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
 const colour = hex => [16, 8, 0].map(shift => ((hex >> shift & 255) / 255) ** 2.2)
 
-let scene, turn, join, move, blend
+// Filled in once the 3D parts have loaded
+let scene, computers, laptop, monitor, on, LID, SCREEN, PANEL, CELL, turn, join, move, blend
 const X = [1, 0, 0], Y = [0, 1, 0]
-const LID = [1.6, .955], SCREEN = [1.52, .855], PANEL = [2.4, 1.35], CELL = PANEL[0] / COLUMNS
-const laptop = {}, monitor = {}, desk = { feet: new Float32Array(12), forms: new Float32Array(12) }
-const on = (device, offset) => add(device.place, move(offset, device.turn))
+const desk = { feet: new Float32Array(20), forms: new Float32Array(20) }
 
 // Pieces go roughly from left to right, at an even pace.
 const pieces = Array.from({ length: COUNT }, (_, i) => ({ column: i % COLUMNS, row: Math.floor(i / COLUMNS), seed: i + 1 }))
@@ -55,10 +55,7 @@ const damaged = pieces[COUNT - 1]
 
 // The lid: about -.3 is open, a right angle is shut.
 const lidAt = q => -.3 + (Math.PI / 2 + .285) * (soft(ramp(BREAK - .2, BREAK + .03, q)) - soft(ramp(1.84, 2.1, q)))
-const lid = (q, offset) => {
-  const hinge = join(laptop.turn, turn(X, lidAt(q)))
-  return [add(on(laptop, [0, .1, -1.02]), move(offset, hinge)), hinge]
-}
+const lid = (q, offset) => computers.lid(lidAt(q), offset)
 
 // The camera orbits a point. Distance is kept as a logarithm, so going closer feels as even as going away.
 let shots, tall, zoom, aspect
@@ -78,27 +75,31 @@ const arrange = () => {
   monitor.place = tall ? [.75, 1.98, -1.3] : [2.75, 1.98, -.35]
   monitor.turn = turn(Y, tall ? -.12 : -.27)
   const [screen, hinge] = lid(0, [0, LID[1], .05])
-  const inside = facing(screen, hinge, SCREEN), outside = facing(on(monitor, [0, 0, .08]), monitor.turn, PANEL)
+  const inside = facing(screen, hinge, SCREEN), outside = facing(on(monitor, [0, 0, .03]), monitor.turn, PANEL)
   const far = Math.max(1, 1.75 / aspect)
   const shot = (q, target, yaw, pitch, distance) => [q, ...target, yaw, pitch, Math.log(distance * far)]
   shots = tall ? [
     [0, ...inside],
     [.16, ...inside.slice(0, 5), inside[5] + .12],
-    shot(.95, [-.1, 2.2, 0], .1, .16, 4.3),
+    shot(.62, [-.6, 1.7, 1.3], .34, .14, 3.5),
+    shot(1.05, [-.1, 2.2, 0], .02, .16, 4.3),
     shot(1.46, [-.5, 1.8, .9], .3, .2, 3.6),
-    shot(1.95, [-.6, 1.7, 1], .42, .22, 3.5),
-    shot(2.6, [.1, 2.2, 0], .05, .15, 4.2),
-    shot(LAST, [.5, 2.3, -.8], -.22, .08, 3.1),
+    shot(1.95, [-.6, 1.7, 1], .5, .24, 3.4),
+    shot(2.45, [-.1, 2.2, .3], .2, .15, 4),
+    shot(2.9, [.2, 2.5, -.2], -.3, .1, 3.5),
+    shot(LAST, [.5, 2.3, -.8], -.2, .08, 3.1),
     [DIVE, ...outside.slice(0, 5), outside[5] + .7],
     [END, ...outside],
   ] : [
     [0, ...inside],
     [.14, ...inside.slice(0, 5), inside[5] + .1],
-    shot(.9, [-.1, 1.78, 0], .12, .1, 9.2),
-    shot(1.46, [-1, 1.3, .4], .34, .15, 7.8),
-    shot(1.95, [-1.2, 1.15, .5], .5, .18, 7.5),
-    shot(2.6, [.15, 1.7, 0], -.04, .1, 9),
-    shot(LAST, [1.5, 2.35, -.2], -.4, .06, 7),
+    shot(.56, [-2.1, 1.35, .6], .62, .12, 5.6),
+    shot(1, [-.1, 1.75, 0], .08, .1, 9),
+    shot(1.46, [-1.2, 1.15, .4], .42, .16, 7.2),
+    shot(1.95, [-1.5, .95, .5], .74, .2, 6.6),
+    shot(2.4, [-.6, 1.6, .3], .3, .12, 8),
+    shot(2.86, [.5, 2.3, .5], -.5, .07, 6.4),
+    shot(LAST, [1.6, 2.2, -.2], -.42, .06, 6.8),
     [DIVE, ...outside.slice(0, 5), outside[5] + .62],
     [END, ...outside],
   ]
@@ -107,12 +108,15 @@ const arrange = () => {
   monitor.gate = on(monitor, [0, 0, .16])
   desk.over = overhead
   for (const piece of pieces) {
-    piece.end = on(monitor, [piece.at[0] * CELL * 2, piece.at[1] * CELL * 2, .1])
+    piece.end = on(monitor, [piece.at[0] * CELL * 2, piece.at[1] * CELL * 2, .05])
     piece.rest = [(tall ? -.75 : -1.5) + random(piece.seed * 7) * (tall ? 2.4 : 3.3), .03, (tall ? 1.1 : .5) + random(piece.seed * 11) * 2.3]
     piece.lie = join(turn(Y, random(piece.seed * 13) * 6), turn(X, -Math.PI / 2))
   }
-  desk.feet.set([laptop.place[0], laptop.place[2], tall ? .2 : .34, 0, monitor.place[0], monitor.place[2], tall ? -.12 : -.27, 0, monitor.place[0], monitor.place[2] - .1, tall ? -.12 : -.27, 0])
-  desk.forms.set([1.6, 1.08, .42, .86, .84, .55, .3, .8, 2.3, .5, 1.5, .42])
+  const under = (place, spin, x, z) => [place[0] + x * Math.cos(spin) + z * Math.sin(spin), place[2] - x * Math.sin(spin) + z * Math.cos(spin), spin, 0]
+  const [a, b] = tall ? [.2, -.12] : [.34, -.27]
+  desk.feet.set([under(laptop.place, a, 0, 0), under(monitor.place, b, 0, 0), under(monitor.place, b, 0, -.1), under(monitor.place, b, 1.72, .05), under(monitor.place, b, -.35, 1.42)].flat())
+  desk.forms.set([1.6, 1.08, .42, .86, .84, .55, .3, .8, 2.3, .5, 1.5, .42, .46, .46, .24, .8, 1.02, .4, .16, .7])
+  computers.settle()
 }
 // A curve through the shots that never overshoots one.
 const camera = q => {
@@ -142,6 +146,13 @@ const flight = (piece, start, u, time) => {
     size: (SCREEN[0] / COLUMNS * (1 - t) + CELL * t) * (1 - .28 * middle), light: .16 * middle, red: 0,
   }
 }
+// Where a flying piece was a moment ago, for the light it leaves behind
+const trailing = (piece, start, u, time, now) => {
+  now.tail = [now.place]
+  for (let i = 1; i < 6; i++) now.tail.push(flight(piece, start, Math.max(0, u - i * .022), time).place)
+  now.glow = Math.min(1, u * 5) * Math.min(1, (1 - u) * 7) * (.55 + .45 * random(piece.seed * 23)); now.hue = u
+  return now
+}
 const fallen = (piece, q) => ramp(BREAK, BREAK + .26 + random(piece.seed) * .14, q)
 const pose = (piece, q, time) => {
   if (piece.lost && q >= BREAK && q < RESUME) {
@@ -159,7 +170,8 @@ const pose = (piece, q, time) => {
   const lost = piece.lost && q < BREAK
   const u = lost ? (q - piece.lost) / FLIGHT + 1 : (q - piece.lands) / FLIGHT + 1
   if (u <= 0) return null
-  if (u < 1) return flight(piece, (lost ? piece.lost : piece.lands) - FLIGHT, u, time)
+  const start = (lost ? piece.lost : piece.lands) - FLIGHT
+  if (u < 1) return trailing(piece, start, u, time, flight(piece, start, u, time))
   const flash = 1 - ramp(0, .16, q - piece.lands)
   const now = { place: piece.end, turn: monitor.turn, size: CELL * .965, light: .3 * flash * flash, red: 0 }
   if (piece === damaged) {
@@ -173,57 +185,58 @@ const pose = (piece, q, time) => {
 }
 
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches
-const paint = {
-  metal: [colour(0xc9d0db), colour(0x8f97a8)], well: [colour(0x8e98a8), colour(0x2b303c)], keys: [colour(0x2c3340), colour(0x0c0e14)],
-  frame: colour(0x0b0d12), screen: colour(0x05070c), glass: colour(0x9fb4ff),
-}
+const GLASS = colour(0x9fb4ff), VIOLET = [.47, .40, 1], CYAN = [.2, .84, .95], CORAL = [1, .42, .3]
 const pointer = [0, 0], lean = [0, 0]
 let ratio = Math.min(devicePixelRatio, 1.5), slow = 0
 
 const draw = (q, time) => {
   arrange()
-  const day = isDark() ? 0 : 1, metal = paint.metal[1 - day], well = paint.well[1 - day], keys = paint.keys[1 - day]
+  const dark = isDark(), whole = q >= REPAIR[1] + .04
+  const closed = soft(ramp(BREAK - .1, BREAK, q)) - soft(ramp(1.96, 2.12, q)), awake = 1 - closed
+  const broken = q >= BREAK && q < BACK[0], snap = 1 - (1 - ramp(BREAK, BREAK + .3, q)) ** 2
+  const grown = soft(ramp(START - .06, START + FLIGHT * .7, q)), again = soft(ramp(...BACK, q)), over = soft(ramp(LAST - .02, REPAIR[1] + .06, q))
+  const beat = .5 + .5 * Math.sin(time * 1.7), working = .7 + .3 * Math.sin(time * 9)
+  const waiting = q >= BREAK && q < BACK[1]
   scene.begin()
-  scene.box(laptop.place, laptop.turn, [1.6, .06, 1.08], .05, metal, -.34)
-  scene.box(on(laptop, [0, .0615, -.34]), laptop.turn, [1.38, .004, .52], .004, well, .6)
-  scene.box(on(laptop, [0, .0615, .6]), laptop.turn, [.52, .003, .3], .003, mix(metal, well, .3), -.25)
-  scene.box(...lid(q, [0, LID[1], 0]), [1.6, LID[1], .036], .034, metal, -.34)
-  scene.box(...lid(q, [0, LID[1], .034]), [1.575, LID[1] - .025, .008], .006, paint.frame, .18)
-  const awake = 1 - soft(ramp(BREAK - .1, BREAK, q)) + soft(ramp(1.96, 2.12, q))
-  if (lidAt(q) < 1.2) scene.box(...lid(q, [0, LID[1], .045]), [...SCREEN, .004], .003, paint.screen, .15, [0, 0, 1, 1], [0, 0, 0, awake])
-  scene.box(monitor.place, monitor.turn, [2.47, 1.42, .06], .055, paint.frame, .2)
-  scene.box(on(monitor, [0, 0, -.05]), monitor.turn, [2.3, 1.28, .06], .06, metal, -.4)
-  scene.box(on(monitor, [0, -1.15, -.2]), monitor.turn, [.3, .82, .045], .04, metal, -.3)
-  scene.box(on(monitor, [0, -1.94, -.02]), monitor.turn, [.84, .035, .55], .034, metal, -.3)
-  const whole = q >= REPAIR[1] + .04
-  scene.box(on(monitor, [0, 0, .058]), monitor.turn, [...PANEL, .01], .004, paint.screen, .22, [0, 0, 1, 1], [0, 0, 0, whole ? 1 : .07])
-  if (!whole) for (const piece of pieces) {
+  const letters = [computers.drawLaptop(scene, { dark, awake, angle: lidAt(q), breath: closed * beat, app: soft(ramp(.2, .5, q)), done: savedAt(q) }), computers.drawMonitor(scene, {
+    dark, shown: ramp(REPAIR[1] - .02, REPAIR[1] + .02, q) * .93 + .07,
+    lamp: waiting ? [1, .5, .12].map(n => n * (.25 + .75 * beat)) : CYAN.map(n => n * (q > START + FLIGHT && q < REPAIR[1] ? working : .7)),
+  })]
+  // The finished picture is one piece. The small ones sink into it and are gone.
+  const sunk = soft(ramp(REPAIR[1], REPAIR[1] + .14, q))
+  if (sunk < 1) for (const piece of pieces) {
     const now = pose(piece, q, time)
     if (!now) continue
-    scene.box(now.place, now.turn, [now.size, now.size, .022], .018, paint.glass, .12, piece.part,
+    if (whole) now.place = add(now.place, move([0, 0, -.05 * sunk], monitor.turn))
+    scene.piece(now.place, now.turn, [now.size, now.size, .018], .05 * now.size, .006, GLASS, .12, piece.part,
       [now.light * .55 + now.red, now.light * .6 + now.red * .08, now.light + now.red * .04, 1 - now.red * .5])
     if (now.down) scene.spot(now.place[0], now.place[2], now.size * 2.4, .5 * now.down)
+    if (now.tail) for (let i = 0; i < 5; i++) scene.trail(now.tail[i + 1], now.tail[i], now.glow * (1 - (i + 1) / 5), now.glow * (1 - i / 5), now.hue)
   }
   scene.small()
-  for (let row = 0; row < 5; row++) for (let key = 0; key < 13; key++) {
-    if (row === 4 && key > 3 && key < 9 && key !== 6) continue
-    const space = row === 4 && key === 6
-    scene.box(on(laptop, [(key - 6) * .208, .072, -.72 + row * .19]), laptop.turn, [space ? .51 : .092, .009, .081], .008, keys, .5)
-  }
+  for (const add of letters) add()
   const [x, y, z, yaw, pitch, distance] = camera(q), far = Math.exp(distance)
   const free = Math.min(soft(ramp(.14, .8, q)), 1 - soft(ramp(DIVE - .1, END - .1, q)))
-  const a = yaw + (lean[0] * .09 + Math.sin(time * .31) * .018) * free, b = Math.max(.02, pitch + (lean[1] * .05 + Math.sin(time * .43) * .008) * free)
-  const grown = soft(ramp(START - .06, START + FLIGHT * .7, q)), again = soft(ramp(...BACK, q)), snap = 1 - (1 - ramp(BREAK, BREAK + .3, q)) ** 2
-  const broken = q >= BREAK && q < BACK[0]
+  const a = yaw + (lean[0] * .09 + Math.sin(time * .31) * .022) * free, b = Math.max(.02, pitch + (lean[1] * .05 + Math.sin(time * .43) * .01) * free)
+  // Like a drone, the camera leans into its turns.
+  const bank = Math.max(-.07, Math.min(.07, (camera(Math.min(END, q + .05))[3] - camera(Math.max(0, q - .05))[3]) * -.55)) * free
+  // Rings of light cross the desk when the connection drops, when it is back and when everything has arrived.
+  const ring = [[BREAK, .5, laptop.place, CORAL, .5], [BACK[1] - .04, .5, monitor.place, CYAN, 1], [REPAIR[1], .4, monitor.place, VIOLET, 1.1]].find(([from, length]) => q > from && q < from + length)
+  const spread = ring ? ramp(ring[0], ring[0] + ring[1], q) : 0
+  const link = broken ? 1 - .6 * snap : q < BREAK ? grown : q < BACK[1] ? .4 + .6 * again : 1 - over
+  const high = path(.5)
   scene.draw({
-    eye: [x + Math.sin(a) * Math.cos(b) * far, Math.max(.2, y + Math.sin(b) * far), z + Math.cos(a) * Math.cos(b) * far], target: [x, y, z],
-    zoom, day, ratio, feet: desk.feet, forms: desk.forms,
+    eye: [x + Math.sin(a) * Math.cos(b) * far, Math.max(.2, y + Math.sin(b) * far), z + Math.cos(a) * Math.cos(b) * far], target: [x, y, z], roll: bank,
+    zoom, day: dark ? 0 : 1, ratio, time, feet: desk.feet, forms: desk.forms,
+    lamps: [...lid(q, [0, LID[1], .6])[0], awake * 1.1, ...on(monitor, [0, -.2, .9]), .2 + 1.5 * savedAt(q), ...high, .9 * link],
+    lampColours: [...(dark ? [.34, .42, .95, .34, .42, .95] : [.5, .62, .72, .5, .62, .72]), ...(broken ? mix([.35, .6, 1], CORAL, 1 - snap) : [.35, .6, 1])],
+    ripple: ring ? [ring[2][0], ring[2][2], .6 + spread * 6.5, (1 - spread) ** 1.6 * Math.min(1, spread * 12) * ring[4]] : [0, 0, 1, 0], rippleColour: ring ? [...ring[3], 1] : [0, 0, 0, 1],
     thread: {
-      from: laptop.gate, over: desk.over, to: monitor.gate, time,
-      // It grows from the laptop, snaps in the middle, and slips away into the monitor once everything is there.
-      span: broken ? [0, 1, .5 - snap * .5, .5 + snap * .5] : [soft(ramp(LAST - .02, REPAIR[1] + .06, q)), q < BREAK ? grown : again, 2, 2],
-      power: (broken ? 1 - ramp(.75, 1, snap) : q < BREAK ? grown : again),
-      hurt: broken ? ramp(0, .12, snap) : 0, swell: 1 + (broken ? snap * 2.2 : 0),
+      from: laptop.gate, over: desk.over, to: monitor.gate,
+      // It grows from the laptop. When the laptop drops off, the last stretch waits at the monitor and is met again.
+      span: q < BREAK ? [0, grown, 2, 2] : broken ? [0, 1, .5 - snap * .5, .5 + snap * .34] : q < BACK[1] ? [0, 1, again * .84, .84] : [over, 1, 2, 2],
+      power: q < BREAK ? grown : broken ? 1 - .5 * snap : q < BACK[1] ? .5 + .5 * again : over === 1 ? 0 : 1,
+      hurt: broken ? ramp(0, .1, snap) * (1 - soft(ramp(.45, 1, snap))) : 0, swell: 1 + (broken ? Math.sin(snap * Math.PI) * 1.3 : 0),
     },
   })
 }
@@ -246,6 +259,7 @@ const report = q => {
   const done = savedAt(q)
   put(percent, `${Math.floor(done * 100 + 1e-6)}%`)
   put(amount, (Math.floor(done * 300 + 1e-6) / 10).toFixed(1))
+  put(state, q >= BREAK && q < BACK[1] ? 'kept safe' : 'saved')
   saved.style.clipPath = `inset(0 ${(100 - done * 100).toFixed(2)}% 0 0)`
   sent.style.clipPath = `inset(0 ${Math.max(0, 100 - (done + sendingAt(q)) * 100).toFixed(2)}% 0 0)`
   sent.classList.toggle('lost', q >= BREAK && q < BACK[1])
@@ -262,11 +276,11 @@ const plain = () => {
   scene = null
   root.classList.remove('solid')
   for (const element of [title, hud, ...steps]) element.removeAttribute('style')
-  put(percent, '50%'); put(amount, '15.0')
+  put(percent, '50%'); put(amount, '15.0'); put(state, 'saved')
   for (const bar of [sent, saved]) bar.style.clipPath = ''
 }
 
-const GLIDE = .42, FASTEST = 1.5
+const GLIDE = .4, FASTEST = .85
 let now = 0, pace = 0, frame = 0, near = false, last = 0, stirred = 0, time = 0
 const goal = () => {
   const box = run.getBoundingClientRect()
@@ -291,6 +305,8 @@ const tick = stamp => {
   slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
   if (slow > 14 && ratio > .7) { ratio *= .85; slow = 0 }
   report(now)
+  // glide.js holds the page back while the film still has some catching up to do.
+  run.behind = aim - now
   if (scene) draw(now, time)
   frame = near && (now !== aim || stamp - stirred < 12000) ? requestAnimationFrame(tick) : 0
 }
@@ -317,10 +333,15 @@ const picture = async () => {
 }
 const prepare = () => making ??= (async () => {
   try {
-    const tools = await import('./scene.js')
+    const [tools, models] = await Promise.all([import('./scene.js'), import('./devices.js')])
     ;({ turn, join, move, blend } = tools)
-    scene = await tools.createScene(canvas)
-    if (!scene) return plain()
+    ;({ computers, LID, SCREEN, PANEL } = models)
+    ;({ laptop, monitor, on } = computers)
+    CELL = PANEL[0] / COLUMNS
+    const drawn = await tools.createScene(canvas)
+    if (!drawn) return plain()
+    drawn.setDetails(await models.drawDetails())
+    scene = drawn
     canvas.addEventListener('webglcontextlost', plain)
     await picture()
   } catch { plain() }

@@ -10,6 +10,8 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/resume.webp" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="assets/resume-night.webp" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -25,7 +27,8 @@
         <div class="promo violet">
           <b>Stop sending the same gigabytes twice</b>
           <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
@@ -41,7 +44,8 @@
         <div class="promo orange">
           <b>Built in public, one small change at a time</b>
           <a class="link" href="open-source.html">How to take part</a>
-          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
@@ -74,13 +78,14 @@
 </header>
 
 <main id="main">
-  <section class="top violet">
+  <section class="top violet" data-art="ribbon">
     <div class="wrap">
       <h1>Everything planned for Skiet</h1>
       <p class="lead">This is the list we're building from. The first test builds will have part of it, and 0.1.0 has to have all the essentials.</p>
       <div class="buttons"><a class="button" href="roadmap.html">See the order</a></div>
     </div>
-    <img src="assets/resume.webp" alt="" width="1600" height="900">
+    <img class="day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+    <img class="night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
   </section>
 
   <div class="section wrap side">
@@ -106,7 +111,8 @@
         <div class="banner">
           <h2>Resuming</h2>
           <p>The reason Skiet exists. A transfer should survive whatever happens to either computer.</p>
-          <img class="drift" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="drift day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="drift night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
         </div>
         <ul class="entries">
           <li data-need="must"><h3>Carry on after a drop</h3><p>The transfer waits, then continues when both computers can reach each other.</p></li>
@@ -122,7 +128,8 @@
         <div class="banner">
           <h2>Pairing</h2>
           <p>Two computers are introduced once. After that, they recognise each other.</p>
-          <img class="drift" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <ul class="entries">
           <li data-need="must"><h3>Find computers nearby</h3><p>They show up by name, even without internet access.</p></li>
@@ -138,7 +145,8 @@
         <div class="banner">
           <h2>Sending</h2>
           <p>Choose a computer, choose the files and send.</p>
-          <img class="drift" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="drift day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="drift night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
         <ul class="entries">
           <li data-need="must"><h3>Drag or choose files</h3><p>Drop one file or many onto a computer, or pick from a list.</p></li>
@@ -152,7 +160,8 @@
         <div class="banner">
           <h2>Receiving</h2>
           <p>You decide what arrives and where it goes.</p>
-          <img class="drift" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <ul class="entries">
           <li data-need="must"><h3>See it before it arrives</h3><p>Sender, file names and total size come first. Accept all, pick some or decline.</p></li>
@@ -166,7 +175,8 @@
         <div class="banner">
           <h2>Everyday use</h2>
           <p>The parts that make it pleasant to leave running.</p>
-          <img class="drift" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
         </div>
         <ul class="entries">
           <li data-need="must"><h3>Stays out of the way</h3><p>It lives in the tray or menu bar. Closing the window doesn't stop a transfer.</p></li>
@@ -222,7 +232,7 @@
       </ul>
     </div>
     <div class="base">
-      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <p>Free and open source. No trackers.</p>
       <div class="tabs modes" role="group" aria-label="Colour mode">
         <button type="button" data-mode="system">System</button>
         <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>
