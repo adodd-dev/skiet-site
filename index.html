@@ -41,7 +41,8 @@
         <div class="promo violet">
           <b>Stop sending the same gigabytes twice</b>
           <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
@@ -57,7 +58,8 @@
         <div class="promo orange">
           <b>Built in public, one small change at a time</b>
           <a class="link" href="open-source.html">How to take part</a>
-          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
@@ -97,16 +99,15 @@
       <h1 id="title">Send big files between your own computers</h1>
       <p class="lead">If the connection drops, Skiet keeps what arrived and sends only the rest.</p>
       <div class="buttons">
-        <a class="button" href="#recovery">Watch it recover</a>
+        <a class="button" href="#recovery">Watch it pick up again</a>
         <a class="button line" href="roadmap.html">See the roadmap</a>
       </div>
-      <p class="hero-note">In development for Windows, macOS and Linux</p>
     </div>
   </section>
 
   <section class="section show" aria-labelledby="show-title">
     <div class="wrap show-head">
-      <h2 id="show-title">One small window for every transfer</h2>
+      <h2 id="show-title">The plan is one small window for every transfer</h2>
       <div class="tabs" role="group" aria-label="Choose a preview">
         <button type="button" aria-current="true">Transfers</button>
         <button type="button">Devices</button>
@@ -142,7 +143,8 @@
               </div>
             </div>
           </div>
-          <img src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+          <img class="night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -169,7 +171,8 @@
               <div class="act"><button class="main" type="button" value="yes">They match</button><button type="button" value="no">They're different</button></div>
             </div>
           </div>
-          <img src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -200,7 +203,8 @@
               <div class="act"><button class="main" value="accept">Accept selected</button><button type="button" value="decline">Decline</button></div>
             </form>
           </div>
-          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -226,12 +230,12 @@
               </div>
             </div>
           </div>
-          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
       </li>
     </ul>
     <div class="wrap show-foot">
-      <p>This is the planned design, shown with example files.</p>
       <div>
         <button class="round" type="button" data-move="-1" aria-label="Previous preview" disabled><svg class="icon" aria-hidden="true"><use href="icons.svg#back"/></svg></button>
         <button class="round" type="button" data-move="1" aria-label="Next preview"><svg class="icon" aria-hidden="true"><use href="icons.svg#arrow"/></svg></button>
@@ -244,30 +248,31 @@
       <div class="story-view">
         <canvas aria-hidden="true"></canvas>
         <div class="wrap">
-          <h2 id="story-title">Close the lid halfway through</h2>
+          <h2 id="story-title">If a connection drops, nothing starts over</h2>
           <ol class="steps">
             <li>
-              <h3>A 30 GB video is on its way</h3>
-              <p>It goes straight to Desk-PC over your own network. Each piece is checked when it lands.</p>
+              <h3>Most transfers run straight through</h3>
+              <p>This 30 GB video goes to Desk-PC over your own network. Each piece is checked when it lands.</p>
             </li>
             <li>
-              <h3>The laptop goes to sleep</h3>
-              <p>The connection breaks at 15 GB. Desk-PC keeps every piece that passed. The few in the air are lost.</p>
+              <h3>An interruption can't undo it</h3>
+              <p>A closed lid, weak Wi-Fi or a loose cable can happen to anyone. Everything that has arrived stays safe.</p>
             </li>
             <li>
-              <h3>You open the lid again</h3>
-              <p>The computers find each other, compare notes and carry on from 15 GB.</p>
+              <h3>Then it simply continues</h3>
+              <p>Once the computers can reach each other again, Skiet sends only what is still missing.</p>
             </li>
             <li>
-              <h3>One piece doesn't add up</h3>
-              <p>Skiet fetches that piece again and leaves the rest alone.</p>
+              <h3>Every piece gets checked</h3>
+              <p>If one arrives damaged, Skiet fetches that piece again and leaves the rest alone.</p>
             </li>
           </ol>
         </div>
-        <img class="story-art" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="story-art day" src="assets/resume.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="story-art night" src="assets/resume-night.webp" alt="" width="1600" height="900" loading="lazy">
         <div class="hud">
           <p id="percent">50%</p>
-          <p class="num"><span id="amount">15.0</span> GB of 30 GB saved</p>
+          <p class="num"><span id="amount">15.0</span> GB of 30 GB <span id="state">saved</span></p>
           <div class="meter" aria-hidden="true"><i></i><i></i></div>
         </div>
       </div>
@@ -284,13 +289,15 @@
         <h2>Pair once</h2>
         <p>Compare three words when two computers first meet. After that they find each other whenever they share a network.</p>
         <a class="link" href="features.html#pairing">How pairing works</a>
-        <img class="drift" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift day" src="assets/pair.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/pair-night.webp" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art right orange" data-lean>
         <h2>Choose what comes in</h2>
         <p>Strangers always have to ask. Skiet won't replace a file you already have unless you say so.</p>
         <a class="link" href="features.html#receiving">How receiving works</a>
-        <img class="drift" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
       </article>
       <article class="art wide violet" data-lean>
         <div>
@@ -298,7 +305,8 @@
           <p>Files are encrypted on one computer and opened on the other. Skiet has no server in the middle and doesn't collect anything about you.</p>
           <a class="link" href="security.html">Read about security</a>
         </div>
-        <img class="drift" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="drift day" src="assets/sealed.webp" alt="" width="1600" height="900" loading="lazy">
+        <img class="drift night" src="assets/sealed-night.webp" alt="" width="1600" height="900" loading="lazy">
       </article>
     </div>
   </section>
@@ -318,9 +326,9 @@
   <section class="wrap" aria-labelledby="road-title">
     <h2 id="road-title">Where it's up to</h2>
     <ol class="road">
-      <li class="now"><h3><a href="roadmap.html#first">First transfer</a></h3><p>Two computers find each other and send a real file. Being worked on now.</p></li>
-      <li><h3><a href="roadmap.html#recovery">Recovery and pairing</a></h3><p>Transfers survive drops, sleep and restarts. Computers pair with matching words.</p></li>
-      <li><h3><a href="roadmap.html#release">First public release</a></h3><p>The finished desktop app, with history, settings and signed updates.</p></li>
+      <li class="now" data-milestone="0.1.0-alpha.1"><h3><a href="roadmap.html#first">First transfer</a></h3><p>Two computers find each other and send a real file.</p><p class="count" data-count></p></li>
+      <li data-milestone="0.1.0-alpha.2"><h3><a href="roadmap.html#recovery">Recovery and pairing</a></h3><p>Transfers survive drops, sleep and restarts. Computers pair with matching words.</p><p class="count" data-count></p></li>
+      <li data-milestone="0.1.0"><h3><a href="roadmap.html#release">First public release</a></h3><p>The finished desktop app, with history, settings and signed updates.</p><p class="count" data-count></p></li>
     </ol>
     <a class="button line" href="roadmap.html">Open the full roadmap</a>
   </section>
@@ -332,7 +340,8 @@
         <p>GitHub can email you when a test build comes out.</p>
         <a class="button" href="download.html#notify">Hear when it's ready</a>
       </div>
-      <img class="drift" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+      <img class="drift day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+      <img class="drift night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
     </article>
   </section>
 </main>
@@ -368,7 +377,7 @@
       </ul>
     </div>
     <div class="base">
-      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <p>Free and open source. No trackers.</p>
       <div class="tabs modes" role="group" aria-label="Colour mode">
         <button type="button" data-mode="system">System</button>
         <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>

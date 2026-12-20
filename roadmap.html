@@ -10,6 +10,8 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/bridge.webp" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="assets/bridge-night.webp" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -25,7 +27,8 @@
         <div class="promo violet">
           <b>Stop sending the same gigabytes twice</b>
           <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
@@ -41,7 +44,8 @@
         <div class="promo orange">
           <b>Built in public, one small change at a time</b>
           <a class="link" href="open-source.html">How to take part</a>
-          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="roadmap.html" aria-current="page"><b>Roadmap</b></a>
@@ -74,72 +78,78 @@
 </header>
 
 <main id="main">
-  <section class="top violet">
+  <section class="top violet" data-art="bridge">
     <div class="wrap">
       <h1>Two alphas, then the real thing</h1>
-      <p class="lead">Each step has to work on Windows, macOS and Linux before the next one starts. There are no dates, because we don't know them yet.</p>
+      <p class="lead">Each step has to work on Windows, macOS and Linux before the next one starts. Every block in the bridge is a task, and it drops into place when the task is done.</p>
+      <p class="lead" id="live" aria-live="polite" hidden></p>
     </div>
-    <img src="assets/logo.webp" alt="" width="900" height="900" class="upright">
+    <img class="day" src="assets/bridge.webp" alt="" width="1200" height="900" loading="lazy">
+    <img class="night" src="assets/bridge-night.webp" alt="" width="1200" height="900" loading="lazy">
   </section>
 
   <section class="plan" aria-label="Milestones">
     <div class="plan-run">
       <div class="plan-view">
         <nav class="wrap picks" aria-label="Choose a milestone">
-          <a href="#first" aria-current="true"><b>First transfer</b><span>Being worked on now</span></a>
-          <a href="#recovery"><b>Recovery and pairing</b><span>Next</span></a>
-          <a href="#release"><b>First public release</b><span>After the alphas</span></a>
+          <a href="#first" aria-current="true" data-milestone="0.1.0-alpha.1"><b>First transfer</b><span data-state>Being worked on now</span></a>
+          <a href="#recovery" data-milestone="0.1.0-alpha.2"><b>Recovery and pairing</b><span data-state>Next</span></a>
+          <a href="#release" data-milestone="0.1.0"><b>First public release</b><span data-state>Later</span></a>
         </nav>
         <ol class="track" tabindex="0" aria-label="Milestones in order">
-          <li class="slide" id="first">
+          <li class="slide" id="first" data-milestone="0.1.0-alpha.1">
             <article class="panel violet" data-lean>
               <div>
                 <p class="version">0.1.0-alpha.1</p>
                 <h2>Two computers find each other and send a real file</h2>
-                <p>It tests the foundations and isn't meant for everyday use.</p>
                 <ul class="prose">
                 <li>Works without internet access</li>
                 <li>One file, from start to finish</li>
                 <li>Every change tested on all three systems</li>
                 <li>A first description of how the computers talk</li>
                 </ul>
+                <div class="tally"><p data-count></p><div class="meter" aria-hidden="true"><i></i></div><ul class="tasks" data-tasks aria-label="Tasks" hidden></ul></div>
                 <a class="button" href="https://github.com/adodd-dev/skiet/milestone/1">Open the first alpha</a>
               </div>
-              <img src="assets/first.webp" alt="" width="1200" height="900">
+              <img class="day" src="assets/first.webp" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/first-night.webp" alt="" width="1200" height="900" loading="lazy">
             </article>
           </li>
-          <li class="slide" id="recovery">
+          <li class="slide" id="recovery" data-milestone="0.1.0-alpha.2">
             <article class="panel cyan" data-lean>
               <div>
                 <p class="version">0.1.0-alpha.2</p>
-                <h2>Cut the network, and the transfer carries on</h2>
-                <p>The part Skiet is for. The connection gets cut on purpose, again and again.</p>
+                <h2>A dropped connection picks up where it stopped</h2>
+                <p>We interrupt it in testing, again and again, to prove a transfer survives.</p>
                 <ul class="prose">
                 <li>Survives a drop, sleep or restart</li>
                 <li>Fetches only the pieces that fail their check</li>
                 <li>Pairs two computers by comparing words</li>
                 <li>Comes with a written list of threats</li>
                 </ul>
+                <div class="tally"><p data-count></p><div class="meter" aria-hidden="true"><i></i></div><ul class="tasks" data-tasks aria-label="Tasks" hidden></ul></div>
                 <a class="button" href="https://github.com/adodd-dev/skiet/milestone/2">Open the second alpha</a>
               </div>
-              <img src="assets/bridge.webp" alt="" width="1200" height="900">
+              <img class="day" src="assets/bridge.webp" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/bridge-night.webp" alt="" width="1200" height="900" loading="lazy">
             </article>
           </li>
-          <li class="slide" id="release">
+          <li class="slide" id="release" data-milestone="0.1.0">
             <article class="panel orange" data-lean>
               <div>
                 <p class="version">0.1.0</p>
                 <h2>The finished desktop app, for everyone</h2>
-                <p>New features stop before this point, and a release candidate goes out for testing first.</p>
                 <ul class="prose">
                 <li>History, settings and the tray or menu bar</li>
                 <li>Signed updates that wait for your approval</li>
                 <li>Works with a keyboard and a screen reader</li>
                 <li>Installers for Windows, macOS and Linux</li>
                 </ul>
+                <div class="tally"><p data-count></p><div class="meter" aria-hidden="true"><i></i></div><ul class="tasks" data-tasks aria-label="Tasks" hidden></ul></div>
                 <a class="button" href="https://github.com/adodd-dev/skiet/milestone/3">Open the release plan</a>
               </div>
-              <img src="assets/windows.webp" alt="" width="1200" height="900">
+              <img class="day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+              <img class="night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
             </article>
           </li>
         </ol>
@@ -186,7 +196,7 @@
       </ul>
     </div>
     <div class="base">
-      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <p>Free and open source. No trackers.</p>
       <div class="tabs modes" role="group" aria-label="Colour mode">
         <button type="button" data-mode="system">System</button>
         <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>

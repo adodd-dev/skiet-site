@@ -1,38 +1,45 @@
-// A small WebGL 2 renderer for the recovery scene: rounded boxes on a polished desk
+// A small WebGL 2 renderer for the recovery scene: rounded slabs on a polished desk
 // in front of a landscape. The landscape also lights the scene. There is no library.
 
-const FLOATS = 23 // position 3, rotation 4, half size 3, radius 1, colour 3, roughness 1, picture 4, glow 3, brightness 1
-const MAX = 420
-
-const transform = `
-layout(location=0) in vec3 corner; layout(location=1) in vec3 direction;
-layout(location=2) in vec3 place; layout(location=3) in vec4 turn; layout(location=4) in vec4 size;
-vec3 spin(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`
+const FLOATS = 24 // position 3, rotation 4, half size 3, bevel 1, colour 3, roughness 1, picture 4, glow 3, brightness 1, corner 1
 
 // Looks up the landscape in a direction, sharper or softer, in linear light.
 const surroundings = `
 uniform sampler2D picture; uniform float day;
+uniform vec4 lamps[3]; uniform vec3 lampColours[3];
 vec2 toward(vec3 d) { return vec2(atan(d.x, -d.z) / 1.7 + .5, clamp(.485 - asin(clamp(d.y, -1., 1.)) / 1.05, .03, .97)); }
 vec3 around(vec3 d, float soft) { return pow(textureLod(picture, toward(d), soft).rgb, vec3(2.2)); }
+vec3 lit(vec3 at, vec3 n) {
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < 3; i++) {
+    vec3 l = lamps[i].xyz - at; float far = dot(l, l);
+    sum += lampColours[i] * max(dot(n, l) * inversesqrt(far) * .8 + .2, 0.) * lamps[i].w / (1. + far * 1.3);
+  }
+  return sum;
+}
 vec3 finish(vec3 c) { c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
 float grain(vec2 p) { return (fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))) - .5) / 255.; }`
 
-const objectVertex = `#version 300 es
-${transform}
-layout(location=5) in vec4 tint; layout(location=6) in vec4 part; layout(location=7) in vec4 light;
+// A slab is thin along z. Its outline has round corners and its edges are bevelled.
+const slabVertex = `#version 300 es
+layout(location=0) in vec4 outline; layout(location=1) in vec4 profile;
+layout(location=2) in vec3 place; layout(location=3) in vec4 turn; layout(location=4) in vec4 size;
+layout(location=5) in vec4 tint; layout(location=6) in vec4 part; layout(location=7) in vec4 light; layout(location=8) in float corner;
 uniform mat4 view;
 out vec3 world, normal, inside; out vec4 colour, window, glow; out float facing;
+vec3 spin(vec3 v, vec4 q) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 void main() {
-  vec3 bend = min(vec3(size.w), size.xyz);
-  vec3 p = corner * (size.xyz - bend) + direction * bend;
-  world = spin(p, turn) + place; normal = spin(normalize(direction / max(bend, vec3(.0005))), turn);
-  colour = tint; window = part; glow = light; facing = direction.z; inside = p / size.xyz;
+  float round = min(corner, min(size.x, size.y)), bevel = min(size.w, min(size.z, round));
+  vec3 p = vec3((outline.xy * (size.xy - round) + outline.zw * (round - bevel + bevel * profile.x)) * profile.z, profile.w * (size.z - bevel) + profile.y * bevel);
+  vec3 n = profile.z > .5 ? vec3(outline.zw * profile.x, profile.y) : vec3(0., 0., profile.w);
+  world = spin(p, turn) + place; normal = spin(n, turn);
+  colour = tint; window = part; glow = light; facing = n.z; inside = p / size.xyz;
   gl_Position = view * vec4(world, 1.);
 }`
-const objectFragment = `#version 300 es
+const slabFragment = `#version 300 es
 precision highp float;
 in vec3 world, normal, inside; in vec4 colour, window, glow; in float facing;
-uniform vec3 eye;
+uniform vec3 eye; uniform sampler2D details;
 ${surroundings}
 out vec4 result;
 void main() {
@@ -44,12 +51,15 @@ void main() {
   shine += smoothstep(.86, .99, dot(r, normalize(vec3(.9, .25, .5)))) * mix(vec3(.5, .42, 1.1), vec3(.8), day) * .8;
   vec3 ambient = around(n, 8.) * mix(1.15, .95, day) + mix(vec3(.05, .06, .10), vec3(.30, .33, .38), day);
   float key = max(dot(n, normalize(vec3(-.4, .8, .55))), 0.);
-  vec3 body = colour.rgb * (ambient + key * mix(vec3(.5, .55, .8), vec3(1.25, 1.2, 1.15), day));
+  vec3 body = colour.rgb * (ambient + key * mix(vec3(.5, .55, .8), vec3(1.25, 1.2, 1.15), day) + lit(world, n) * mix(1., 1.8, metal));
   vec3 fresnel = mix(vec3(.04), colour.rgb, metal) + (1. - rough) * pow(1. - side, 5.) * .7;
   vec3 c = finish((body * mix(1., .42, metal) + shine * fresnel) * near);
-  if (window.z > 0.) {
-    vec2 at = window.xy + (vec2(inside.x, -inside.y) * .5 + .5) * window.zw;
-    c = mix(c, texture(picture, at).rgb, smoothstep(.6, .95, abs(facing)) * glow.a);
+  if (window.z != 0.) {
+    vec2 at = window.xy + (vec2(inside.x, -inside.y) * .5 + .5) * vec2(abs(window.z), window.w);
+    float face = smoothstep(.6, .95, abs(facing));
+    // Glass over the picture keeps a trace of the reflections.
+    if (window.z > 0.) c = mix(c, texture(picture, at).rgb + shine * (.012 + .5 * pow(1. - side, 4.)), face * glow.a);
+    else { vec4 mark = texture(details, at); c = mix(c, mark.rgb / max(mark.a, .004), mark.a * face * glow.a); }
   }
   result = vec4(c + glow.rgb + grain(gl_FragCoord.xy), 1.);
 }`
@@ -83,7 +93,7 @@ void main() {
 const deskFragment = `#version 300 es
 precision highp float;
 in vec3 world; uniform vec3 eye; uniform vec2 screen; uniform sampler2D mirror;
-uniform vec4 feet[3]; uniform vec4 shape[3];
+uniform vec4 feet[5]; uniform vec4 shape[5]; uniform vec4 ripple; uniform vec4 rippleColour;
 ${surroundings}
 out vec4 result;
 float shade(vec4 foot, vec4 form) {
@@ -102,13 +112,16 @@ void main() {
   }
   seen /= 9.;
   vec4 wash = textureLod(mirror, at + vec2(0., .02), 5.4);
-  float dark = 1.; for (int i = 0; i < 3; i++) dark *= 1. - shade(feet[i], shape[i]);
+  float dark = 1.; for (int i = 0; i < 5; i++) dark *= 1. - shade(feet[i], shape[i]);
   float fresnel = mix(.10, .16, day) + .84 * pow(1. - max(v.y, 0.), 4.);
   vec3 sky = around(r, 5.2);
   vec3 reflected = mix(sky, pow(max(seen.rgb, 0.), vec3(2.2)), clamp(seen.a, 0., 1.));
   vec3 stone = mix(vec3(.010, .013, .024), vec3(.33, .41, .50), day);
   vec3 c = stone * (mix(.9, 1.1, day) + .5 * around(vec3(0., 1., 0.), 8.)) * dark + reflected * fresnel * mix(.9, .8, day) * mix(1., dark, .35);
-  c += pow(wash.rgb, vec3(2.)) * mix(.20, .05, day);
+  c += pow(wash.rgb, vec3(2.)) * mix(.20, .05, day) + lit(world, vec3(0., 1., 0.)) * mix(.10, .16, day) * dark;
+  // A ring of light that runs out across the desk
+  float ring = (distance(world.xz, ripple.xy) - ripple.z) / (.10 + ripple.z * .10);
+  c += rippleColour.rgb * (exp(-ring * ring * 5.) + .35 * exp(-ring * ring * .7)) * ripple.w * mix(.75, .5, day) * mix(.5, 1., dark);
   float back = world.z + 3.6, edge = fwidth(world.z);
   c += sky * smoothstep(.09 + edge, .0, back) * .6;
   result = vec4(finish(c) + grain(gl_FragCoord.xy), 1.) * clamp(back / edge, 0., 1.);
@@ -126,20 +139,20 @@ precision highp float; in vec2 at; in float dark; out vec4 result;
 void main() { float d = max(0., 1. - dot(at, at)); result = vec4(0., 0., 0., d * d * dark); }`
 
 // The connection: a few fine threads that follow one arc and twist around each other
-const THREADS = 5, STEPS = 72
+const THREADS = 6, STEPS = 72
 const threadVertex = `#version 300 es
 uniform mat4 view; uniform vec2 screen; uniform vec3 from, over, to; uniform float time, swell;
 out float along, across, thread;
 vec3 path(float t) {
   vec3 p = mix(mix(from, over, t), mix(over, to, t), t);
-  float w = sin(t * 3.14159), a = thread * 1.2566 + t * 7. - time * .9;
+  float w = sin(t * 3.14159), a = thread * 1.0472 + t * 7. - time * .9;
   return p + vec3(.25 * cos(a), cos(a), sin(a)) * w * (.10 + .05 * sin(thread * 2.1 + time * .7)) * swell;
 }
 void main() {
   thread = float(gl_InstanceID); along = float(gl_VertexID / 2) / ${STEPS}.; across = float(gl_VertexID % 2) * 2. - 1.;
   vec4 a = view * vec4(path(along), 1.), b = view * vec4(path(along + .004), 1.);
   vec2 way = normalize((b.xy / b.w - a.xy / a.w) * screen);
-  float width = (gl_InstanceID == 0 ? 26. : 9.) * screen.y / 900. * 11. / a.w;
+  float width = (gl_InstanceID == 0 ? 26. : 9.) * screen.y / 900. * 11. / max(a.w, 3.);
   a.xy += vec2(-way.y, way.x) * across * width / screen * a.w;
   gl_Position = a;
 }`
@@ -162,24 +175,63 @@ void main() {
   result = vec4(c * a, a * mix(.25, 1., day));
 }`
 
-// Each face is a grid. Vertices near an edge bend outwards to round it.
-const roundedBox = () => {
-  const bend = 3, side = 2 * bend + 2, points = [], order = []
-  for (let face = 0; face < 6; face++) {
-    const axis = face >> 1, sign = face & 1 ? 1 : -1, first = points.length / 6
-    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
-      const along = i => i <= bend ? [-1, -Math.tan(Math.PI / 4 * (1 - i / bend))] : [1, Math.tan(Math.PI / 4 * (i - bend - 1) / bend)]
-      const [cornerX, leanX] = along(x), [cornerY, leanY] = along(y), length = Math.hypot(leanX, leanY, 1)
-      const corner = [], lean = []
-      corner[axis] = sign; lean[axis] = sign / length
-      corner[(axis + 1) % 3] = cornerX; lean[(axis + 1) % 3] = leanX / length
-      corner[(axis + 2) % 3] = cornerY; lean[(axis + 2) % 3] = leanY / length
-      points.push(...corner, ...lean)
-      if (x < side - 1 && y < side - 1) {
-        const a = first + y * side + x, b = a + 1, c = a + side, d = c + 1
-        order.push(...(sign > 0 ? [a, b, d, a, d, c] : [a, d, b, a, c, d]))
-      }
-    }
+// Light trails behind flying pieces. Each one is a short chain of straight parts.
+const trailVertex = `#version 300 es
+layout(location=0) in vec4 start; layout(location=1) in vec4 finish; layout(location=2) in float hue;
+uniform mat4 view; uniform vec2 screen; out float across, strength, colour;
+void main() {
+  float end = float(gl_VertexID / 2); across = float(gl_VertexID % 2) * 2. - 1.;
+  vec4 a = view * vec4(start.xyz, 1.), b = view * vec4(finish.xyz, 1.), p = mix(a, b, end);
+  vec2 way = normalize((b.xy / b.w - a.xy / a.w) * screen + vec2(.0001));
+  strength = mix(start.w, finish.w, end); colour = hue;
+  p.xy += vec2(-way.y, way.x) * across * (3. + 15. * strength) * screen.y / 900. * 9. / max(p.w, 3.) / screen * p.w;
+  gl_Position = p;
+}`
+const trailFragment = `#version 300 es
+precision highp float; in float across, strength, colour; uniform float day; out vec4 result;
+void main() {
+  vec3 c = mix(vec3(.50, .42, 1.), vec3(.22, .86, .96), colour);
+  float a = exp(-across * across * 5.) * (1. - across * across) * strength * strength * mix(.55, .8, day);
+  result = vec4(mix(c, vec3(1.), .35 * strength * (1. - day)) * a, a * mix(.1, .9, day));
+}`
+
+// Dust that drifts through the light
+const DUST = 120
+const dustVertex = `#version 300 es
+uniform mat4 view; uniform vec2 screen; uniform float time; out float bright;
+float h(float n) { return fract(sin(n * 91.7) * 43758.5453); }
+void main() {
+  float n = float(gl_VertexID) + 1.;
+  vec3 p = vec3((h(n) - .5) * 15., fract(h(n * 2.3) + time * (.006 + .01 * h(n * 5.1))) * 5.4, -2.6 + h(n * 3.7) * 9.);
+  p.x += sin(time * .23 + n) * .3; p.z += cos(time * .19 + n * 1.7) * .3;
+  gl_Position = view * vec4(p, 1.);
+  float near = abs(gl_Position.w - 8.) / 8.;
+  gl_PointSize = clamp((1.4 + near * 7.) * screen.y / 900., 1., 22.);
+  bright = (.16 + .5 * h(n * 7.9)) / (1. + near * near * 9.) * smoothstep(.0, .5, p.y) * smoothstep(5.4, 4., p.y) * smoothstep(1., 2.4, gl_Position.w);
+}`
+const dustFragment = `#version 300 es
+precision highp float; in float bright; uniform float day; out vec4 result;
+void main() {
+  float d = length(gl_PointCoord - .5) * 2., a = smoothstep(1., .55, d) * bright;
+  result = vec4(mix(vec3(.62, .70, 1.), vec3(1.), day) * a, a * day * .6);
+}`
+
+// Rings of points from the front face, round the edge, to the back face.
+const slabMesh = (corners, bevels) => {
+  const points = [], order = [], rings = []
+  for (let i = 0; i <= bevels; i++) rings.push([1, Math.PI / 2 * (1 - i / bevels)])
+  for (let i = 0; i <= bevels; i++) rings.push([-1, -Math.PI / 2 * i / bevels])
+  const round = 4 * (corners + 1)
+  for (const [side, angle] of rings) for (let i = 0; i < round; i++) {
+    const quarter = Math.floor(i / (corners + 1)), a = (quarter + i % (corners + 1) / corners) * Math.PI / 2
+    points.push(quarter === 1 || quarter === 2 ? -1 : 1, quarter > 1 ? -1 : 1, Math.cos(a), Math.sin(a), Math.cos(angle), Math.sin(angle), 1, side)
+  }
+  const front = rings.length * round, back = front + 1, last = (rings.length - 1) * round
+  points.push(0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, -1, 0, -1)
+  for (let i = 0; i < round; i++) {
+    const j = (i + 1) % round
+    order.push(front, i, j, back, last + j, last + i)
+    for (let k = 0; k < last; k += round) order.push(k + i, k + round + i, k + j, k + j, k + round + i, k + round + j)
   }
   return [new Float32Array(points), new Uint16Array(order)]
 }
@@ -210,17 +262,21 @@ export const blend = (a, b, t) => {
   return unit(a.map((n, i) => n + (b[i] * sign - n) * t))
 }
 
-export async function createScene(canvas) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' })
+// bare: only the slabs, on a see-through canvas, without the desk and the landscape behind them
+export async function createScene(canvas, bare = false) {
+  const gl = canvas.getContext('webgl2', { alpha: bare, antialias: true, powerPreference: 'high-performance' })
   if (!gl) return null
   // Compile one part at a time with pauses in between, so the page keeps moving meanwhile.
   // Asking for a result too early freezes the page until it is there. Browsers without
   // the extension, such as Firefox, say when the work before a fence is finished.
   const later = gl.getExtension('KHR_parallel_shader_compile')
   const pause = time => new Promise(done => setTimeout(done, time))
-  const sources = { objects: [objectVertex, objectFragment], desk: [deskVertex, deskFragment], cover: [coverVertex, coverFragment], threads: [threadVertex, threadFragment], spots: [spotVertex, spotFragment] }
+  const sources = {
+    objects: [slabVertex, slabFragment], desk: [deskVertex, deskFragment], cover: [coverVertex, coverFragment],
+    threads: [threadVertex, threadFragment], spots: [spotVertex, spotFragment], trails: [trailVertex, trailFragment], dust: [dustVertex, dustFragment],
+  }
   const use = {}
-  for (const name in sources) {
+  for (const name of bare ? ['objects'] : Object.keys(sources)) {
     const program = gl.createProgram()
     sources[name].forEach((source, i) => {
       const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)
@@ -246,64 +302,82 @@ export async function createScene(canvas) {
     await pause(40)
   }
 
-  const [points, order] = roundedBox()
-  const shape = gl.createVertexArray(), empty = gl.createVertexArray(), marks = gl.createVertexArray()
-  gl.bindVertexArray(shape)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0)
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12)
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW)
-  const boxes = new Float32Array(MAX * FLOATS), boxBuffer = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, boxBuffer)
-  gl.bufferData(gl.ARRAY_BUFFER, boxes.byteLength, gl.DYNAMIC_DRAW)
-  let offset = 0
-  ;[3, 4, 4, 4, 4, 4].forEach((count, i) => {
-    gl.enableVertexAttribArray(i + 2)
-    gl.vertexAttribPointer(i + 2, count, gl.FLOAT, false, FLOATS * 4, offset)
-    gl.vertexAttribDivisor(i + 2, 1)
-    offset += count * 4
-  })
-  const spots = new Float32Array(64 * 4), spotBuffer = gl.createBuffer()
+  // Attributes that change once per slab, spot or trail
+  const perItem = (list, counts, first) => {
+    const buffer = gl.createBuffer(), stride = counts.reduce((sum, n) => sum + n) * 4
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, list.byteLength, gl.DYNAMIC_DRAW)
+    let offset = 0
+    counts.forEach((count, i) => {
+      gl.enableVertexAttribArray(first + i)
+      gl.vertexAttribPointer(first + i, count, gl.FLOAT, false, stride, offset)
+      gl.vertexAttribDivisor(first + i, 1)
+      offset += count * 4
+    })
+    return buffer
+  }
+  const group = (max, corners, bevels) => {
+    const [points, order] = slabMesh(corners, bevels), shape = gl.createVertexArray(), list = new Float32Array(max * FLOATS)
+    gl.bindVertexArray(shape)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW)
+    for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16) }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW)
+    return { max, shape, list, corners: order.length, buffer: perItem(list, [3, 4, 4, 4, 4, 4, 1], 2), count: 0, plain: 0 }
+  }
+  const fine = group(64, 10, 4), coarse = group(340, 3, 2), empty = gl.createVertexArray()
+  const marks = gl.createVertexArray(), spots = new Float32Array(64 * 4)
   gl.bindVertexArray(marks)
-  gl.bindBuffer(gl.ARRAY_BUFFER, spotBuffer)
-  gl.bufferData(gl.ARRAY_BUFFER, spots.byteLength, gl.DYNAMIC_DRAW)
-  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(0, 1)
+  const spotBuffer = perItem(spots, [4], 0)
+  const tails = gl.createVertexArray(), trails = new Float32Array(320 * 9)
+  gl.bindVertexArray(tails)
+  const trailBuffer = perItem(trails, [4, 4, 1], 0)
 
-  const picture = gl.createTexture(), mirror = gl.createTexture()
+  const picture = gl.createTexture(), mirror = gl.createTexture(), details = gl.createTexture()
   const mirrorTarget = gl.createFramebuffer(), mirrorDepth = gl.createRenderbuffer()
   const sharper = gl.getExtension('EXT_texture_filter_anisotropic')
-  let count = 0, marked = 0, plain = 0, mirrorWidth = 0, mirrorHeight = 0
+  let marked = 0, trailed = 0, mirrorWidth = 0, mirrorHeight = 0
+  const load = (texture, image, aside) => {
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, aside)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+  }
+  const add = (set, place, rotation, half, corner, bevel, tint, rough, part, glow) => {
+    if (set.count >= set.max) return
+    const at = set.count++ * FLOATS, list = set.list
+    list.set(place, at); list.set(rotation, at + 3); list.set(half, at + 7); list[at + 10] = bevel
+    list.set(tint, at + 11); list[at + 14] = rough
+    if (part) list.set(part, at + 15); else list.fill(0, at + 15, at + 19)
+    if (glow) list.set(glow, at + 19); else list.fill(0, at + 19, at + 23)
+    list[at + 23] = corner
+  }
 
   return {
     gl,
-    setPicture(image) {
-      gl.bindTexture(gl.TEXTURE_2D, picture)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 4)
+    setPicture(image) { load(picture, image, gl.MIRRORED_REPEAT) },
+    // Small drawings such as key letters. A slab shows one when the width of its part is negative.
+    setDetails(image) {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+      load(details, image, gl.CLAMP_TO_EDGE)
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     },
-    begin() { count = marked = plain = 0 },
-    // Boxes added after this are left out of the reflection.
-    small() { plain = count },
-    box(place, rotation, half, radius, tint, rough, part, glow) {
-      if (count >= MAX) return
-      const at = count++ * FLOATS
-      boxes.set(place, at); boxes.set(rotation, at + 3); boxes.set(half, at + 7); boxes[at + 10] = radius
-      boxes.set(tint, at + 11); boxes[at + 14] = rough
-      if (part) boxes.set(part, at + 15); else boxes.fill(0, at + 15, at + 19)
-      if (glow) boxes.set(glow, at + 19); else boxes.fill(0, at + 19, at + 23)
-    },
+    begin() { marked = trailed = 0; for (const set of [fine, coarse]) set.count = set.plain = 0 },
+    // Slabs added after this are left out of the reflection.
+    small() { for (const set of [fine, coarse]) set.plain = set.count },
+    slab(...slab) { add(fine, ...slab) },
+    piece(...slab) { add(coarse, ...slab) },
     spot(x, z, size, dark) { if (marked < 64) spots.set([x, z, size, dark], marked++ * 4) },
-    draw({ eye, target, zoom, day, ratio, thread, feet, forms }) {
+    trail(from, to, weak, strong, hue) { if (trailed < 320) trails.set([...from, weak, ...to, strong, hue], trailed++ * 9) },
+    draw({ eye, target, roll, zoom, day, ratio, thread, feet, forms, lamps, lampColours, ripple, rippleColour, time }) {
       const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio)
       if (!width || !height) return
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-      if (mirrorWidth !== width >> 1 || mirrorHeight !== height >> 1) {
+      if (!bare && (mirrorWidth !== width >> 1 || mirrorHeight !== height >> 1)) {
         mirrorWidth = width >> 1; mirrorHeight = height >> 1
         gl.bindTexture(gl.TEXTURE_2D, mirror)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, mirrorWidth, mirrorHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
@@ -315,31 +389,47 @@ export async function createScene(canvas) {
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mirror, 0)
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, mirrorDepth)
       }
-      const aspect = width / height, back = unit(eye.map((n, i) => n - target[i])), right = unit(cross([0, 1, 0], back)), up = cross(back, right)
+      const aspect = width / height, back = unit(eye.map((n, i) => n - target[i])), level = unit(cross([0, 1, 0], back)), over = cross(back, level)
+      const right = level.map((n, i) => n * Math.cos(roll) + over[i] * Math.sin(roll)), up = cross(back, right)
       const slide = a => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2])
       const near = .15, far = 90
       const lens = new Float32Array([zoom / aspect, 0, 0, 0, 0, zoom, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0])
       const view = multiply(lens, new Float32Array([right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, slide(right), slide(up), slide(back), 1]))
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, boxBuffer)
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, boxes, 0, count * FLOATS)
+      for (const set of [fine, coarse]) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, set.buffer)
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, set.list, 0, set.count * FLOATS)
+      }
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, details)
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null)
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, picture)
       gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true)
+      const light = at => {
+        gl.uniform1f(at.day, day); gl.uniform1i(at.picture, 0)
+        gl.uniform4fv(at.lamps, lamps); gl.uniform3fv(at.lampColours, lampColours)
+      }
       const objects = (matrix, from, amount) => {
         const at = use.objects()
-        gl.bindVertexArray(shape)
         gl.uniformMatrix4fv(at.view, false, matrix)
-        gl.uniform3fv(at.eye, from); gl.uniform1f(at.day, day); gl.uniform1i(at.picture, 0)
-        gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, amount)
+        gl.uniform3fv(at.eye, from); gl.uniform1i(at.details, 2); light(at)
+        for (const set of [fine, coarse]) {
+          gl.bindVertexArray(set.shape)
+          gl.drawElementsInstanced(gl.TRIANGLES, set.corners, gl.UNSIGNED_SHORT, 0, set[amount])
+        }
       }
 
-      // The reflection: the same boxes upside down, at half the size
+      if (bare) {
+        gl.viewport(0, 0, width, height)
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+        return objects(view, eye, 'count')
+      }
+
+      // The reflection: the same slabs upside down, at half the size
       gl.bindFramebuffer(gl.FRAMEBUFFER, mirrorTarget)
       gl.viewport(0, 0, mirrorWidth, mirrorHeight)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.frontFace(gl.CW)
-      objects(multiply(view, MIRROR), [eye[0], -eye[1], eye[2]], plain || count)
+      objects(multiply(view, MIRROR), [eye[0], -eye[1], eye[2]], 'plain')
       gl.frontFace(gl.CCW)
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror); gl.generateMipmap(gl.TEXTURE_2D)
 
@@ -356,9 +446,10 @@ export async function createScene(canvas) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       at = use.desk()
       gl.uniformMatrix4fv(at.view, false, view)
-      gl.uniform3fv(at.eye, eye); gl.uniform2f(at.screen, width, height); gl.uniform1f(at.day, day)
-      gl.uniform1i(at.picture, 0); gl.uniform1i(at.mirror, 1)
+      gl.uniform3fv(at.eye, eye); gl.uniform2f(at.screen, width, height); light(at)
+      gl.uniform1i(at.mirror, 1)
       gl.uniform4fv(at.feet, feet); gl.uniform4fv(at.shape, forms)
+      gl.uniform4fv(at.ripple, ripple); gl.uniform4fv(at.rippleColour, rippleColour)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       if (marked) {
         gl.bindVertexArray(marks)
@@ -369,20 +460,32 @@ export async function createScene(canvas) {
       }
 
       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE)
-      objects(view, eye, count)
+      objects(view, eye, 'count')
 
+      // Everything that only adds light comes last.
+      gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.depthMask(false)
+      if (trailed) {
+        gl.bindVertexArray(tails)
+        gl.bindBuffer(gl.ARRAY_BUFFER, trailBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, trails, 0, trailed * 9)
+        at = use.trails()
+        gl.uniformMatrix4fv(at.view, false, view); gl.uniform2f(at.screen, width, height); gl.uniform1f(at.day, day)
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, trailed)
+      }
+      gl.bindVertexArray(empty)
       if (thread.power > 0) {
-        gl.bindVertexArray(empty)
-        gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.depthMask(false)
         at = use.threads()
         gl.uniformMatrix4fv(at.view, false, view); gl.uniform2f(at.screen, width, height)
         gl.uniform3fv(at.from, thread.from); gl.uniform3fv(at.over, thread.over); gl.uniform3fv(at.to, thread.to)
         gl.uniform4fv(at.span, thread.span)
-        gl.uniform1f(at.time, thread.time); gl.uniform1f(at.power, thread.power); gl.uniform1f(at.hurt, thread.hurt)
+        gl.uniform1f(at.time, time); gl.uniform1f(at.power, thread.power); gl.uniform1f(at.hurt, thread.hurt)
         gl.uniform1f(at.swell, thread.swell); gl.uniform1f(at.day, day)
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, STEPS * 2 + 2, THREADS)
-        gl.depthMask(true)
       }
+      at = use.dust()
+      gl.uniformMatrix4fv(at.view, false, view); gl.uniform2f(at.screen, width, height)
+      gl.uniform1f(at.time, time); gl.uniform1f(at.day, day)
+      gl.drawArrays(gl.POINTS, 0, DUST)
+      gl.depthMask(true)
     },
   }
 }

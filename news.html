@@ -10,6 +10,8 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
   <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/windows.webp" as="image" media="(prefers-color-scheme: light)">
+  <link rel="preload" href="assets/windows-night.webp" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
@@ -25,7 +27,8 @@
         <div class="promo violet">
           <b>Stop sending the same gigabytes twice</b>
           <a class="link" href="index.html#recovery">See how it recovers</a>
-          <img src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="day" src="assets/logo.webp" alt="" width="900" height="900" loading="lazy">
+          <img class="night" src="assets/logo-night.webp" alt="" width="900" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="features.html#resuming"><b>Resuming</b></a>
@@ -41,7 +44,8 @@
         <div class="promo orange">
           <b>Built in public, one small change at a time</b>
           <a class="link" href="open-source.html">How to take part</a>
-          <img src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.webp" alt="" width="1200" height="900" loading="lazy">
+          <img class="night" src="assets/receive-night.webp" alt="" width="1200" height="900" loading="lazy">
         </div>
         <div class="menu">
           <a href="roadmap.html"><b>Roadmap</b></a>
@@ -74,9 +78,13 @@
 </header>
 
 <main id="main">
-  <section class="plain wrap">
-    <h1>What's new</h1>
-    <p class="lead">Progress, newest first. Release notes will go here once there are releases.</p>
+  <section class="top orange" data-art="windows">
+    <div class="wrap">
+      <h1>What's new</h1>
+      <p class="lead">Progress, newest first. Release notes will go here once there are releases.</p>
+    </div>
+    <img class="day" src="assets/windows.webp" alt="" width="1200" height="900" loading="lazy">
+    <img class="night" src="assets/windows-night.webp" alt="" width="1200" height="900" loading="lazy">
   </section>
 
   <section class="section wrap" aria-label="Updates">
@@ -148,7 +156,7 @@
       </ul>
     </div>
     <div class="base">
-      <p>Free under the MIT or Apache 2.0 licence. This site has no trackers.</p>
+      <p>Free and open source. No trackers.</p>
       <div class="tabs modes" role="group" aria-label="Colour mode">
         <button type="button" data-mode="system">System</button>
         <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="icons.svg#sun"/></svg>Light</button>

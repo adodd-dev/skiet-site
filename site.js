@@ -1,3 +1,6 @@
+import { glide, ways, arriving } from './glide.js'
+import { burst, rehearse, wave, WAVE } from './blocks.js'
+
 const root = document.documentElement
 const night = matchMedia('(prefers-color-scheme: dark)')
 const store = (key, value) => {
@@ -13,28 +16,25 @@ const label = () => {
 }
 
 const clamp = (low, x, high) => Math.min(high, Math.max(low, x))
-// The page as a grid of squares that flip over one after another, nearest to (x, y) first.
-// Returns two sets of outlines: the squares already showing the new mode, and the coloured backs passing over them.
-const flips = (x, y) => {
-  const size = Math.max(48, Math.ceil(Math.sqrt(innerWidth * innerHeight / 200))), steps = 18, share = .34
-  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-  const cells = []
-  for (let top = 0; top < innerHeight + size; top += size) {
-    for (let left = 0; left < innerWidth; left += size) {
-      const away = Math.hypot(left + size / 2 - x, top + size / 2 - y) / far
-      cells.push([left, top, clamp(0, away * .86 + Math.random() * .14, 1) * (1 - share)])
-    }
-  }
-  const outline = (time, width) => `path("${cells.map(([left, top, start]) => {
-    const w = (size + 1) * width(clamp(0, (time - start) / share, 1))
-    return `M${(left + (size - w) / 2).toFixed(1)} ${(top + (size - w) / 2).toFixed(1)}h${w.toFixed(1)}v${w.toFixed(1)}h${(-w).toFixed(1)}z`
-  }).join('')}")`
-  const times = Array.from({ length: steps + 1 }, (_, i) => i / steps)
-  return {
-    page: times.map(time => outline(time, t => clamp(0, (t - .3) / .2, 1))),
-    back: times.map(time => outline(time, t => t < .5 ? clamp(0, t / .4, 1) : clamp(0, (1 - t) / .42, 1))),
+const appear = [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }]
+const rise = (element, delay = 0, duration = 360) => element.animate(appear, { duration, delay, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' })
+
+// Pictures come in two lights. The ones for the current mode load early, the others when the mode button is pointed at.
+const ART = ['bridge', 'first', 'logo', 'pair', 'receive', 'resume', 'sealed', 'windows']
+const fetched = new Set()
+const warm = dark => {
+  for (const name of [...ART.map(art => dark ? `${art}-night` : art), ...document.querySelector('.hero') ? [dark ? 'dusk' : 'dawn'] : []]) {
+    if (!fetched.has(name)) new Image().src = new URL(`assets/${name}.webp`, import.meta.url)
+    fetched.add(name)
   }
 }
+const decoded = () => Promise.race([
+  Promise.all([...document.querySelectorAll(isDark() ? 'img.night' : 'img.day')].filter(image => {
+    const box = image.getBoundingClientRect()
+    return box.width && box.bottom > 0 && box.top < innerHeight
+  }).map(image => { image.loading = 'eager'; return image.decode().catch(() => {}) })),
+  new Promise(done => setTimeout(done, 250)),
+])
 let change
 const choose = (mode, from) => {
   const apply = () => {
@@ -47,22 +47,20 @@ const choose = (mode, from) => {
   const before = isDark(), after = mode === 'system' ? night.matches : mode === 'dark'
   if (before === after || !document.startViewTransition) return apply()
   const box = from.getBoundingClientRect()
-  const { page, back } = flips(box.left + box.width / 2, box.top + box.height / 2)
-  const sheet = document.createElement('div')
-  sheet.className = 'flip'
-  document.querySelector('.flip')?.remove()
+  const { canvas, play, outlines } = wave(box.left + box.width / 2, box.top + box.height / 2, after)
+  document.querySelector('.wave')?.remove()
   root.classList.add('swapping')
   const mine = change = document.startViewTransition(() => {
     apply()
-    document.body.append(sheet)
+    document.body.append(canvas)
+    return decoded()
   })
   mine.ready.then(() => {
-    const timing = { duration: 820, fill: 'both' }
-    root.animate({ clipPath: page }, { ...timing, pseudoElement: '::view-transition-new(root)' })
-    root.animate({ clipPath: back }, { ...timing, pseudoElement: '::view-transition-group(flip)' })
+    root.animate({ clipPath: outlines }, { duration: WAVE, fill: 'both', pseudoElement: '::view-transition-new(root)' })
+    play()
   }).catch(() => {})
   mine.finished.finally(() => {
-    sheet.remove()
+    canvas.remove()
     if (mine !== change) return
     change = null
     root.classList.remove('swapping')
@@ -75,7 +73,9 @@ root.addEventListener('click', event => {
   change.skipTransition()
 })
 for (const mode of modes) mode.addEventListener('click', () => choose(mode.dataset.mode, mode))
-document.querySelector('.theme').addEventListener('click', event => {
+const switcher = document.querySelector('.theme')
+for (const name of ['pointerenter', 'focus']) switcher.addEventListener(name, () => warm(!isDark()))
+switcher.addEventListener('click', event => {
   const next = isDark() ? 'light' : 'dark'
   choose(next === (night.matches ? 'dark' : 'light') ? 'system' : next, event.currentTarget)
 })
@@ -96,27 +96,26 @@ for (const button of document.querySelectorAll('.button, .round')) {
   button.addEventListener('pointerleave', () => { button.style.translate = '' })
 }
 
-// A press knocks a few small pieces loose.
-const scatter = (x, y) => {
-  for (let i = 0; i < 9; i++) {
-    const piece = document.createElement('i'), size = 5 + Math.random() * 6
-    const angle = (i + Math.random()) / 9 * Math.PI * 2, reach = 34 + Math.random() * 40
-    piece.className = 'spark'
-    piece.style.cssText = `width: ${size}px; height: ${size}px; background: var(--color-${['violet', 'cyan', 'coral'][i % 3]})`
-    document.body.append(piece)
-    const at = (dx, dy, spin, scale) => `translate(${x - size / 2 + dx}px, ${y - size / 2 + dy}px) rotate(${spin}deg) scale(${scale})`
-    const dx = Math.cos(angle) * reach, dy = Math.sin(angle) * reach
-    piece.animate([
-      { transform: at(0, 0, 0, 1), opacity: 1, easing: 'cubic-bezier(.16, 1, .3, 1)' },
-      { transform: at(dx, dy, 120, 1), opacity: 1, offset: .55, easing: 'ease-in' },
-      { transform: at(dx * 1.1, dy + 26, 200, .3), opacity: 0 },
-    ], 620).finished.finally(() => piece.remove())
-  }
-}
-addEventListener('pointerdown', event => {
-  if (event.button || !event.target.closest?.(':is(.button, .round:not(.theme), .act button, .show-head .tabs button):not(:disabled)')) return
-  scatter(event.clientX, event.clientY)
-})
+// Blocks fly only for the main button and when something in a preview succeeds.
+const cheer = button => { const box = button.getBoundingClientRect(); burst(box.left + box.width / 2, box.top + box.height / 2) }
+document.querySelector('.hero .button:not(.line)')?.addEventListener('click', event => cheer(event.currentTarget))
+
+// Holding a finger on something doesn't open menus, and nothing can be dragged off the page.
+let touched = false
+addEventListener('pointerdown', event => { touched = event.pointerType === 'touch' }, { capture: true, passive: true })
+addEventListener('contextmenu', event => (touched || event.target.closest?.('button, img, canvas')) && event.preventDefault())
+addEventListener('dragstart', event => event.preventDefault())
+
+// Once this page is ready, fetch what the visitor is likely to open next.
+addEventListener('load', () => setTimeout(() => {
+  rehearse()
+  if (navigator.connection?.saveData) return
+  warm(isDark())
+  for (const image of document.querySelectorAll(isDark() ? 'img.night' : 'img.day')) image.loading = 'eager'
+  const here = location.pathname.replace(/index\.html$/, '')
+  const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path.replace(/index\.html$/, '') !== here))
+  for (const href of next) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
+}, 1800))
 
 // Close an open menu after following a link within the page
 for (const menu of document.querySelectorAll('.mega')) {
@@ -136,7 +135,7 @@ if (notice) {
   })
 }
 
-// Sliding panels. The browser does the scrolling, so touch and trackpads work as usual.
+// Sliding panels. Touch and trackpads scroll them as usual.
 // On the roadmap in a large window, the page's own scroll moves them instead.
 const track = document.querySelector('.track')
 if (track) {
@@ -146,10 +145,11 @@ if (track) {
   const run = document.querySelector('.plan-run')
   const pinned = () => run && getComputedStyle(track).overflowX === 'clip'
   let at = 0
-  const show = (index, behavior = 'smooth') => {
-    if (!pinned()) return track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior })
-    const box = run.getBoundingClientRect()
-    scrollTo({ top: scrollY + box.top + index / (slides.length - 1) * (box.height - innerHeight), behavior })
+  const show = (index, instant) => {
+    const box = run?.getBoundingClientRect(), along = pinned()
+    const place = along ? scrollY + box.top + index / (slides.length - 1) * (box.height - innerHeight) : slides[index].offsetLeft - slides[0].offsetLeft
+    if (instant) (along ? root : track).scrollTo({ [along ? 'top' : 'left']: place, behavior: 'instant' })
+    else return along ? glide(place) : glide(place, track, 'left')
   }
   const mark = index => {
     at = index
@@ -168,16 +168,18 @@ if (track) {
   // Tabbing to a link in a panel that is off screen brings the panel in.
   track.addEventListener('focusin', event => {
     const index = slides.findIndex(slide => slide.contains(event.target))
-    if (pinned() && index >= 0 && index !== at && event.target.matches(':focus-visible')) show(index, 'instant')
+    if (pinned() && index >= 0 && index !== at && event.target.matches(':focus-visible')) show(index, true)
   })
   const watch = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) mark(slides.indexOf(entry.target))
   }, { root: track, threshold: .6 })
   slides.forEach(slide => watch.observe(slide))
-  const linked = slides.findIndex(slide => slide.id && `#${slide.id}` === location.hash)
+  const arrive = () => scrollY + run.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop)
+  slides.forEach((slide, i) => slide.id && ways.set(`#${slide.id}`, async () => (pinned() || await glide(arrive())) && show(i)))
+  const linked = arriving ? -1 : slides.findIndex(slide => slide.id && `#${slide.id}` === location.hash)
   if (linked >= 0) addEventListener('load', () => requestAnimationFrame(() => {
-    if (!pinned()) run.scrollIntoView({ behavior: 'instant' })
-    show(linked, 'instant')
+    if (!pinned()) scrollTo({ top: arrive(), behavior: 'instant' })
+    show(linked, true)
   }))
 }
 
@@ -187,15 +189,22 @@ const preview = (name, setup) => {
   if (app) setup(app, app.querySelector('.win-title'), app.querySelector('small'), [...app.querySelectorAll('.act button')])
 }
 
+const say = (element, text) => {
+  if (element.textContent === text) return
+  element.textContent = text
+  rise(element)
+}
+
 preview('transfer', (app, title, detail, [pause, cancel]) => {
   const file = 'Alpine.mov'
   let saved = 19.2, state = 'sending', near = false
-  const say = {
+  const lines = {
     sending: `Sending ${file} to Desk-PC`, paused: `Paused ${file}`,
     cancelled: `Cancelled ${file}`, sent: `Sent ${file} to Desk-PC`,
   }
   const show = next => {
-    if (next !== state) title.textContent = say[state = next]
+    if (next !== state) say(title, lines[state = next])
+    app.dataset.state = state
     const over = state === 'sent' || state === 'cancelled'
     pause.textContent = over ? 'Start again' : state === 'paused' ? 'Resume' : 'Pause'
     cancel.disabled = over
@@ -208,6 +217,7 @@ preview('transfer', (app, title, detail, [pause, cancel]) => {
     show(state === 'sending' ? 'paused' : 'sending')
   })
   cancel.addEventListener('click', () => { show('cancelled'); pause.focus() })
+  show('sending')
   new IntersectionObserver(([entry]) => { near = entry.isIntersecting }, { threshold: .6 }).observe(app)
   setInterval(() => {
     if (!near || document.hidden || state !== 'sending') return
@@ -229,15 +239,19 @@ preview('pair', (app, title, detail, [yes, no]) => {
   const go = next => {
     step = next
     const [heading, text, main, other] = steps[step]
-    title.textContent = heading
-    detail.textContent = text
+    say(title, heading)
+    say(detail, text)
     yes.textContent = main
     no.hidden = !other
     no.textContent = other || ''
     code.hidden = step !== 'code'
     words.hidden = step !== 'words'
   }
-  yes.addEventListener('click', () => go({ code: 'words', words: 'paired' }[step] || 'code'))
+  words.querySelectorAll('span').forEach((word, i) => word.style.setProperty('--i', i))
+  yes.addEventListener('click', () => {
+    go({ code: 'words', words: 'paired' }[step] || 'code')
+    if (step === 'paired') cheer(yes)
+  })
   no.addEventListener('click', () => { go(step === 'code' ? 'cancelled' : 'stopped'); yes.focus() })
 })
 
@@ -256,7 +270,7 @@ preview('request', (app, title, detail, [accept, decline]) => {
   }
   const end = text => {
     over = true
-    title.textContent = text
+    say(title, text)
     for (const input of app.querySelectorAll('input')) input.disabled = true
     accept.disabled = false
     accept.textContent = 'Start again'
@@ -270,11 +284,12 @@ preview('request', (app, title, detail, [accept, decline]) => {
     event.preventDefault()
     if (!over) {
       const picked = count()
+      cheer(accept)
       return end(`Receiving ${picked} ${picked === 1 ? 'file' : 'files'} from Studio`)
     }
     over = false
     for (const input of app.querySelectorAll('input')) { input.disabled = false; input.checked = true }
-    title.textContent = 'Studio wants to send 3 files'
+    say(title, 'Studio wants to send 3 files')
     accept.textContent = 'Accept selected'
     decline.hidden = false
     count()
@@ -286,13 +301,15 @@ preview('request', (app, title, detail, [accept, decline]) => {
   })
 })
 
-// Art and app windows lean towards the pointer
+// Art and app windows lean towards the pointer, and a light follows it across every card
 if (matchMedia('(hover: hover)').matches) {
-  for (const item of document.querySelectorAll('[data-lean]')) {
+  for (const item of document.querySelectorAll('[data-lean], .box, .banner')) {
     const lean = (x, y) => { item.style.setProperty('--x', x); item.style.setProperty('--y', y) }
     item.addEventListener('pointermove', event => {
-      const box = item.getBoundingClientRect()
-      lean(((event.clientX - box.left) / box.width * 2 - 1).toFixed(3), ((event.clientY - box.top) / box.height * 2 - 1).toFixed(3))
+      const box = item.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top
+      lean((x / box.width * 2 - 1).toFixed(3), (y / box.height * 2 - 1).toFixed(3))
+      item.style.setProperty('--px', `${x.toFixed(0)}px`)
+      item.style.setProperty('--py', `${y.toFixed(0)}px`)
     }, { passive: true })
     item.addEventListener('pointerleave', () => lean(0, 0))
   }
@@ -331,8 +348,10 @@ if (filter) {
     const pick = event.target.closest('button')
     if (!pick) return
     for (const button of filter.children) button.setAttribute('aria-pressed', button === pick)
+    let order = 0
     for (const entry of document.querySelectorAll('.entries [data-need]')) {
       entry.hidden = pick.value !== 'all' && entry.dataset.need !== pick.value
+      if (!entry.hidden) rise(entry, Math.min(order++, 12) * 35, 420)
     }
     for (const group of document.querySelectorAll('.group')) {
       group.hidden = !group.querySelector('.entries [data-need]:not([hidden])')
@@ -350,11 +369,20 @@ if (compare) {
     for (const button of pick.parentElement.children) button.setAttribute('aria-pressed', button === pick)
     const caught = pick.value === 'caught'
     const list = caught ? ['velvet', 'anchor', 'maple'] : ['lantern', 'river', 'copper']
-    other.querySelectorAll('.words span').forEach((word, i) => { word.textContent = list[i] })
+    // Each word turns over to show the new one.
+    other.querySelectorAll('.words span').forEach((word, i) => {
+      const half = { duration: 150, delay: i * 70, fill: 'both', easing: 'ease-in' }
+      word.getAnimations().forEach(turn => turn.cancel())
+      word.animate([{ transform: 'none' }, { transform: 'rotateX(90deg)' }], half).finished.then(turn => {
+        word.textContent = list[i]
+        turn.cancel()
+        word.animate([{ transform: 'rotateX(-90deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.23, 1, .32, 1)' })
+      }).catch(() => {})
+    })
     other.classList.toggle('wrong', caught)
-    compare.querySelector('.verdict').textContent = caught
+    say(compare.querySelector('.verdict'), caught
       ? "The words differ. Cancel, because someone may be posing as Desk-PC."
-      : "The words match. You're connected to the right computer."
+      : "The words match. You're connected to the right computer.")
   })
 }
 
@@ -363,17 +391,46 @@ const systems = document.querySelector('#systems')
 if (systems) {
   const pick = name => {
     for (const button of systems.children) button.setAttribute('aria-pressed', button.value === name)
-    for (const panel of document.querySelectorAll('[data-system]')) panel.hidden = panel.dataset.system !== name
+    for (const panel of document.querySelectorAll('[data-system]')) {
+      panel.hidden = panel.dataset.system !== name
+      if (!panel.hidden) rise(panel)
+    }
   }
   systems.addEventListener('click', event => event.target.value && pick(event.target.value))
   const agent = navigator.userAgent
   pick(/Mac|iPhone|iPad/.test(agent) ? 'macos' : /Linux|Android/.test(agent) ? 'linux' : 'windows')
 }
 
+// Answers slide open. Browsers that can do this in CSS don't need the help.
+if (!CSS.supports('interpolate-size', 'allow-keywords')) for (const item of document.querySelectorAll('.faq details')) {
+  const summary = item.querySelector('summary')
+  let moving, opening = item.open
+  summary.addEventListener('click', event => {
+    event.preventDefault()
+    const from = item.offsetHeight
+    moving?.cancel()
+    opening = !opening
+    item.open = true
+    item.classList.toggle('closing', !opening)
+    const to = opening ? item.offsetHeight : summary.offsetHeight + item.offsetHeight - item.clientHeight
+    item.style.overflow = 'clip'
+    if (opening) rise(summary.nextElementSibling, 40)
+    moving = item.animate({ height: [`${from}px`, `${to}px`] }, { duration: 340, easing: 'cubic-bezier(.23, 1, .32, 1)' })
+    moving.onfinish = () => { item.open = opening; item.classList.remove('closing'); item.style.overflow = ''; moving = null }
+  })
+}
+
+// Extras that only some pages need
+if (document.querySelector('[data-art]')) import('./art.js')
+if (document.querySelector('[data-milestone]')) import('./progress.js')
+const lost = document.querySelector('.missing .name')
+if (lost) import('./pieces.js').then(({ number }) => number(lost))
+
 // The hero photo is made of pieces. A few go missing and are sent again, left to right,
 // the way a transfer recovers. The photo and the title also follow the pointer a little.
 const hero = document.querySelector('.hero')
 if (hero) {
+  import('./pieces.js').then(({ edge }) => edge(hero))
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   hero.append(canvas)
