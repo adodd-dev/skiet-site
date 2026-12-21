@@ -199,7 +199,7 @@ export const open = async hero => {
       const x = (column + .5) * cell, y = (row + .5) * cell, up = here * high, hue = x / width * .42 + y / height * .12 + now / 24000
       const slopeX = ((column < columns - 1 ? lift[i + 1] : here) - (column ? lift[i - 1] : here)) * .62, slopeY = ((row < rows - 1 ? lift[i + columns] : here) - (row ? lift[i - columns] : here)) * .62
       const shown = soft(ramp(.03, .22, Math.abs(here)))
-      flats.unshift([x, y, cell / 2 + .4, 0, 0, shown, hue, 0])
+      if (shown > .001) flats.unshift([x, y, cell / 2 + .4, 0, 0, shown, hue, 0])
       if (here > .06) {
         flats.push([x, y, cell * 1.9, 2, 1, here * (dark ? .34 : .2), hue, dark ? 0 : .3])
         flats.push([x + up * .16, y + up * .42, cell / 2 + up * .22, 0, 2, Math.min(.34, here * .6), 0, .25 + Math.min(.6, here)])
@@ -250,18 +250,17 @@ export const open = async hero => {
   let skipped = 0
   const tick = now => {
     frame = 0
-    // Blocks are covering the page, so now and then is enough.
-    if (root.classList.contains('swapping') && ++skipped % 4) { last = 0; frame = requestAnimationFrame(tick); return }
+    // While blocks cover the whole page nobody sees it, so it is drawn now and then. Time runs on, so nothing pauses.
+    const hidden = root.classList.contains('covered') && ++skipped % 4
     const span = now - (last || now), gap = Math.min(span, 34) / 1000, ease = 1 - Math.exp(-gap * 6)
     last = now; born ||= now
     aim.forEach((n, i) => { lean[i] += (n - lean[i]) * ease })
     settle(now, gap)
-    paint(now)
-    follow()
+    if (!hidden) { paint(now); follow() }
     hero.classList.add('live')
     // Draw fewer pixels if this device can't keep up.
     slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
-    if (slow > 16 && ratio > .8) { ratio *= .85; slow = 0 }
+    if (slow > 16 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 0 }
     if (visible && !document.hidden) frame = requestAnimationFrame(tick)
   }
   const wake = () => { if (visible && !document.hidden && !frame) { last = 0; frame = requestAnimationFrame(tick) } }
@@ -290,7 +289,12 @@ export const open = async hero => {
   addEventListener('visibilitychange', wake)
   const swap = () => {
     const next = isDark()
-    if (!pictures[next + view.name]) { hero.classList.remove('live'); cancelAnimationFrame(frame); frame = 0; fetchPicture(next).then(() => { light(); wake() }); return }
+    if (!pictures[next + view.name]) {
+      // Until the other picture is here, the transfer carries on with this one.
+      if (!pictures[dark + view.name]) { hero.classList.remove('live'); cancelAnimationFrame(frame); frame = 0 }
+      fetchPicture(next).then(() => { light(); wake() })
+      return
+    }
     light(); paint(performance.now())
   }
   addEventListener('themechange', swap)

@@ -72,11 +72,11 @@ const choose = async (mode, from) => {
   root.classList.add('swapping')
   await mine.cover()
   mine.done = true
-  root.classList.add('at-once')
+  root.classList.add('covered', 'at-once')
   apply(mine.mode)
   await decoded()
   await calm()
-  root.classList.remove('at-once')
+  root.classList.remove('covered', 'at-once')
   await mine.leave()
   if (mine !== change) return
   mine.canvas.remove()
@@ -425,7 +425,7 @@ preview('request', (app, title, detail, [accept, decline]) => {
 
 // Some of the pictures move. The film replaces its still picture once it is playing and pauses out of sight.
 // Safari can't show the see-through parts of these films, so it keeps the still pictures.
-const LOOPS = ['clock', 'pair', 'receive', 'sealed']
+const LOOPS = ['pair', 'receive', 'sealed']
 if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
   const films = new Map()
   const near = new IntersectionObserver(entries => {
@@ -446,6 +446,16 @@ if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
     image.after(film)
     near.observe(film)
   }
+  // When the mode changes, the other film carries on from the same moment.
+  addEventListener('themechange', () => {
+    for (const film of films.keys()) {
+      const twin = [...film.parentElement.querySelectorAll('video')].find(other => other !== film)
+      if (!twin?.currentTime || !film.checkVisibility() || twin.checkVisibility()) continue
+      if (!film.src) film.src = films.get(film)
+      const carry = () => { film.currentTime = twin.currentTime % (film.duration || Infinity); film.play().catch(() => {}) }
+      film.readyState ? carry() : film.addEventListener('loadedmetadata', carry, { once: true })
+    }
+  })
 }
 
 // On phones some lists are swiped sideways, so a keyboard has to reach them too.

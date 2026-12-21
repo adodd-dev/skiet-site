@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skiet</title>
@@ -45,8 +45,8 @@
       <div class="mega" id="product-menu" popover>
         <a class="promo violet" href="./#recovery">
           <b>Stop sending the same gigabytes twice</b>
-          <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/logo.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="night" src="assets/logo-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </a>
         <div class="menu">
           <a href="features#resuming"><b>Resuming</b></a>
@@ -61,8 +61,8 @@
       <div class="mega" id="project-menu" popover>
         <a class="promo orange" href="open-source">
           <b>Built in public, one small change at a time</b>
-          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </a>
         <div class="menu">
           <a href="roadmap"><b>Roadmap</b></a>
@@ -80,28 +80,28 @@
         <div class="mega" id="drawer" popover>
           <div class="tiles-menu">
             <a class="violet" href="features"><b>Features</b>
-              <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="day" src="assets/resume.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/resume-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
             <a class="cyan" href="security"><b>Security</b>
-              <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
-              <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+              <img class="day" src="assets/sealed.avif" alt="" width="1867" height="1067" loading="lazy">
+              <img class="night" src="assets/sealed-night.avif" alt="" width="1867" height="1067" loading="lazy">
             </a>
             <a class="orange" href="download"><b>Download</b>
-              <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="day" src="assets/windows.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/windows-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
             <a class="violet" href="roadmap"><b>Roadmap</b>
-              <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="day" src="assets/bridge.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/bridge-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
             <a class="cyan" href="news"><b>What's new</b>
-              <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="day" src="assets/clock.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/clock-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
             <a class="orange" href="open-source"><b>Open source</b>
-              <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+              <img class="day" src="assets/receive.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/receive-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
             <a class="plain-tile" href="help"><b>Help</b></a>
             <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
@@ -165,8 +165,6 @@
               <div class="act"><button type="button" value="cancel">Cancel</button><button class="main" type="button" value="pause">Pause</button></div>
             </div>
           </div>
-          <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -198,8 +196,6 @@
               <div class="act"><button type="button" value="no">They differ</button><button class="main" type="button" value="yes">They match</button></div>
             </div>
           </div>
-          <img class="day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -231,8 +227,6 @@
               <div class="act"><button type="button" value="decline">Decline</button><button class="main" value="accept">Accept selected</button></div>
             </form>
           </div>
-          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
       <li class="slide">
@@ -266,8 +260,6 @@
               </div>
             </div>
           </div>
-          <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
         </div>
       </li>
     </ul>
@@ -304,8 +296,8 @@
             </li>
           </ol>
         </div>
-        <img class="story-art day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
-        <img class="story-art night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="story-art day" src="assets/resume.avif" alt="" width="1600" height="1200" loading="lazy">
+        <img class="story-art night" src="assets/resume-night.avif" alt="" width="1600" height="1200" loading="lazy">
         <div class="hud">
           <p id="percent">50%</p>
           <p class="num"><span id="amount">15.0</span> of 30 GB <span id="state">saved</span></p>
@@ -325,15 +317,15 @@
         <h2><a class="whole" href="features#pairing">Pair once</a></h2>
         <p>Compare three words when two computers first meet. After that they find each other.</p>
         <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
-        <img class="drift day" src="assets/pair.avif" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/pair-night.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift day" src="assets/pair.avif" alt="" width="1600" height="1200" loading="lazy">
+        <img class="drift night" src="assets/pair-night.avif" alt="" width="1600" height="1200" loading="lazy">
       </article>
       <article class="art right orange" data-lean>
         <h2><a class="whole" href="features#receiving">Choose what comes in</a></h2>
         <p>Strangers have to ask, and a file you already have is never replaced without a yes.</p>
         <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
-        <img class="drift day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-        <img class="drift night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+        <img class="drift day" src="assets/receive.avif" alt="" width="1600" height="1200" loading="lazy">
+        <img class="drift night" src="assets/receive-night.avif" alt="" width="1600" height="1200" loading="lazy">
       </article>
       <article class="art wide violet" data-lean>
         <div>
@@ -341,8 +333,8 @@
           <p>Files are encrypted on one computer and opened on the other. There's no server in the middle.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
         </div>
-        <img class="drift day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
-        <img class="drift night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+        <img class="drift day" src="assets/sealed.avif" alt="" width="1867" height="1067" loading="lazy">
+        <img class="drift night" src="assets/sealed-night.avif" alt="" width="1867" height="1067" loading="lazy">
       </article>
     </div>
   </section>
@@ -388,8 +380,8 @@
       <p class="lead">GitHub can email you when a test build comes out.</p>
       <div class="buttons"><a class="button" href="download#notify">Hear when it's ready</a></div>
     </div>
-    <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
-    <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="upright day" src="assets/logo.avif" alt="" width="1600" height="1200" loading="lazy">
+    <img class="upright night" src="assets/logo-night.avif" alt="" width="1600" height="1200" loading="lazy">
   </section>
 </main>
 

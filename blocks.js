@@ -187,7 +187,7 @@ export const wave = (x, y, dark) => {
     const angle = (i + Math.random()) / LOOSE * Math.PI * 2, speed = force * (.45 + Math.random() * .75)
     list.push(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed - force * .5, ...colours[i % colours.length], 5 + Math.random() * 7, ...[1, 2, 3].map(() => (Math.random() - .5) * 13), 0)
   }
-  const ratio = Math.min(devicePixelRatio, 1.5)
+  const ratio = 1
   canvas.width = wide * ratio
   canvas.height = high * ratio
   gl.viewport(0, 0, canvas.width, canvas.height)
