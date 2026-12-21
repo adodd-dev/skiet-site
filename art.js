@@ -149,13 +149,16 @@ const mount = async host => {
     image.close()
   }
   await light()
-  if (models) scene.setDetails(await models.drawDetails())
+  if (models) scene.setDetails(await models.loadDetails())
   // Everything hangs a little above the floor, where the light is even.
   const lift = [0, name === 'laptop' ? 2.2 : 3, 0], slab = (place, ...rest) => scene.slab(add(place, lift), ...rest), wanted = follow(host)
   const aim = [0, 0], pointer = [0, 0], touch = [0, 0, 0], finger = [0, 0, 0]
   let begun = 0, last = 0, time = 0, frame = 0, near = false, at = wanted(), slow = 0, ratio = Math.min(devicePixelRatio, 1.5)
+  let skipped = 0
   const step = now => {
     frame = 0
+    // While blocks cover the whole page nobody sees it, so it is drawn now and then. Time runs on, so nothing pauses.
+    const hidden = root.classList.contains('covered') && ++skipped % 4
     begun ||= now
     const span = now - (last || now), gap = Math.min(span, 50) / 1000, ease = 1 - Math.exp(-gap * 4)
     last = now; time += gap
@@ -172,6 +175,7 @@ const mount = async host => {
     const x = right ? -aspect * half * (host.dataset.shift || .47) : 0, y = beside && !wide ? half * (1 - low * aspect) : 0
     finger.forEach((n, i) => { touch[i] += ((i === 2 ? n : n * half * (i ? -1 : aspect) + (i ? y : x)) - touch[i]) * (1 - Math.exp(-gap * 10)) })
     const state = { time, pointer, wide, scene, at, touch, lift, dark: isDark(), open: clamp((now - begun) / 1500) }
+    if (!hidden) {
     scene.begin()
     if (shapes) arrange(slab, shapes, at, state); else arrangements[name](slab, state)
     scene.small()
@@ -179,10 +183,11 @@ const mount = async host => {
       eye: [x, lift[1] + y, far], target: [x, lift[1] + y, 0], roll: 0, zoom, day: isDark() ? 0 : 1, ratio, time, middle: lift, wide: 4.6,
       lamps: [-3, 5, 4, 1.6, 4, 3, 3, 1.2, 0, 0, 5, .6], lampColours: [.75, .78, 1, .3, .75, .95, .9, .9, 1],
     })
+    }
     host.classList.add('live')
     // Draw fewer pixels if this computer can't keep up.
     slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
-    if (slow > 14 && ratio > .7) { ratio *= .85; slow = 0 }
+    if (slow > 14 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 0 }
     if (near && !document.hidden) frame = requestAnimationFrame(step)
   }
   const wake = () => { if (near && !document.hidden && !frame) { last = 0; frame = requestAnimationFrame(step) } }

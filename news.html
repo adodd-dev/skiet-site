@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skiet</title>
   <meta name="description" content="Progress on Skiet, newest first.">
-  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/news.html">
+  <link rel="canonical" href="https://adodd-dev.github.io/skiet-site/news">
   <link rel="icon" href="assets/logo-32.png" sizes="32x32">
   <link rel="icon" href="logo.svg" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/logo-180.png">
@@ -13,6 +15,7 @@
   <link rel="preload" href="assets/windows.avif" as="image" media="(prefers-color-scheme: light)">
   <link rel="preload" href="assets/windows-night.avif" as="image" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="phone.css" media="(max-width: 760px)">
   <script src="theme.js"></script>
   <script type="module" src="site.js"></script>
 </head>
@@ -21,70 +24,70 @@
 <header class="mast">
   <div class="bar">
     <nav class="wrap" aria-label="Main">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28">Skiet</a>
       <button class="tab" type="button" popovertarget="product-menu">Product<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="product-menu" popover>
-        <a class="promo violet" href="index.html#recovery">
+        <a class="promo violet" href="./#recovery">
           <b>Stop sending the same gigabytes twice</b>
-          <img class="day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/logo.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="night" src="assets/logo-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </a>
         <div class="menu">
-          <a href="features.html#resuming"><b>Resuming</b></a>
-          <a href="features.html#pairing"><b>Pairing</b></a>
-          <a href="features.html#sending"><b>Sending</b></a>
-          <a href="features.html#receiving"><b>Receiving</b></a>
-          <a href="security.html"><b>Security</b></a>
-          <a href="download.html"><b>Download</b></a>
+          <a href="features#resuming"><b>Resuming</b></a>
+          <a href="features#pairing"><b>Pairing</b></a>
+          <a href="features#sending"><b>Sending</b></a>
+          <a href="features#receiving"><b>Receiving</b></a>
+          <a href="security"><b>Security</b></a>
+          <a href="download"><b>Download</b></a>
         </div>
       </div>
       <button class="tab" type="button" popovertarget="project-menu" aria-current="true">Project<svg class="icon" aria-hidden="true"><use href="icons.svg#down"/></svg></button>
       <div class="mega" id="project-menu" popover>
-        <a class="promo orange" href="open-source.html">
+        <a class="promo orange" href="open-source">
           <b>Built in public, one small change at a time</b>
-          <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="day" src="assets/receive.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="night" src="assets/receive-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </a>
         <div class="menu">
-          <a href="roadmap.html"><b>Roadmap</b></a>
-          <a href="news.html" aria-current="page"><b>What's new</b></a>
-          <a href="open-source.html"><b>Open source</b></a>
+          <a href="roadmap"><b>Roadmap</b></a>
+          <a href="news" aria-current="page"><b>What's new</b></a>
+          <a href="open-source"><b>Open source</b></a>
           <a href="https://github.com/adodd-dev/skiet/issues"><b>Issues on GitHub</b></a>
         </div>
       </div>
-      <a class="tab" href="help.html">Help</a>
+      <a class="tab" href="help">Help</a>
       <div class="tools">
         <a class="tab" href="https://github.com/adodd-dev/skiet">GitHub</a>
         <button class="round theme" type="button" aria-label="Switch between light and dark mode"><svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
-        <a class="button" href="download.html">Download</a>
+        <a class="button" href="download">Download</a>
         <button class="round drawer-button" type="button" popovertarget="drawer" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="icons.svg#menu"/></svg></button>
         <div class="mega" id="drawer" popover>
           <div class="tiles-menu">
-            <a class="violet" href="features.html"><b>Features</b>
-              <img class="day" src="assets/resume.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/resume-night.avif" alt="" width="1200" height="900" loading="lazy">
+            <a class="violet" href="features"><b>Features</b>
+              <img class="day" src="assets/resume.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/resume-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
-            <a class="cyan" href="security.html"><b>Security</b>
-              <img class="day" src="assets/sealed.avif" alt="" width="1400" height="800" loading="lazy">
-              <img class="night" src="assets/sealed-night.avif" alt="" width="1400" height="800" loading="lazy">
+            <a class="cyan" href="security"><b>Security</b>
+              <img class="day" src="assets/sealed.avif" alt="" width="1867" height="1067" loading="lazy">
+              <img class="night" src="assets/sealed-night.avif" alt="" width="1867" height="1067" loading="lazy">
             </a>
-            <a class="orange" href="download.html"><b>Download</b>
-              <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+            <a class="orange" href="download"><b>Download</b>
+              <img class="day" src="assets/windows.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/windows-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
-            <a class="violet" href="roadmap.html"><b>Roadmap</b>
-              <img class="day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+            <a class="violet" href="roadmap"><b>Roadmap</b>
+              <img class="day" src="assets/bridge.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/bridge-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
-            <a class="cyan" href="news.html" aria-current="page"><b>What's new</b>
-              <img class="day" src="assets/clock.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/clock-night.avif" alt="" width="1200" height="900" loading="lazy">
+            <a class="cyan" href="news" aria-current="page"><b>What's new</b>
+              <img class="day" src="assets/clock.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/clock-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
-            <a class="orange" href="open-source.html"><b>Open source</b>
-              <img class="day" src="assets/receive.avif" alt="" width="1200" height="900" loading="lazy">
-              <img class="night" src="assets/receive-night.avif" alt="" width="1200" height="900" loading="lazy">
+            <a class="orange" href="open-source"><b>Open source</b>
+              <img class="day" src="assets/receive.avif" alt="" width="1600" height="1200" loading="lazy">
+              <img class="night" src="assets/receive-night.avif" alt="" width="1600" height="1200" loading="lazy">
             </a>
-            <a class="plain-tile" href="help.html"><b>Help</b></a>
+            <a class="plain-tile" href="help"><b>Help</b></a>
             <a class="plain-tile" href="https://github.com/adodd-dev/skiet"><b>GitHub</b></a>
           </div>
         </div>
@@ -99,8 +102,8 @@
       <h1>What's new</h1>
       <p class="lead">Progress, newest first. Release notes will go here once there are releases.</p>
     </div>
-    <img class="day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
-    <img class="night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="day" src="assets/windows.avif" alt="" width="1600" height="1200" loading="lazy">
+    <img class="night" src="assets/windows-night.avif" alt="" width="1600" height="1200" loading="lazy">
   </section>
 
   <section class="section wrap" aria-label="Updates">
@@ -113,8 +116,8 @@
           <p>Features, security, downloads, help and the roadmap each have their own page now. Light and dark mode were redrawn from scratch.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
           </div>
-          <img class="drift day" src="assets/windows.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="drift night" src="assets/windows-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift day" src="assets/windows.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="drift night" src="assets/windows-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </article>
       </li>
       <li class="cyan">
@@ -125,32 +128,32 @@
           <p>It started the day as Carrick. The new name is short, easy to say and works as a verb.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
           </div>
-          <img class="drift day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="drift night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift day" src="assets/logo.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="drift night" src="assets/logo-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </article>
       </li>
       <li class="orange">
         <div class="when"><time datetime="2026-12-19">19 December 2026</time></div>
         <article class="art wide" data-lean>
           <div>
-          <h2><a class="whole" href="open-source.html">Ready for contributors</a></h2>
+          <h2><a class="whole" href="open-source">Ready for contributors</a></h2>
           <p>The code can be used under the MIT or Apache 2.0 licence, whichever suits you. There's a guide for contributing and a private way to report security problems.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
           </div>
-          <img class="drift day" src="assets/first.avif" alt="" width="1400" height="900" loading="lazy">
-          <img class="drift night" src="assets/first-night.avif" alt="" width="1400" height="900" loading="lazy">
+          <img class="drift day" src="assets/first.avif" alt="" width="1867" height="1200" loading="lazy">
+          <img class="drift night" src="assets/first-night.avif" alt="" width="1867" height="1200" loading="lazy">
         </article>
       </li>
       <li class="violet">
         <div class="when"><time datetime="2026-12-19">19 December 2026</time></div>
         <article class="art wide" data-lean>
           <div>
-          <h2><a class="whole" href="features.html">The plan is written down</a></h2>
+          <h2><a class="whole" href="features">The plan is written down</a></h2>
           <p>The project began with a list of what the app has to do, what it leaves out and how each part will be tested.</p>
           <span class="go" aria-hidden="true"><svg class="icon"><use href="icons.svg#arrow"/></svg></span>
           </div>
-          <img class="drift day" src="assets/bridge.avif" alt="" width="1200" height="900" loading="lazy">
-          <img class="drift night" src="assets/bridge-night.avif" alt="" width="1200" height="900" loading="lazy">
+          <img class="drift day" src="assets/bridge.avif" alt="" width="1600" height="1200" loading="lazy">
+          <img class="drift night" src="assets/bridge-night.avif" alt="" width="1600" height="1200" loading="lazy">
         </article>
       </li>
     </ol>
@@ -160,39 +163,39 @@
     <div class="wrap">
       <h2 id="end">Be told about the next one</h2>
       <p class="lead">GitHub can email you when a test build comes out.</p>
-      <div class="buttons"><a class="button" href="download.html#notify">Set that up</a></div>
+      <div class="buttons"><a class="button" href="download#notify">Set that up</a></div>
     </div>
-    <img class="upright day" src="assets/logo.avif" alt="" width="1200" height="900" loading="lazy">
-    <img class="upright night" src="assets/logo-night.avif" alt="" width="1200" height="900" loading="lazy">
+    <img class="upright day" src="assets/logo.avif" alt="" width="1600" height="1200" loading="lazy">
+    <img class="upright night" src="assets/logo-night.avif" alt="" width="1600" height="1200" loading="lazy">
   </section>
 </main>
 
 <footer>
   <div class="wrap">
     <div class="about">
-      <a class="logo" href="index.html"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
+      <a class="logo" href="./"><img src="logo.svg" alt="" width="28" height="28" loading="lazy">Skiet</a>
       <p>Open-source file transfers between your own computers.</p>
     </div>
     <div>
       <h2>Product</h2>
       <ul>
-        <li><a href="features.html">Features</a></li>
-        <li><a href="security.html">Security</a></li>
-        <li><a href="download.html">Download</a></li>
+        <li><a href="features">Features</a></li>
+        <li><a href="security">Security</a></li>
+        <li><a href="download">Download</a></li>
       </ul>
     </div>
     <div>
       <h2>Project</h2>
       <ul>
-        <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="news.html" aria-current="page">What's new</a></li>
-        <li><a href="open-source.html">Open source</a></li>
+        <li><a href="roadmap">Roadmap</a></li>
+        <li><a href="news" aria-current="page">What's new</a></li>
+        <li><a href="open-source">Open source</a></li>
       </ul>
     </div>
     <div>
       <h2>Support</h2>
       <ul>
-        <li><a href="help.html">Help</a></li>
+        <li><a href="help">Help</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/issues">Report a problem</a></li>
         <li><a href="https://github.com/adodd-dev/skiet/security">Report a vulnerability</a></li>
       </ul>

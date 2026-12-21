@@ -1,5 +1,5 @@
 import { glide, ways, arriving } from './glide.js'
-import { burst, rehearse, wave, WAVE } from './blocks.js'
+import { burst, prepareWave, rehearse, wave } from './blocks.js'
 
 const root = document.documentElement
 const night = matchMedia('(prefers-color-scheme: dark)')
@@ -22,10 +22,16 @@ const rise = (element, delay = 0, duration = 360) => element.animate(appear, { d
 // Pictures come in two lights. The ones for the current mode load early, the others when the mode button is pointed at.
 const ART = ['bridge', 'clock', 'first', 'logo', 'pair', 'receive', 'resume', 'sealed', 'windows']
 const fetched = new Set()
+// Phones only fetch what this page shows them, to save data.
+const small = matchMedia('(max-width: 760px)')
+const shown = dark => [...document.querySelectorAll(dark ? 'img.night' : 'img.day')].filter(image => !small.matches || !image.closest('.card'))
 const warm = dark => {
-  for (const name of [...ART.map(art => `${art}${dark ? '-night' : ''}.avif`), ...document.querySelector('.hero') ? [dark ? 'dusk.webp' : 'dawn.webp'] : []]) {
-    if (!fetched.has(name)) new Image().src = new URL(`assets/${name}`, import.meta.url)
-    fetched.add(name)
+  const art = small.matches ? shown(dark).map(image => image.src) : ART.map(name => `assets/${name}${dark ? '-night' : ''}.avif`)
+  if (document.querySelector('.hero')) art.push(`assets/${dark ? 'dusk' : 'dawn'}${matchMedia('(max-width: 559px)').matches ? '-tall' : ''}.webp`)
+  for (const path of art) {
+    const { href } = new URL(path, import.meta.url)
+    if (!fetched.has(href)) new Image().src = href
+    fetched.add(href)
   }
 }
 const decoded = () => Promise.race([
@@ -35,49 +41,54 @@ const decoded = () => Promise.race([
   }).map(image => { image.loading = 'eager'; return image.decode().catch(() => {}) })),
   new Promise(done => setTimeout(done, 250)),
 ])
+// The mode changes while blocks cover the page, so loading and redrawing happen out of sight.
+// Pressing again before the page is covered changes what appears from under them.
 let change
-const choose = (mode, from) => {
-  const apply = () => {
-    if (mode === 'system') delete root.dataset.theme
-    else root.dataset.theme = mode
-    store('skiet-theme', mode === 'system' ? null : mode)
-    label()
-    dispatchEvent(new Event('themechange'))
+// Waits until the page draws quickly again, but never for long
+const calm = async () => {
+  let last = await new Promise(requestAnimationFrame)
+  for (let quick = 0, i = 0; quick < 3 && i < 14; i++) {
+    const now = await new Promise(requestAnimationFrame)
+    quick = now - last < 24 ? quick + 1 : 0
+    last = now
   }
-  const before = isDark(), after = mode === 'system' ? night.matches : mode === 'dark'
-  if (before === after || !document.startViewTransition) return apply()
-  const box = from.getBoundingClientRect()
-  const { canvas, play, outlines } = wave(box.left + box.width / 2, box.top + box.height / 2, after)
-  document.querySelector('.wave')?.remove()
-  root.classList.add('swapping')
-  const mine = change = document.startViewTransition(() => {
-    apply()
-    document.body.append(canvas)
-    return decoded()
-  })
-  mine.ready.then(() => {
-    root.animate({ clipPath: outlines }, { duration: WAVE, fill: 'both', pseudoElement: '::view-transition-new(root)' })
-    play()
-  }).catch(() => {})
-  mine.finished.finally(() => {
-    canvas.remove()
-    if (mine !== change) return
-    change = null
-    root.classList.remove('swapping')
-  })
 }
-// The browser shows pictures of the page during the change, so a click would miss. Finish early and pass it on.
-root.addEventListener('click', event => {
-  if (!change || event.target !== root) return
-  change.finished.then(() => document.elementFromPoint(event.clientX, event.clientY)?.closest('a, button')?.click())
-  change.skipTransition()
-})
+const apply = mode => {
+  if (mode === 'system') delete root.dataset.theme
+  else root.dataset.theme = mode
+  store('skiet-theme', mode === 'system' ? null : mode)
+  label()
+  dispatchEvent(new Event('themechange'))
+}
+const goesDark = mode => mode === 'system' ? night.matches : mode === 'dark'
+const choose = async (mode, from) => {
+  if (change && !change.done) { change.mode = mode; return }
+  if (goesDark(mode) === isDark()) return apply(mode)
+  const box = from.getBoundingClientRect(), blocks = wave(box.left + box.width / 2, box.top + box.height / 2, goesDark(mode))
+  if (!blocks) return apply(mode)
+  const mine = change = { mode, ...blocks }
+  document.body.append(mine.canvas)
+  mine.canvas.showPopover?.()
+  root.classList.add('swapping')
+  await mine.cover()
+  mine.done = true
+  root.classList.add('covered', 'at-once')
+  apply(mine.mode)
+  await decoded()
+  await calm()
+  root.classList.remove('covered', 'at-once')
+  await mine.leave()
+  if (mine !== change) return
+  mine.canvas.remove()
+  change = null
+  root.classList.remove('swapping')
+}
 for (const mode of modes) mode.addEventListener('click', () => choose(mode.dataset.mode, mode))
 const switcher = document.querySelector('.theme')
 for (const name of ['pointerenter', 'focus']) switcher.addEventListener(name, () => warm(!isDark()))
 switcher.addEventListener('click', event => {
   buzz(8)
-  const next = isDark() ? 'light' : 'dark'
+  const next = (change && !change.done ? goesDark(change.mode) : isDark()) ? 'light' : 'dark'
   choose(next === (night.matches ? 'dark' : 'light') ? 'system' : next, event.currentTarget)
 })
 night.addEventListener('change', label)
@@ -111,11 +122,11 @@ addEventListener('dragstart', event => event.preventDefault())
 // Once this page is ready, fetch what the visitor is likely to open next.
 addEventListener('load', () => setTimeout(() => {
   rehearse()
+  prepareWave()
   if (navigator.connection?.saveData) return
   warm(isDark())
-  for (const image of document.querySelectorAll(isDark() ? 'img.night' : 'img.day')) image.loading = 'eager'
-  const here = location.pathname.replace(/index\.html$/, '')
-  const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path.replace(/index\.html$/, '') !== here))
+  for (const image of shown(isDark())) image.loading = 'eager'
+  const next = new Set([...document.querySelectorAll('.bar a')].filter(link => link.origin === location.origin).map(link => link.pathname).filter(path => path !== location.pathname))
   for (const href of next) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
 }, 1800))
 
@@ -176,6 +187,24 @@ if (track) {
     for (const entry of entries) if (entry.isIntersecting) mark(slides.indexOf(entry.target))
   }, { root: track, threshold: .6 })
   slides.forEach(slide => watch.observe(slide))
+  // Cards that have stopped sliding hold their pose, so the browser needn't work it out again for every frame.
+  const cards = track.querySelectorAll('.card, .card > img, .card > video')
+  let held = false, still
+  const move = () => {
+    if (held) for (const card of cards) card.style.animation = card.style.transform = ''
+    held = false
+    clearTimeout(still)
+    still = setTimeout(() => {
+      held = true
+      const poses = [...cards].map(card => getComputedStyle(card).transform)
+      cards.forEach((card, i) => { card.style.transform = poses[i]; card.style.animation = 'none' })
+    }, 220)
+  }
+  if (cards.length) {
+    track.addEventListener('scroll', move, { passive: true })
+    addEventListener('resize', move)
+    move()
+  }
   const arrive = () => scrollY + run.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop)
   slides.forEach((slide, i) => slide.id && ways.set(`#${slide.id}`, async () => (pinned() || await glide(arrive())) && show(i)))
   const linked = arriving ? -1 : slides.findIndex(slide => slide.id && `#${slide.id}` === location.hash)
@@ -188,7 +217,7 @@ if (track) {
 // The app previews. Nothing is sent, and every one can be played again.
 const preview = (name, setup) => {
   const app = document.querySelector(`[data-app="${name}"]`)
-  if (app) setup(app, app.querySelector('.win-title'), app.querySelector('small'), [...app.querySelectorAll('.act button')])
+  if (app) setup(app, app.querySelector('.win-title'), app.querySelector('small'), [app.querySelector('.act .main'), app.querySelector('.act button:not(.main)')])
 }
 
 const say = (element, text) => {
@@ -197,36 +226,67 @@ const say = (element, text) => {
   rise(element)
 }
 
-// A picture that fills in tile by tile as pieces are saved. Each tile flies in from the left and settles.
+// A picture that fills in square by square as pieces are saved. Each square flies in from the left and settles.
 const mosaic = canvas => {
-  const pen = canvas.getContext('2d'), WIDE = 16, HIGH = 6, COUNT = WIDE * HIGH, at = new Float32Array(COUNT)
+  const pen = canvas.getContext('2d'), HIGH = 6
   const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) }
-  const order = Array.from({ length: COUNT }, (_, i) => i).sort((a, b) => a % WIDE + random(a + 1) * 5 - b % WIDE - random(b + 1) * 5)
+  const settled = document.createElement('canvas'), ready = settled.getContext('2d'), sized = document.createElement('canvas')
+  let WIDE = 0, at, order, shown = 0
+  // As many columns as make the pieces square
+  const lay = () => {
+    const wide = Math.max(1, Math.round(width / height * HIGH))
+    if (wide === WIDE) return
+    WIDE = wide
+    order = Array.from({ length: WIDE * HIGH }, (_, i) => i).sort((a, b) => a % WIDE + random(a + 1) * 5 - b % WIDE - random(b + 1) * 5)
+    goal = Math.round(shown * order.length)
+    at = Float32Array.from(order, (_, k) => k < goal ? 1 : 0)
+  }
   let picture, goal = 0, frame = 0, last = 0, width, height
+  // The picture at the size it is shown, and a copy with only the squares that have arrived
+  const square = i => [i % WIDE * width / WIDE, Math.floor(i / WIDE) * height / HIGH, width / WIDE, height / HIGH]
+  const settle = i => {
+    const [x, y, w, h] = square(i), k = sized.width / width, left = Math.round(x * k), top = Math.round(y * k), wide = Math.round((x + w) * k) - left, high = Math.round((y + h) * k) - top
+    ready.clearRect(left, top, wide, high)
+    ready.drawImage(sized, left, top, wide, high, left, top, wide, high)
+  }
+  const empty = i => {
+    const k = sized.width / width, [x, y, w, h] = square(i), left = Math.round(x * k), top = Math.round(y * k), right = Math.round((x + w) * k), bottom = Math.round((y + h) * k), line = Math.max(1, Math.round(k))
+    ready.clearRect(left, top, right - left, bottom - top)
+    ready.fillRect(right - line, top, line, bottom - top)
+    ready.fillRect(left, bottom - line, right - left, line)
+  }
+  const fit = () => {
+    if (!picture || !width) return
+    const k = canvas.width / width, scale = Math.max(width / picture.width, height / picture.height)
+    for (const layer of [settled, sized]) { layer.width = canvas.width; layer.height = canvas.height }
+    sized.getContext('2d').drawImage(picture, (picture.width - width / scale) / 2, (picture.height - height / scale) * .62, width / scale, height / scale, 0, 0, width * k, height * k)
+    ready.fillStyle = getComputedStyle(canvas).color
+    order.forEach((i, n) => at[n] === 1 ? settle(i) : empty(i))
+  }
   const draw = now => {
     frame = 0
-    const gap = Math.min(now - last, 40) / 1000
+    const gap = Math.min(now - last, 40) / 1000, k = sized.width / width, flying = []
     last = now
-    let busy = false
-    const w = width / WIDE, h = height / HIGH, scale = Math.max(width / picture.width, height / picture.height), left = (picture.width - width / scale) / 2, top = (picture.height - height / scale) * .62
+    at.forEach((t, n) => {
+      const aim = n < goal ? 1 : 0
+      if (t === aim) return
+      if (t === 1) empty(order[n])
+      at[n] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3)
+      if (at[n] === 1) settle(order[n]); else if (at[n]) flying.push(n)
+    })
     pen.clearRect(0, 0, width, height)
-    pen.fillStyle = getComputedStyle(canvas).color
-    const tiles = order.map((i, k) => [i, k, at[k]])
-    for (const [i, , t] of tiles) if (t < 1) { pen.globalAlpha = .13; pen.beginPath(); pen.roundRect(i % WIDE * w + 2, Math.floor(i / WIDE) * h + 2, w - 4, h - 4, 5); pen.fill() }
-    for (const [i, k, t] of tiles) {
-      const aim = k < goal ? 1 : 0
-      if (t !== aim) { at[k] = aim ? Math.min(1, t + gap * 1.5) : Math.max(0, t - gap * 3); busy = true }
-      if (!t) continue
-      const e = 1 - (1 - t) ** 3, away = 1 - e, size = .35 + .65 * e + Math.sin(t * Math.PI) * .22, x = (i % WIDE + .5) * w - away * width * .45, y = (Math.floor(i / WIDE) + .5) * h - Math.sin(t * Math.PI) * 26
+    pen.drawImage(settled, 0, 0, width, height)
+    for (const n of flying) {
+      const t = at[n], [x, y, w, h] = square(order[n]), away = (1 - t) ** 3, size = 1 - .65 * away + Math.sin(t * Math.PI) * .22
       pen.save()
       pen.globalAlpha = Math.min(1, t * 4)
-      pen.translate(x, y); pen.rotate(away * (random(k + 7) - .5) * 5); pen.scale(size, size)
-      if (t < 1) { pen.beginPath(); pen.roundRect(-w / 2, -h / 2, w, h, 6 * away); pen.clip() }
-      pen.drawImage(picture, left + i % WIDE * w / scale, top + Math.floor(i / WIDE) * h / scale, w / scale, h / scale, -w / 2 - .4, -h / 2 - .4, w + .8, h + .8)
-      if (t < 1) { pen.globalAlpha = away * .7; pen.fillStyle = ['#7868f5', '#32cbdd', '#ff795c'][k % 3]; pen.fillRect(-w / 2, -h / 2, w, h); }
+      pen.translate(x + w / 2 - away * width * .45, y + h / 2 - Math.sin(t * Math.PI) * 26)
+      pen.rotate(away * (random(n + 7) - .5) * 3)
+      pen.scale(size, size)
+      pen.drawImage(sized, x * k, y * k, w * k, h * k, -w / 2, -h / 2, w, h)
       pen.restore()
     }
-    if (busy) wake()
+    if (flying.length || at.some((t, n) => t !== (n < goal ? 1 : 0))) wake()
   }
   const wake = () => { if (picture && width && !frame) { if (performance.now() - last > 100) last = performance.now(); frame = requestAnimationFrame(draw) } }
   const load = async () => {
@@ -234,6 +294,7 @@ const mosaic = canvas => {
     image.src = new URL(`assets/alpine-${isDark() ? 'night' : 'day'}.avif`, import.meta.url)
     await image.decode()
     picture = image
+    fit()
     wake()
   }
   new ResizeObserver(() => {
@@ -241,10 +302,11 @@ const mosaic = canvas => {
     width = canvas.clientWidth; height = canvas.clientHeight
     canvas.width = width * ratio; canvas.height = height * ratio
     pen.setTransform(ratio, 0, 0, ratio, 0, 0)
+    if (width) { lay(); fit() }
     wake()
   }).observe(canvas)
   addEventListener('themechange', load)
-  return { load, show: share => { const next = Math.round(share * COUNT); if (next !== goal) { goal = next; wake() } } }
+  return { load, show: share => { shown = share; const next = order ? Math.round(share * order.length) : 0; if (next !== goal) { goal = next; wake() } } }
 }
 
 preview('transfer', (app, title, detail, [pause, cancel]) => {
@@ -285,7 +347,7 @@ preview('transfer', (app, title, detail, [pause, cancel]) => {
 })
 
 preview('pair', (app, title, detail, [yes, no]) => {
-  const code = app.querySelector('.code'), words = app.querySelector('.words')
+  const code = app.querySelector('.code'), words = app.querySelector('.words'), list = app.querySelector('.rows')
   const steps = {
     code: ['Type this code on Desk-PC', 'It links the two computers for the first time.', 'Code entered', 'Cancel'],
     words: ['Do these words match on both computers?', 'Pairing with Desk-PC', 'They match', 'They differ'],
@@ -304,6 +366,8 @@ preview('pair', (app, title, detail, [yes, no]) => {
     no.textContent = other || ''
     code.hidden = step !== 'code'
     words.hidden = step !== 'words'
+    list.hidden = !code.hidden || !words.hidden
+    list.querySelector('li:last-child small').textContent = step === 'paired' ? 'Paired' : 'Not paired'
   }
   words.querySelectorAll('span').forEach((word, i) => word.style.setProperty('--i', i))
   yes.addEventListener('click', () => {
@@ -361,7 +425,7 @@ preview('request', (app, title, detail, [accept, decline]) => {
 
 // Some of the pictures move. The film replaces its still picture once it is playing and pauses out of sight.
 // Safari can't show the see-through parts of these films, so it keeps the still pictures.
-const LOOPS = ['clock', 'pair', 'receive', 'sealed']
+const LOOPS = ['pair', 'receive', 'sealed']
 if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
   const films = new Map()
   const near = new IntersectionObserver(entries => {
@@ -370,7 +434,7 @@ if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
       if (isIntersecting) target.play().catch(() => {})
       else if (target.src) target.pause()
     }
-  }, { rootMargin: '40% 10%' })
+  }, { threshold: .4 })
   for (const image of document.querySelectorAll(':is(.card, .art):not([data-art]) > img')) {
     const [, name, dark] = image.src.match(/([a-z]+)(-night)?\.avif$/) || []
     if (!LOOPS.includes(name)) continue
@@ -382,7 +446,22 @@ if (!navigator.vendor.startsWith('Apple') && !navigator.connection?.saveData) {
     image.after(film)
     near.observe(film)
   }
+  // When the mode changes, the other film carries on from the same moment.
+  addEventListener('themechange', () => {
+    for (const film of films.keys()) {
+      const twin = [...film.parentElement.querySelectorAll('video')].find(other => other !== film)
+      if (!twin?.currentTime || !film.checkVisibility() || twin.checkVisibility()) continue
+      if (!film.src) film.src = films.get(film)
+      const carry = () => { film.currentTime = twin.currentTime % (film.duration || Infinity); film.play().catch(() => {}) }
+      film.readyState ? carry() : film.addEventListener('loadedmetadata', carry, { once: true })
+    }
+  })
 }
+
+// On phones some lists are swiped sideways, so a keyboard has to reach them too.
+const rails = () => { for (const rail of document.querySelectorAll('.rail')) small.matches ? rail.tabIndex = 0 : rail.removeAttribute('tabindex') }
+rails()
+small.addEventListener('change', rails)
 
 // Art and app windows lean towards the pointer, and a light follows it across every card
 if (matchMedia('(hover: hover)').matches) {

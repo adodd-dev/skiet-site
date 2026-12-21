@@ -1,3 +1,5 @@
+// Old addresses that end in .html show the short one.
+if (/\.html$/.test(location.pathname) && location.protocol !== 'file:') history.replaceState(null, '', location.pathname.replace(/(index)?\.html$/, '') + location.search + location.hash)
 // Runs before the page is drawn so the saved choice never flashes.
 const page = document.documentElement
 page.classList.add('script')

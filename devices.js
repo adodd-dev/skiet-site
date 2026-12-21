@@ -36,35 +36,8 @@ const PAGE = [2048, 1024], KEY = 88
 const part = (x, y, w, h) => [x / PAGE[0], y / PAGE[1], -w / PAGE[0], h / PAGE[1]]
 const LOGO = part(1400, 0, 320, 320), DOTS = part(1760, 0, 128, 640), APP = [part(800, 560, 784, 448), part(0, 560, 784, 448)]
 
-// Key letters, the logo, the speaker holes and the app window, drawn once on a sheet.
-export const drawDetails = async () => {
-  await Promise.all(['500 30px Geist', '560 40px Geist'].map(font => document.fonts.load(font))).catch(() => {})
-  const sheet = document.createElement('canvas'), pen = sheet.getContext('2d');
-  [sheet.width, sheet.height] = PAGE
-  pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillStyle = '#dfe6f5'
-  for (const key of keys) {
-    pen.font = `500 ${key.name.length > 1 ? 21 : 32}px Geist, system-ui, sans-serif`
-    pen.fillText(key.name, (key.x + key.wide / 2) * KEY, (key.y + .52) * KEY)
-  }
-  pen.save()
-  pen.translate(1400, 0); pen.scale(10, 10)
-  for (const [fill, shape] of [['#3fdcf2', 'M11 2h20L21 12H1z'], ['#6d56ff', 'M1 12h20l10 8H11z'], ['#ff693f', 'M11 20h20L21 30H1z']]) {
-    pen.fillStyle = fill; pen.fill(new Path2D(shape))
-  }
-  pen.restore()
-  pen.fillStyle = '#05070b'
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 8; x++) { pen.beginPath(); pen.arc(1768 + x * 16, 8 + y * 16, 4.6, 0, 7); pen.fill() }
-  pen.textAlign = 'left'
-  for (const [x, page, bar, text, quiet] of [[0, '#161b25', '#232a39', '#f5f7fa', '#b8c0cc'], [800, '#ffffff', '#e9edf3', '#141820', '#465161']]) {
-    pen.fillStyle = page; pen.fillRect(x, 560, 784, 448)
-    pen.fillStyle = bar; pen.fillRect(x, 560, 784, 76)
-    pen.fillStyle = text; pen.font = '560 36px Geist, system-ui, sans-serif'; pen.fillText('Skiet', x + 96, 600)
-    pen.font = '560 60px Geist, system-ui, sans-serif'; pen.fillText('Sending to Desk-PC', x + 48, 728)
-    pen.fillStyle = quiet; pen.font = '500 42px Geist, system-ui, sans-serif'; pen.fillText('Alpine.mov', x + 48, 806)
-    pen.drawImage(sheet, 1400, 0, 320, 320, x + 36, 576, 44, 44)
-  }
-  return sheet
-}
+// Key letters, the logo, the speaker holes and the app window, all on one sheet
+export const loadDetails = async () => createImageBitmap(await (await fetch(new URL('assets/details.webp', import.meta.url))).blob())
 
 export const computers = {
   laptop: {}, monitor: {},

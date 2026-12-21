@@ -94,38 +94,125 @@ export const burst = (x, y) => {
   play()
 }
 
-// Changing mode. A wave of blocks rolls over the page from (x, y), and every block leaves the new mode behind.
-// Night arrives in violet and blue, day arrives in the colours of a sunrise.
+// Changing mode. Blocks roll in from (x, y) until they cover the page, wait for the new mode to be ready underneath
+// and roll on. Night arrives in violet and blue, day arrives in the colours of a sunrise.
+// The graphics card moves and shades them, so a slow processor doesn't matter.
 const NIGHT = ['#a79cff', '#7868f5', '#5144cc', '#2f54d8', '#32cbdd', '#3a2aa8'], DAY = ['#fff0c2', '#ffd166', '#ffa63d', '#ff795c', '#ff5d7a', '#64b4f5']
-export const WAVE = 1050
-export const wave = (x, y, dark) => {
-  const size = Math.max(52, Math.ceil(Math.sqrt(innerWidth * innerHeight / 160))), steps = 22, share = .4, colours = dark ? NIGHT : DAY
-  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), cells = []
-  for (let top = 0; top < innerHeight; top += size) {
-    for (let left = 0; left < innerWidth; left += size) {
-      const dx = left + size / 2 - x, dy = top + size / 2 - y, away = Math.hypot(dx, dy) / far
-      cells.push({
-        left, top, start: clamp(0, away * .88 + Math.random() * .12, 1) * (1 - share), roll: Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [-Math.sign(dy), 0],
-        colour: colours[Math.floor(clamp(0, away * .75 + Math.random() * .3, .999) * colours.length)],
-      })
+const IN = 460, OUT = 520, ROLL = .5, LOOSE = 26
+const VERTEX = `#version 300 es
+layout(location = 0) in vec3 corner; layout(location = 1) in vec4 place; layout(location = 2) in vec4 paint; layout(location = 3) in vec4 turn;
+uniform vec4 page; uniform vec3 at; out vec3 normal, face; flat out vec3 colour;
+mat3 around(vec3 r) { vec3 s = sin(r), c = cos(r); return mat3(c.z, s.z, 0, -s.z, c.z, 0, 0, 0, 1) * mat3(c.y, 0, -s.y, 0, 1, 0, s.y, 0, c.y) * mat3(1, 0, 0, 0, c.x, s.x, 0, -s.x, c.x); }
+void main() {
+  // A cube with round edges: every point is pulled in to a smaller cube and pushed out again by the radius.
+  vec3 inner = clamp(corner, -.8, .8), outer = corner - inner; normal = normalize(dot(outer, outer) > 0.0 ? outer : corner); face = corner;
+  vec3 p = inner + normal * .2, middle; float size; mat3 spin;
+  if (paint.w == 0.0) {
+    float come = clamp((at.x - place.z) / ${ROLL}, 0.0, 1.0), go = clamp((at.y - place.z) / ${ROLL}, 0.0, 1.0), left = pow(1.0 - come, 3.0), on = go * go;
+    spin = around(vec3(turn.xy * (on * 1.9 - left * 1.5), 0)); size = page.z * .59 * (1.0 - left) * (1.0 - on);
+    middle = vec3(place.xy + vec2(turn.y, -turn.x) * on * page.z * .5, place.w); middle.y -= sin(go * 3.1416) * page.z * .12;
+  } else {
+    float t = at.z, far = 1.0 - pow(1.0 - t, 2.2);
+    spin = around(turn.xyz * t); size = paint.w * min(1.0, t * 14.0) * (1.0 - pow(clamp((t - .55) / .45, 0.0, 1.0), 2.0));
+    middle = vec3(place.xy + place.zw * far + vec2(0, page.y * .35 * t * t), 300);
+  }
+  normal = spin * normal; colour = paint.rgb; p = spin * p * size; p.xy *= 1.0 + p.z / 1100.0; p += middle;
+  gl_Position = vec4(p.x / page.x * 2.0 - 1.0, 1.0 - p.y / page.y * 2.0, -p.z / 2000.0, 1);
+}`
+const FRAGMENT = `#version 300 es
+precision highp float; in vec3 normal, face; flat in vec3 colour; out vec4 ink;
+void main() {
+  float light = dot(normalize(normal), vec3(-.42, -.7, .58)) * .5 + .5; vec3 a = abs(face); float edge = a.x + a.y + a.z - max(a.x, max(a.y, a.z)) - min(a.x, min(a.y, a.z));
+  light = min(1.0, light + .1 * (1.0 - smoothstep(.66, .72, edge)));
+  vec3 c = mix(colour, vec3(.27, .09, .51), max(0.0, 1.0 - light / .7) * .62); ink = vec4(mix(c, vec3(1), max(0.0, light - .7) * 1.4), 1);
+}`
+const rgb = colour => [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16) / 255)
+// Made once, while the page is idle, and kept for every change after that
+let stage
+export const prepareWave = () => stage ??= (() => {
+  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: true })
+  if (!gl) return null
+  canvas.className = 'wave'
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.popover = 'manual' // above an open menu
+  canvas.addEventListener('webglcontextlost', () => { canvas.remove(); stage = undefined })
+  const program = gl.createProgram()
+  for (const [kind, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+    const shader = gl.createShader(kind)
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+  }
+  gl.linkProgram(program)
+  // Six sides. The lines across each side sit close together near its edges, where it is round.
+  const lines = [-1, -.93, -.8, .8, .93, 1], points = []
+  for (let axis = 0; axis < 3; axis++) for (const side of [-1, 1]) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+    for (const [u, v] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
+      const point = []
+      point[axis] = side; point[(axis + 1) % 3] = lines[u]; point[(axis + 2) % 3] = lines[v]
+      points.push(...point)
     }
   }
-  // The squares that already show the new mode. Each one changes while a block covers it completely.
-  const outline = time => `path("${cells.map(({ left, top, start }) => {
-    const w = Math.round((size + 1) * clamp(0, ((time - start) / share - .38) / .1, 1)), gap = Math.round((size - w) / 2)
-    return `M${left + gap} ${top + gap}h${w}v${w}h${-w}z`
-  }).join('')}")`
-  const loose = thrown(26, x, y, Math.min(innerWidth, 900) * .34, colours)
-  const { canvas, play } = cover('wave', WAVE, (pen, time) => {
-    for (const { left, top, start, roll, colour } of cells) {
-      const t = (time - start) / share
-      if (t <= 0 || t >= 1) continue
-      // Rolls in, lies flat for a moment, then rolls on and shrinks
-      const come = clamp(0, t / .32, 1), go = clamp(0, (t - .54) / .46, 1), turned = .16 * Math.sin(clamp(0, t / .54, 1) * Math.PI * 2 - Math.PI / 2) - .16 + (1 - come) ** 2 * -1.35 + go ** 1.5 * 2
-      const scale = (.25 + .75 * (1 - (1 - come) ** 3)) * (1 - go ** 2) * 1.14, lift = Math.sin(clamp(0, t, 1) * Math.PI) * size * .12
-      block(pen, left + size / 2 + roll[1] * go * size * .5, top + size / 2 - roll[0] * go * size * .5 - lift * (come < 1 || go ? 1 : .4), size * scale, roll[0] * turned, roll[1] * turned, 0, colour)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0)
+  const each = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, each)
+  for (const i of [1, 2, 3]) {
+    gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, (i - 1) * 16)
+    gl.vertexAttribDivisor(i, 1)
+  }
+  gl.enable(gl.DEPTH_TEST)
+  // Drawing one unseen block now saves a pause at the first press.
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(12), gl.DYNAMIC_DRAW)
+  gl.useProgram(program)
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, points.length / 3, 1)
+  return { canvas, gl, program, count: points.length / 3 }
+})()
+export const wave = (x, y, dark) => {
+  if (!prepareWave()) return null
+  const { canvas, gl, program, count } = stage, wide = innerWidth, high = innerHeight, size = Math.max(52, Math.ceil(Math.sqrt(wide * high / 160))), colours = (dark ? NIGHT : DAY).map(rgb)
+  const far = Math.hypot(Math.max(x, wide - x), Math.max(y, high - y)), list = []
+  for (let top = 0; top < high; top += size) {
+    for (let left = 0; left < wide; left += size) {
+      const dx = left + size / 2 - x, dy = top + size / 2 - y, away = Math.hypot(dx, dy) / far, roll = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [-Math.sign(dy), 0]
+      list.push(left + size / 2, top + size / 2, clamp(0, away * .88 + Math.random() * .12, 1) * (1 - ROLL), Math.random() * 6)
+      list.push(...colours[Math.floor(clamp(0, away * .75 + Math.random() * .3, .999) * colours.length)], 0, ...roll, 0, 0)
     }
-    loose(pen, time, innerHeight * .35)
+  }
+  const force = Math.min(wide, 900) * .34
+  for (let i = 0; i < LOOSE; i++) {
+    const angle = (i + Math.random()) / LOOSE * Math.PI * 2, speed = force * (.45 + Math.random() * .75)
+    list.push(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed - force * .5, ...colours[i % colours.length], 5 + Math.random() * 7, ...[1, 2, 3].map(() => (Math.random() - .5) * 13), 0)
+  }
+  const ratio = 1
+  canvas.width = wide * ratio
+  canvas.height = high * ratio
+  gl.viewport(0, 0, canvas.width, canvas.height)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW)
+  gl.useProgram(program)
+  gl.uniform4f(gl.getUniformLocation(program, 'page'), wide, high, size, 0)
+  const at = gl.getUniformLocation(program, 'at')
+  let spent = 0
+  const draw = (come, go) => {
+    gl.uniform3f(at, come, go, Math.min(1, spent / 1000))
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, count, list.length / 12)
+  }
+  // Frames that take too long slow the blocks down instead of making them jump.
+  const turn = canvas.turn = (canvas.turn || 0) + 1
+  const play = (length, show) => new Promise(done => {
+    let last, t = 0
+    const step = now => {
+      if (canvas.turn !== turn) return done(false)
+      const passed = Math.min(now - (last ?? now), 34)
+      last = now; spent += passed; t = Math.min(1, t + passed / length)
+      show(t)
+      t < 1 ? requestAnimationFrame(step) : done(true)
+    }
+    requestAnimationFrame(step)
   })
-  return { canvas, play, outlines: Array.from({ length: steps + 1 }, (_, i) => outline(i / steps)) }
+  return { canvas, cover: () => play(IN, t => draw(t, 0)), leave: () => play(OUT, t => draw(1, t)) }
 }

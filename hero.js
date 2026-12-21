@@ -6,7 +6,10 @@ const random = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Mat
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : night.matches
 
 // Where the two screens are in the photo, as shares of its width and height
-const LAPTOP = [.1345, .664, .1525, .217], DESKTOP = [.6655, .5685, .2215, .2755], ACROSS = 8, DOWN = 5
+// Where both screens are in the photo, as left, top, width and height. Phones have a photo of their own.
+const WIDE = { name: '', shape: 819 / 1921, floor: .8, LAPTOP: [.1345, .664, .1525, .217], DESKTOP: [.6655, .5685, .2215, .2755] }
+const TALL = { name: '-tall', shape: 1500 / 1080, floor: .82, LAPTOP: [.0615, .6035, .426, .188], DESKTOP: [.505, .4355, .463, .2085] }
+const ACROSS = 8, DOWN = 5
 const DEPTH = .46, EYE = 820, FLIGHT = 2900, GAP = 400
 
 const HEAD = `#version 300 es
@@ -16,7 +19,7 @@ vec3 tone(float t) { t = fract(t) * 3.0; vec3 v = vec3(.47, .41, .96), c = vec3(
 // The photo as the page shows it: it fades into the sky and, at night, into the light on the floor.
 vec3 scene(vec2 at) {
   vec2 uv = (at - box.xy) / box.zw; float shown = clamp(uv.y / .34, 0.0, 1.0);
-  vec3 colour = mix(texture(photo, uv).rgb, ground, floorAt * clamp((uv.y - .8) / .28, 0.0, 1.0));
+  vec3 colour = mix(texture(photo, uv).rgb, ground, clamp((uv.y - floorAt) / .28, 0.0, 1.0));
   return mix(sky, colour, shown);
 }
 vec4 put(vec3 at) { vec2 middle = size * vec2(.5, .62); float w = (${EYE}.0 - at.z) / ${EYE}.0; vec2 p = (middle + (at.xy - middle) / w) / size * 2.0 - 1.0; return vec4(p.x * w, -p.y * w, -at.z / 900.0 * w, w); }
@@ -91,9 +94,10 @@ export const open = async hero => {
   // Both photos stay on the graphics card once they have been shown, so a change of mode is instant.
   const pictures = {}
   const fetchPicture = async dark => {
-    if (pictures[dark]) return pictures[dark]
+    const key = dark + view.name
+    if (pictures[key]) return pictures[key]
     const image = new Image()
-    image.src = new URL(`assets/${dark ? 'dusk' : 'dawn'}.webp`, import.meta.url)
+    image.src = new URL(`assets/${dark ? 'dusk' : 'dawn'}${view.name}.webp`, import.meta.url)
     await image.decode()
     const texture = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -102,13 +106,14 @@ export const open = async hero => {
     gl.generateMipmap(gl.TEXTURE_2D)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE)
-    return pictures[dark] = texture
+    return pictures[key] = texture
   }
 
-  let width, height, cell, columns, rows, lift, speed, aimed, nature, calm = [], small, sky, ground, floorAt, dark = isDark(), ratio = Math.min(devicePixelRatio, 2)
+  let width, height, cell, columns, rows, lift, speed, aimed, nature, calm = [], small, sky, ground, floorAt, dark = isDark(), ratio = Math.min(devicePixelRatio, 2), view = WIDE
   const measure = () => {
     width = hero.clientWidth; height = hero.clientHeight
     small = matchMedia('(max-width: 760px)').matches
+    view = matchMedia('(max-width: 559px)').matches ? TALL : WIDE
     columns = Math.round(width / (small ? 23 : 30)); cell = width / columns; rows = Math.ceil(height / cell)
     const count = columns * rows;
     [lift, speed, aimed] = [0, 0, 0].map(() => new Float32Array(count))
@@ -119,7 +124,7 @@ export const open = async hero => {
     const style = getComputedStyle(root)
     dark = isDark()
     sky = colour(getComputedStyle(hero).backgroundColor)
-    floorAt = dark ? 1 : 0
+    floorAt = dark ? view.floor : 9
     ground = dark ? [68 / 255, 54 / 255, 214 / 255] : [0, 0, 0]
     return style
   }
@@ -161,15 +166,12 @@ export const open = async hero => {
     }
   }
 
-  // On phones the view travels along the photo with the pieces, from one computer to the other.
-  const frameOf = now => {
-    const wide = small ? Math.max(width * 2.6, height * .62 * 2.346) : Math.max(width, 640) + 32, high = wide * 819 / 1921
-    const turn = small ? (now / 15000) % 1 : 0, along = 1 - soft(ramp(.08, .34, turn)) + soft(ramp(.5, .84, turn))
-    const x = small ? -(wide - width) * (.03 + .95 * along) : (width - wide) / 2
-    return [x - lean[0] * (small ? 10 : 14), height + 8 - high - lean[1] * 7, wide, high]
+  const frameOf = () => {
+    const wide = view === TALL ? width + 20 : Math.max(width, 640) + 32, high = wide * view.shape
+    return [(width - wide) / 2 - lean[0] * (small ? 8 : 14), height + 8 - high - lean[1] * 7, wide, high]
   }
   const step = now => {
-    const flats = [], blocks = [], box = frameOf(now)
+    const flats = [], blocks = [], box = frameOf(), { LAPTOP, DESKTOP } = view
     if (now - launched > GAP && !document.hidden) { launched = now; pieces.push({ at: now, cell: [Math.floor(random(++count) * ACROSS), Math.floor(random(count * 3) * DOWN)], seed: count }) }
     // Where a piece belongs on one of the screens
     const on = ([x, y, w, h], [column, row]) => [box[0] + (x + (column + .5) / ACROSS * w) * box[2], box[1] + (y + (row + .5) / DOWN * h) * box[3]]
@@ -197,7 +199,7 @@ export const open = async hero => {
       const x = (column + .5) * cell, y = (row + .5) * cell, up = here * high, hue = x / width * .42 + y / height * .12 + now / 24000
       const slopeX = ((column < columns - 1 ? lift[i + 1] : here) - (column ? lift[i - 1] : here)) * .62, slopeY = ((row < rows - 1 ? lift[i + columns] : here) - (row ? lift[i - columns] : here)) * .62
       const shown = soft(ramp(.03, .22, Math.abs(here)))
-      flats.unshift([x, y, cell / 2 + .4, 0, 0, shown, hue, 0])
+      if (shown > .001) flats.unshift([x, y, cell / 2 + .4, 0, 0, shown, hue, 0])
       if (here > .06) {
         flats.push([x, y, cell * 1.9, 2, 1, here * (dark ? .34 : .2), hue, dark ? 0 : .3])
         flats.push([x + up * .16, y + up * .42, cell / 2 + up * .22, 0, 2, Math.min(.34, here * .6), 0, .25 + Math.min(.6, here)])
@@ -213,7 +215,7 @@ export const open = async hero => {
     gl.viewport(0, 0, w, h)
     gl.clear(gl.DEPTH_BUFFER_BIT)
     gl.activeTexture(gl.TEXTURE0)
-    gl.bindTexture(gl.TEXTURE_2D, pictures[dark])
+    gl.bindTexture(gl.TEXTURE_2D, pictures[dark + view.name])
     const use = ({ program, places }) => {
       gl.useProgram(program)
       gl.uniform2f(places.size, width, height); gl.uniform4fv(places.box, box); gl.uniform3fv(places.sky, sky); gl.uniform3fv(places.ground, ground)
@@ -245,18 +247,20 @@ export const open = async hero => {
     goal.forEach((n, k) => { was[k] += (n - was[k]) * .14 })
     letter.style.translate = `${was[0].toFixed(2)}px ${was[1].toFixed(2)}px`
   })
+  let skipped = 0
   const tick = now => {
     frame = 0
+    // While blocks cover the whole page nobody sees it, so it is drawn now and then. Time runs on, so nothing pauses.
+    const hidden = root.classList.contains('covered') && ++skipped % 4
     const span = now - (last || now), gap = Math.min(span, 34) / 1000, ease = 1 - Math.exp(-gap * 6)
     last = now; born ||= now
     aim.forEach((n, i) => { lean[i] += (n - lean[i]) * ease })
     settle(now, gap)
-    paint(now)
-    follow()
+    if (!hidden) { paint(now); follow() }
     hero.classList.add('live')
     // Draw fewer pixels if this device can't keep up.
     slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
-    if (slow > 16 && ratio > .8) { ratio *= .85; slow = 0 }
+    if (slow > 16 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 0 }
     if (visible && !document.hidden) frame = requestAnimationFrame(tick)
   }
   const wake = () => { if (visible && !document.hidden && !frame) { last = 0; frame = requestAnimationFrame(tick) } }
@@ -280,12 +284,17 @@ export const open = async hero => {
   await fetchPicture(dark)
   wake()
   document.fonts.ready.then(() => setTimeout(locate, 900))
-  new ResizeObserver(() => { if (hero.clientWidth !== width || Math.abs(hero.clientHeight - height) > 2) { measure(); locate() } }).observe(hero)
+  new ResizeObserver(() => { if (hero.clientWidth !== width || Math.abs(hero.clientHeight - height) > 2) { const before = view; measure(); locate(); if (view !== before) swap() } }).observe(hero)
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake() }).observe(hero)
   addEventListener('visibilitychange', wake)
   const swap = () => {
     const next = isDark()
-    if (!pictures[next]) { hero.classList.remove('live'); cancelAnimationFrame(frame); frame = 0; fetchPicture(next).then(() => { light(); wake() }); return }
+    if (!pictures[next + view.name]) {
+      // Until the other picture is here, the transfer carries on with this one.
+      if (!pictures[dark + view.name]) { hero.classList.remove('live'); cancelAnimationFrame(frame); frame = 0 }
+      fetchPicture(next).then(() => { light(); wake() })
+      return
+    }
     light(); paint(performance.now())
   }
   addEventListener('themechange', swap)

@@ -286,7 +286,10 @@ const goal = () => {
   const box = run.getBoundingClientRect()
   return clamp(-box.top / (box.height - innerHeight)) * END
 }
+let skipped = 0
 const tick = stamp => {
+  // While blocks cover the whole page nobody sees it, so it is drawn now and then. Time runs on, so nothing pauses.
+  const hidden = root.classList.contains('covered') && ++skipped % 4
   const aim = goal(), span = stamp - last, gap = Math.max(.001, Math.min(span, 50) / 1000)
   last = stamp
   // A spring without bounce. It turns the steps of a mouse wheel into one steady glide.
@@ -303,11 +306,11 @@ const tick = stamp => {
   time += gap * (1 - ramp(9000, 12000, stamp - stirred))
   // Draw fewer pixels if this computer can't keep up.
   slow = span > 21 && span < 200 ? slow + 1 : Math.max(0, slow - .5)
-  if (slow > 14 && ratio > .7) { ratio *= .85; slow = 0 }
+  if (slow > 14 && ratio > 1) { ratio = Math.max(1, ratio * .85); slow = 0 }
   report(now)
   // glide.js holds the page back while the film still has some catching up to do.
   run.behind = aim - now
-  if (scene) draw(now, time)
+  if (scene && !hidden) draw(now, time)
   frame = near && (now !== aim || stamp - stirred < 12000) ? requestAnimationFrame(tick) : 0
 }
 const wake = () => {
@@ -340,7 +343,7 @@ const prepare = () => making ??= (async () => {
     CELL = PANEL[0] / COLUMNS
     const drawn = await tools.createScene(canvas)
     if (!drawn) return plain()
-    drawn.setDetails(await models.drawDetails())
+    drawn.setDetails(await models.loadDetails())
     scene = drawn
     canvas.addEventListener('webglcontextlost', plain)
     await picture()
